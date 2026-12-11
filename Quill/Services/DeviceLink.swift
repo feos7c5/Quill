@@ -16,7 +16,8 @@ final class DeviceLink {
     }
 
     static let addressKey = "device.address"
-    static let defaultAddress = "10.7.0.1:49152"
+    static let defaultHost = "10.7.0.1"
+    static let defaultPort: UInt16 = 49152
     private static let udidKey = "device.udid"
     private static let nameKey = "device.name"
 
@@ -39,9 +40,11 @@ final class DeviceLink {
     var deviceName: String { info?.name ?? UserDefaults.standard.string(forKey: Self.nameKey) ?? UIDevice.current.name }
     var developerMode: Bool? { info?.developerMode }
 
-    private var address: String {
+    /// Eigene Adresse aus den Einstellungen, sonst `10.7.0.1` mit dem Port, den iOS per Bonjour meldet.
+    private func resolveAddress() async -> String {
         let value = (UserDefaults.standard.string(forKey: Self.addressKey) ?? "").trimmed
-        return value.isEmpty ? Self.defaultAddress : value
+        if !value.isEmpty { return value }
+        return await DevicePort.resolve(host: Self.defaultHost, fallbackPort: Self.defaultPort)
     }
 
     // MARK: - Status
@@ -54,7 +57,7 @@ final class DeviceLink {
         }
         state = .checking
         let path = Paths.pairingFile.path
-        let address = address
+        let address = await resolveAddress()
         do {
             let info = try await Core.run(DeviceInfo.self) {
                 path.withCString { p in address.withCString { a in sc_device_info(p, a) } }
@@ -85,7 +88,7 @@ final class DeviceLink {
     func install(_ package: URL, progress: @escaping @Sendable (Double, String) -> Void) async throws {
         try await requireReady()
         let path = Paths.pairingFile.path
-        let address = address
+        let address = await resolveAddress()
         let reporter = CoreProgress(progress)
         try await Core.perform {
             withExtendedLifetime(reporter) {
@@ -103,7 +106,7 @@ final class DeviceLink {
     func uninstall(bundleID: String) async throws {
         try await requireReady()
         let path = Paths.pairingFile.path
-        let address = address
+        let address = await resolveAddress()
         try await Core.perform {
             path.withCString { p in address.withCString { a in bundleID.withCString { b in sc_device_uninstall(p, a, b) } } }
         }
@@ -112,7 +115,7 @@ final class DeviceLink {
     func installedApps() async throws -> [DeviceApp] {
         try await requireReady()
         let path = Paths.pairingFile.path
-        let address = address
+        let address = await resolveAddress()
         return try await Core.run([DeviceApp].self) {
             path.withCString { p in address.withCString { a in sc_device_apps(p, a) } }
         }

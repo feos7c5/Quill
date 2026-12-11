@@ -34,7 +34,7 @@ struct SettingsView: View {
 
             Section {
                 LabeledContent("Adresse") {
-                    TextField(DeviceLink.defaultAddress, text: $deviceAddress)
+                    TextField("\(DeviceLink.defaultHost):\(DeviceLink.defaultPort)", text: $deviceAddress)
                         .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -51,7 +51,7 @@ struct SettingsView: View {
             } header: {
                 Text("Gerätekanal")
             } footer: {
-                Text("Über LocalDevVPN erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1:49152. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.")
+                Text("Über LocalDevVPN erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.")
             }
 
             Section {

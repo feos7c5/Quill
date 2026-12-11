@@ -16868,36 +16868,42 @@
         }
       }
     },
-    "Über LocalDevVPN erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1:49152. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.": {
+    "Über LocalDevVPN erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Through LocalDevVPN, Quill reaches this iPhone's device services at 10.7.0.1:49152. Only change this if another VPN uses a different address."
+            "value": "Quill reaches this iPhone's device services at 10.7.0.1 through LocalDevVPN and finds the port itself. Only change this if another VPN uses a different address."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Via LocalDevVPN, Quill accède aux services de cet iPhone à l'adresse 10.7.0.1:49152. Ne modifiez que si un autre VPN utilise une autre adresse."
+            "value": "Via LocalDevVPN, Quill atteint les services de cet iPhone à 10.7.0.1 et trouve le port lui-même. À modifier uniquement si un autre VPN utilise une autre adresse."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "A través de LocalDevVPN, Quill accede a los servicios de este iPhone en 10.7.0.1:49152. Cámbialo solo si otro VPN usa otra dirección."
+            "value": "Con LocalDevVPN, Quill accede a los servicios de este iPhone en 10.7.0.1 y encuentra el puerto por sí mismo. Cámbialo solo si otra VPN usa otra dirección."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tramite LocalDevVPN, Quill raggiunge i servizi di questo iPhone su 10.7.0.1:49152. Modifica solo se un altro VPN usa un indirizzo diverso."
+            "value": "Tramite LocalDevVPN, Quill raggiunge i servizi di questo iPhone a 10.7.0.1 e trova da solo la porta. Modificalo solo se un'altra VPN usa un altro indirizzo."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill, LocalDevVPN üzerinden bu iPhone'un cihaz hizmetlerine 10.7.0.1:49152 adresinden ulaşır. Yalnızca başka bir VPN farklı adres kullanıyorsa değiştirin."
+            "value": "Quill, LocalDevVPN üzerinden bu iPhone'un hizmetlerine 10.7.0.1 adresinde ulaşır ve bağlantı noktasını kendisi bulur. Yalnızca başka bir VPN farklı bir adres kullanıyorsa değiştirin."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über LocalDevVPN erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt."
           }
         }
       }

@@ -78,6 +78,7 @@ targets:
         NSLocalNetworkUsageDescription: Quill koppelt sich über das lokale Netzwerk mit diesem iPhone, um Apps zu installieren, und stellt die WLAN-Dateiübertragung bereit.
         NSBonjourServices:
           - _remotepairing-pairable-host._tcp
+          - _remotepairing._tcp
         CFBundleURLTypes:
           - CFBundleURLName: Quill
             CFBundleURLSchemes:

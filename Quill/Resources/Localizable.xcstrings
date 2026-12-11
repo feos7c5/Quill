@@ -7219,36 +7219,36 @@
         }
       }
     },
-    "Gekoppelt. Jetzt LocalDevVPN verbinden, dann prüft Quill die Verbindung.": {
+    "Gekoppelt. Quill verbindet sich jetzt.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paired. Now connect LocalDevVPN and Quill will check the connection."
+            "value": "Paired. Quill is connecting now."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jumelé. Connectez maintenant LocalDevVPN, puis Quill vérifie la connexion."
+            "value": "Jumelé. Quill se connecte maintenant."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Emparejado. Conecta ahora LocalDevVPN y Quill comprobará la conexión."
+            "value": "Emparejado. Quill se está conectando."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbinato. Ora connetti LocalDevVPN e Quill verificherà la connessione."
+            "value": "Abbinato. Quill si sta connettendo."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eşlendi. Şimdi LocalDevVPN'i bağlayın, Quill bağlantıyı denetler."
+            "value": "Eşlendi. Quill şimdi bağlanıyor."
           }
         }
       }
@@ -8269,40 +8269,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uygulamalar'a aktar"
-          }
-        }
-      }
-    },
-    "In LocalDevVPN verbinden, dann hier tippen.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect in LocalDevVPN, then tap here."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connectez-vous dans LocalDevVPN, puis touchez ici."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conéctate en LocalDevVPN y toca aquí."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connettiti in LocalDevVPN, poi tocca qui."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LocalDevVPN'de bağlanın, sonra buraya dokunun."
           }
         }
       }
@@ -10284,74 +10250,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lisanslar"
-          }
-        }
-      }
-    },
-    "LocalDevVPN verbinden": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect LocalDevVPN"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connecter LocalDevVPN"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectar LocalDevVPN"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connetti LocalDevVPN"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LocalDevVPN'i bağla"
-          }
-        }
-      }
-    },
-    "LocalDevVPN verbinden. Quill prüft dann die Verbindung.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect LocalDevVPN. Quill then checks the connection."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connectez LocalDevVPN. Quill vérifie ensuite la connexion."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conecta LocalDevVPN. Quill comprobará la conexión."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connetti LocalDevVPN. Quill verificherà la connessione."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LocalDevVPN'i bağlayın. Quill ardından bağlantıyı denetler."
           }
         }
       }
@@ -12674,6 +12572,74 @@
     "Quill": {
       "shouldTranslate": false
     },
+    "Quill Tunnel hat sich nicht verbunden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel did not connect."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel ne s'est pas connecté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel no se conectó."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel non si è connesso."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel bağlanmadı."
+          }
+        }
+      }
+    },
+    "Quill Tunnel ließ sich nicht starten. Das braucht einen bezahlten Apple-Entwickler-Account; sonst LocalDevVPN verbinden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel couldn't start. It needs a paid Apple developer account; otherwise connect LocalDevVPN."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de démarrer Quill Tunnel. Il faut un compte développeur Apple payant ; sinon, connectez LocalDevVPN."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar Quill Tunnel. Requiere una cuenta de desarrollador de Apple de pago; si no, conecta LocalDevVPN."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile avviare Quill Tunnel. Serve un account sviluppatore Apple a pagamento; altrimenti connetti LocalDevVPN."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel başlatılamadı. Ücretli bir Apple geliştirici hesabı gerekir; aksi halde LocalDevVPN'i bağlayın."
+          }
+        }
+      }
+    },
     "Quill erstellt Zertifikat und Profil automatisch. Kostenlose Apple-ID: 7 Tage Laufzeit, höchstens drei Apps. Bezahlter Account: ein Jahr.": {
       "localizations": {
         "en": {
@@ -13078,6 +13044,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quill doğrudan Apple ile konuşur. Ayrıca Ayarlar'da belirtilen sunucudan cihaz verileri (“anisette”) alır (varsayılan: ani.iloader.app). Bu sunucu parolanızı değil IP adresinizi görür."
+          }
+        }
+      }
+    },
+    "Quill startet danach seinen Tunnel und prüft die Verbindung. Beim ersten Mal fragt iOS, ob Quill ein VPN hinzufügen darf: „Erlauben“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill then starts its tunnel and checks the connection. The first time, iOS asks whether Quill may add a VPN: tap “Allow”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill démarre ensuite son tunnel et vérifie la connexion. La première fois, iOS demande si Quill peut ajouter un VPN : touchez « Autoriser »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después Quill inicia su túnel y comprueba la conexión. La primera vez, iOS pregunta si Quill puede añadir una VPN: toca «Permitir»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill avvia poi il suo tunnel e verifica la connessione. La prima volta iOS chiede se Quill può aggiungere una VPN: tocca «Consenti»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill ardından tünelini başlatır ve bağlantıyı denetler. İlk seferde iOS, Quill'in VPN ekleyip ekleyemeyeceğini sorar: “İzin Ver”e dokunun."
           }
         }
       }
@@ -14408,6 +14408,40 @@
         }
       }
     },
+    "Tippen: Quill startet seinen Tunnel und verbindet sich.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap: Quill starts its tunnel and connects."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez : Quill démarre son tunnel et se connecte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca: Quill inicia su túnel y se conecta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca: Quill avvia il suo tunnel e si connette."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokunun: Quill tünelini başlatır ve bağlanır."
+          }
+        }
+      }
+    },
     "UDID": {
       "shouldTranslate": false
     },
@@ -15019,6 +15053,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlantı denetlendi."
+          }
+        }
+      }
+    },
+    "Verbindung herstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connetti"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlan"
           }
         }
       }

@@ -72,6 +72,15 @@ jobs:
         run: |
           mkdir -p build/ipa/Payload
           cp -R build/Quill.xcarchive/Products/Applications/Quill.app build/ipa/Payload/
+          # Ad-hoc signature that carries the entitlements, so re-signing tools see that Quill
+          # and its tunnel need Network Extensions.
+          app=build/ipa/Payload/Quill.app
+          for target in QuillTunnel QuillWidget; do
+            sed 's/$(APP_GROUP)/group.com.example.quill/' "$target/$target.entitlements" > "build/$target.entitlements"
+            codesign -f -s - --entitlements "build/$target.entitlements" "$app/PlugIns/$target.appex"
+          done
+          sed 's/$(APP_GROUP)/group.com.example.quill/' Quill/Resources/Quill.entitlements > build/Quill.entitlements
+          codesign -f -s - --entitlements build/Quill.entitlements "$app"
           cd build/ipa && zip -qry ../Quill.ipa Payload
           ls -lh ../Quill.ipa
 

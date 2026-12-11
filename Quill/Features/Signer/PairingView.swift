@@ -44,7 +44,7 @@ struct PairingView: View {
                     StepRow(number: 1, text: "„Kopplung starten“ tippen.")
                     StepRow(number: 2, text: "Einstellungen → Datenschutz & Sicherheit → Entwicklermodus → „Pair with Quill“ tippen.")
                     StepRow(number: 3, text: "Zuerst den Gerätecode des iPhones eingeben (Entsperrcode), danach den 6-stelligen Quill-Code aus dem schwebenden Fenster.")
-                    StepRow(number: 4, text: "LocalDevVPN verbinden. Quill prüft dann die Verbindung.")
+                    StepRow(number: 4, text: "Quill startet danach seinen Tunnel und prüft die Verbindung. Beim ersten Mal fragt iOS, ob Quill ein VPN hinzufügen darf: „Erlauben“.")
                 }
 
                 Section {

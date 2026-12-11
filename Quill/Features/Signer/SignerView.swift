@@ -129,8 +129,8 @@ struct SignerView: View {
                 }
                 if device.isPaired {
                     setupStep(done: device.isReady,
-                              title: "LocalDevVPN verbinden",
-                              detail: unreachableReason ?? String(localized: "In LocalDevVPN verbinden, dann hier tippen.")) {
+                              title: "Verbindung herstellen",
+                              detail: unreachableReason ?? String(localized: "Tippen: Quill startet seinen Tunnel und verbindet sich.")) {
                         Task { await device.refresh() }
                     }
                 }

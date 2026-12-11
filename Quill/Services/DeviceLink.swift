@@ -44,6 +44,7 @@ final class DeviceLink {
     private func resolveAddress() async -> String {
         let value = (UserDefaults.standard.string(forKey: Self.addressKey) ?? "").trimmed
         if !value.isEmpty { return value }
+        _ = await TunnelController.ensureRunning()
         return await DevicePort.resolve(host: Self.defaultHost, fallbackPort: Self.defaultPort)
     }
 
@@ -57,6 +58,7 @@ final class DeviceLink {
         }
         state = .checking
         let path = Paths.pairingFile.path
+        let tunnelProblem = await TunnelController.ensureRunning()
         let address = await resolveAddress()
         do {
             let info = try await Core.run(DeviceInfo.self) {
@@ -67,7 +69,7 @@ final class DeviceLink {
             if let name = info.name { UserDefaults.standard.set(name, forKey: Self.nameKey) }
             state = .ready
         } catch {
-            state = .unreachable(error.localizedDescription)
+            state = .unreachable(tunnelProblem ?? error.localizedDescription)
         }
         lastChecked = .now
     }
@@ -307,7 +309,7 @@ final class PairingService {
                 try Paths.writeProtected(data, to: Paths.pairingFile)
                 try? FileManager.default.removeItem(at: pending)
                 phase = .paired
-                message = String(localized: "Gekoppelt. Jetzt LocalDevVPN verbinden, dann prüft Quill die Verbindung.")
+                message = String(localized: "Gekoppelt. Quill verbindet sich jetzt.")
                 if let peer = snapshot.peer { onPaired?(peer) }
             } catch {
                 phase = .failed(String(localized: "Die Pairing-Datei konnte nicht gespeichert werden: \(error.localizedDescription)"))

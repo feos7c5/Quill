@@ -254,10 +254,25 @@ fn default_true() -> bool {
     true
 }
 
+/// true, wenn eine Erweiterung der App ein Packet Tunnel ist (z. B. Quills eigener Tunnel).
+fn has_packet_tunnel(app_path: &std::path::Path) -> bool {
+    let Ok(entries) = std::fs::read_dir(app_path.join("PlugIns")) else { return false };
+    entries.flatten().any(|entry| {
+        plist::Value::from_file(entry.path().join("Info.plist"))
+            .ok()
+            .and_then(|v| v.into_dictionary())
+            .and_then(|d| d.get("NSExtension").and_then(|v| v.as_dictionary()).cloned())
+            .and_then(|d| d.get("NSExtensionPointIdentifier").and_then(|v| v.as_string()).map(str::to_owned))
+            .as_deref()
+            == Some("com.apple.networkextension.packet-tunnel")
+    })
+}
+
 pub async fn sign(app_path: PathBuf, options: SignOptions, progress: &Progress) -> CoreResult<Value> {
     with_team(async |a, team| {
         progress.report(0.02, "Preparing certificate and app IDs…");
-        let behavior = if options.register_extensions {
+        // Ein Packet Tunnel braucht eine eigene App-ID mit Network Extensions.
+        let behavior = if options.register_extensions || has_packet_tunnel(&app_path) {
             ExtensionsBehavior::RegisterAll
         } else {
             ExtensionsBehavior::ReuseMain

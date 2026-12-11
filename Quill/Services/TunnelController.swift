@@ -2,7 +2,7 @@ import Foundation
 import NetworkExtension
 
 /// Startet Quills eigenen Tunnel („Quill Tunnel“ unter Einstellungen → VPN), damit kein
-/// LocalDevVPN nötig ist. Ist schon ein anderes VPN verbunden, bleibt es dabei.
+/// LocalDevVPN nötig ist. iOS erlaubt nur ein VPN gleichzeitig; Quills Tunnel ersetzt also ein anderes.
 @MainActor
 enum TunnelController {
     static let name = "Quill Tunnel"
@@ -22,17 +22,17 @@ enum TunnelController {
 
     /// Stellt sicher, dass ein Tunnel läuft. Liefert eine verständliche Meldung, wenn das nicht geht.
     static func ensureRunning() async -> String? {
-        guard let providerID = providerBundleID else { return nil }
+        guard let providerID = providerBundleID else {
+            AppLog.write("Tunnel: extension missing in this installation")
+            return String(localized: "Quill Tunnel fehlt in dieser Installation. Quill über „IPA wählen und installieren“ in Quill selbst installieren, nicht über eine andere App.")
+        }
         do {
             let managers = try await NETunnelProviderManager.loadAllFromPreferences()
             let manager = managers.first {
                 ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == providerID
             } ?? NETunnelProviderManager()
+            AppLog.write("Tunnel: \(providerID) status \(manager.connection.status.rawValue)")
             if manager.connection.status == .connected { return nil }
-            if NetworkState.shared.vpnActive && manager.connection.status != .connecting {
-                AppLog.write("Tunnel: another VPN is connected, using it")
-                return nil
-            }
             let proto = NETunnelProviderProtocol()
             proto.providerBundleIdentifier = providerID
             proto.serverAddress = "10.7.0.1"

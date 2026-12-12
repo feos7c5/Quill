@@ -52,7 +52,11 @@ struct PairingView: View {
                         Button("Kopplung abbrechen", role: .destructive) { pairing.cancel() }
                     } else {
                         Button {
-                            pairing.start()
+                            // Tunnel vorher starten: ein VPN-Wechsel während der Kopplung bricht sie ab.
+                            Task {
+                                _ = await TunnelController.ensureRunning()
+                                pairing.start()
+                            }
                         } label: {
                             Label("Kopplung starten", systemImage: "link")
                         }
@@ -80,7 +84,12 @@ struct PairingView: View {
             .onAppear {
                 pairing.onPaired = { peer in
                     device.didPair(udid: peer.udid, name: peer.name)
-                    Task { await device.refresh() }
+                    // iOS schließt die Kopplung erst nach Quills „paired“ ab. Ein VPN-Wechsel in diesem
+                    // Moment trennt die Verbindung, und iOS verwirft die Kopplung („Connection was invalidated“).
+                    Task {
+                        try? await Task.sleep(for: .seconds(6))
+                        await device.refresh()
+                    }
                 }
             }
             .alert("Kopplung entfernen?", isPresented: $confirmUnpair) {

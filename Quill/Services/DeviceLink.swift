@@ -43,16 +43,19 @@ final class DeviceLink {
     /// Warum das iPhone zuletzt nicht erreichbar war (fehlender oder nicht startender Tunnel).
     @ObservationIgnored private var connectionProblem: String?
 
-    /// Adresse der Gerätedienste. Antwortet schon ein verbundenes Tunnel-VPN (AirSign Local Tunnel,
-    /// LocalDevVPN, StikDebug …), nutzt Quill es. Sonst startet Quill seinen eigenen Tunnel.
+    /// Adresse der Gerätedienste über Quills eigenen Tunnel; nur wenn der fehlt, über ein anderes
+    /// verbundenes Tunnel-VPN (AirSign Local Tunnel, LocalDevVPN, StikDebug …).
     private func resolveAddress() async -> String {
         connectionProblem = nil
         let value = (UserDefaults.standard.string(forKey: Self.addressKey) ?? "").trimmed
         if !value.isEmpty { return value }
-        if let address = await DevicePort.find(host: Self.defaultHost, fallbackPort: Self.defaultPort) { return address }
+        // Immer zuerst Quills eigener Tunnel. Ein fremdes Tunnel-VPN nur, wenn der eigene fehlt oder nicht startet.
         connectionProblem = await TunnelController.ensureRunning()
-        if connectionProblem == nil,
-           let address = await DevicePort.find(host: Self.defaultHost, fallbackPort: Self.defaultPort) { return address }
+        if let address = await DevicePort.find(host: Self.defaultHost, fallbackPort: Self.defaultPort) {
+            if connectionProblem != nil { AppLog.write("Using another VPN: \(connectionProblem ?? "")") }
+            connectionProblem = nil
+            return address
+        }
         return "\(Self.defaultHost):\(Self.defaultPort)"
     }
 

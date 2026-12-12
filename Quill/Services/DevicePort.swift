@@ -9,8 +9,8 @@ import Network
 enum DevicePort {
     private static let lastKey = "device.lastPort"
 
-    /// Liefert `host:port`: bevorzugt einen Port, der über das VPN antwortet.
-    static func resolve(host: String, fallbackPort: UInt16) async -> String {
+    /// Liefert `host:port`, wenn über ein verbundenes Tunnel-VPN ein Port antwortet, sonst nil.
+    static func find(host: String, fallbackPort: UInt16) async -> String? {
         var candidates: [UInt16] = await BonjourPorts.discover(seconds: 3)
         if let last = UserDefaults.standard.object(forKey: lastKey) as? Int, let port = UInt16(exactly: last) {
             candidates.append(port)
@@ -25,7 +25,7 @@ enum DevicePort {
             }
         }
         AppLog.write("No remote pairing port reachable at \(host); tried \(candidates.map(String.init).joined(separator: ", "))")
-        return "\(host):\(UserDefaults.standard.object(forKey: lastKey) as? Int ?? Int(fallbackPort))"
+        return nil
     }
 
     private static func reachable(host: String, port: UInt16) async -> Bool {

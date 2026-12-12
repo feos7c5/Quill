@@ -228,11 +228,28 @@ enum SigningService {
         if options.removeWatchApp { folders += ["Watch", "com.apple.WatchPlaceholder"] }
         for folder in folders {
             let url = appURL.appendingPathComponent(folder)
+            // Quills eigenen Tunnel behalten: ohne ihn erreicht Quill das iPhone nicht.
+            if folder == "PlugIns", keepQuillTunnel(in: appURL, plugIns: url, log: log) { continue }
             if fm.fileExists(atPath: url.path) {
                 try? fm.removeItem(at: url)
                 log(String(localized: "\(folder) entfernt"))
             }
         }
+    }
+
+    /// Entfernt in Quill alle Erweiterungen außer dem Packet Tunnel. true, wenn das erledigt ist.
+    private static func keepQuillTunnel(in appURL: URL, plugIns: URL, log: Log) -> Bool {
+        let fm = FileManager.default
+        guard (NSDictionary(contentsOf: appURL.appendingPathComponent("Info.plist"))?["CFBundleExecutable"] as? String) == "Quill",
+              let items = try? fm.contentsOfDirectory(at: plugIns, includingPropertiesForKeys: nil) else { return false }
+        for item in items {
+            let ext = NSDictionary(contentsOf: item.appendingPathComponent("Info.plist"))?["NSExtension"] as? [String: Any]
+            if ext?["NSExtensionPointIdentifier"] as? String != "com.apple.networkextension.packet-tunnel" {
+                try? fm.removeItem(at: item)
+                log(String(localized: "\(item.lastPathComponent) entfernt"))
+            }
+        }
+        return true
     }
 
     /// Schreibt lose Icon-Dateien und stellt die Info.plist von Asset-Katalog auf diese Dateien um.

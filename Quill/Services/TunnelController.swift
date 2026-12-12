@@ -24,7 +24,7 @@ enum TunnelController {
     static func ensureRunning() async -> String? {
         guard let providerID = providerBundleID else {
             AppLog.write("Tunnel: extension missing in this installation")
-            return String(localized: "Quill Tunnel fehlt in dieser Installation. Quill über „IPA wählen und installieren“ in Quill selbst installieren, nicht über eine andere App.")
+            return String(localized: "Kein Tunnel zum iPhone. Unter Einstellungen → VPN „AirSign Local Tunnel“ oder LocalDevVPN verbinden. Ohne fremdes VPN Quill in Quill installieren, mit ausgeschaltetem „App-Erweiterungen entfernen“; dann bringt Quill seinen eigenen Tunnel mit.")
         }
         do {
             let managers = try await NETunnelProviderManager.loadAllFromPreferences()

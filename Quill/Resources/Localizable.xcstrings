@@ -8783,6 +8783,40 @@
         }
       }
     },
+    "Kein Tunnel zum iPhone. Unter Einstellungen → VPN „AirSign Local Tunnel“ oder LocalDevVPN verbinden. Ohne fremdes VPN Quill in Quill installieren, mit ausgeschaltetem „App-Erweiterungen entfernen“; dann bringt Quill seinen eigenen Tunnel mit.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tunnel to the iPhone. Connect “AirSign Local Tunnel” or LocalDevVPN under Settings → VPN. Without another VPN, install Quill through Quill with “Remove app extensions” turned off; Quill then brings its own tunnel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun tunnel vers l'iPhone. Connectez « AirSign Local Tunnel » ou LocalDevVPN dans Réglages → VPN. Sans autre VPN, installez Quill via Quill avec « Supprimer les extensions » désactivé ; Quill apporte alors son propre tunnel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay túnel al iPhone. Conecta «AirSign Local Tunnel» o LocalDevVPN en Ajustes → VPN. Sin otra VPN, instala Quill desde Quill con «Quitar extensiones» desactivado; así Quill trae su propio túnel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun tunnel verso l'iPhone. Connetti «AirSign Local Tunnel» o LocalDevVPN in Impostazioni → VPN. Senza un'altra VPN, installa Quill tramite Quill con «Rimuovi estensioni» disattivato; Quill porta così il proprio tunnel."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone'a tünel yok. Ayarlar → VPN altında “AirSign Local Tunnel” veya LocalDevVPN'i bağlayın. Başka VPN yoksa Quill'i, “Uygulama uzantılarını kaldır” kapalıyken Quill üzerinden yükleyin; Quill kendi tünelini getirir."
+          }
+        }
+      }
+    },
     "Kein WLAN verbunden.": {
       "localizations": {
         "en": {
@@ -12571,40 +12605,6 @@
     },
     "Quill": {
       "shouldTranslate": false
-    },
-    "Quill Tunnel fehlt in dieser Installation. Quill über „IPA wählen und installieren“ in Quill selbst installieren, nicht über eine andere App.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill Tunnel is missing from this installation. Install Quill through “Choose and install IPA” in Quill itself, not through another app."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill Tunnel manque dans cette installation. Installez Quill via « Choisir et installer une IPA » dans Quill lui-même, pas via une autre app."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falta Quill Tunnel en esta instalación. Instala Quill con «Elegir e instalar IPA» dentro de Quill, no con otra app."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In questa installazione manca Quill Tunnel. Installa Quill con «Scegli e installa IPA» in Quill stesso, non con un'altra app."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu kurulumda Quill Tunnel eksik. Quill'i başka bir uygulamayla değil, Quill içindeki “IPA seç ve yükle” ile yükleyin."
-          }
-        }
-      }
     },
     "Quill Tunnel hat sich nicht verbunden.": {
       "localizations": {

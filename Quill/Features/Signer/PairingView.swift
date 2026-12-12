@@ -54,7 +54,7 @@ struct PairingView: View {
                         Button {
                             // Tunnel vorher starten: ein VPN-Wechsel während der Kopplung bricht sie ab.
                             Task {
-                                _ = await TunnelController.ensureRunning()
+                                await device.prepareTunnel()
                                 pairing.start()
                             }
                         } label: {

@@ -40,12 +40,25 @@ final class DeviceLink {
     var deviceName: String { info?.name ?? UserDefaults.standard.string(forKey: Self.nameKey) ?? UIDevice.current.name }
     var developerMode: Bool? { info?.developerMode }
 
-    /// Eigene Adresse aus den Einstellungen, sonst `10.7.0.1` mit dem Port, den iOS per Bonjour meldet.
+    /// Warum das iPhone zuletzt nicht erreichbar war (fehlender oder nicht startender Tunnel).
+    @ObservationIgnored private var connectionProblem: String?
+
+    /// Adresse der Gerätedienste. Antwortet schon ein verbundenes Tunnel-VPN (AirSign Local Tunnel,
+    /// LocalDevVPN, StikDebug …), nutzt Quill es. Sonst startet Quill seinen eigenen Tunnel.
     private func resolveAddress() async -> String {
+        connectionProblem = nil
         let value = (UserDefaults.standard.string(forKey: Self.addressKey) ?? "").trimmed
         if !value.isEmpty { return value }
-        _ = await TunnelController.ensureRunning()
-        return await DevicePort.resolve(host: Self.defaultHost, fallbackPort: Self.defaultPort)
+        if let address = await DevicePort.find(host: Self.defaultHost, fallbackPort: Self.defaultPort) { return address }
+        connectionProblem = await TunnelController.ensureRunning()
+        if connectionProblem == nil,
+           let address = await DevicePort.find(host: Self.defaultHost, fallbackPort: Self.defaultPort) { return address }
+        return "\(Self.defaultHost):\(Self.defaultPort)"
+    }
+
+    /// Vor dem Koppeln: Tunnel bereitstellen, damit sich während der Kopplung das Netz nicht ändert.
+    func prepareTunnel() async {
+        _ = await resolveAddress()
     }
 
     // MARK: - Status
@@ -58,7 +71,6 @@ final class DeviceLink {
         }
         state = .checking
         let path = Paths.pairingFile.path
-        let tunnelProblem = await TunnelController.ensureRunning()
         let address = await resolveAddress()
         do {
             let info = try await Core.run(DeviceInfo.self) {
@@ -69,7 +81,7 @@ final class DeviceLink {
             if let name = info.name { UserDefaults.standard.set(name, forKey: Self.nameKey) }
             state = .ready
         } catch {
-            state = .unreachable(tunnelProblem ?? error.localizedDescription)
+            state = .unreachable(connectionProblem ?? error.localizedDescription)
         }
         lastChecked = .now
     }

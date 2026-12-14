@@ -12640,6 +12640,40 @@
         }
       }
     },
+    "Quill Tunnel ist verbunden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel is connected."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel est connecté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel está conectado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel è connesso."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel bağlı."
+          }
+        }
+      }
+    },
     "Quill Tunnel ließ sich nicht starten. Das braucht einen bezahlten Apple-Entwickler-Account; sonst LocalDevVPN verbinden.": {
       "localizations": {
         "en": {
@@ -12670,6 +12704,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quill Tunnel başlatılamadı. Ücretli bir Apple geliştirici hesabı gerekir; aksi halde LocalDevVPN'i bağlayın."
+          }
+        }
+      }
+    },
+    "Quill Tunnel starten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Quill Tunnel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer Quill Tunnel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar Quill Tunnel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia Quill Tunnel"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel'ı başlat"
           }
         }
       }
@@ -14476,6 +14544,40 @@
         }
       }
     },
+    "Tunnel starten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Tunnel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer le tunnel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar túnel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia tunnel"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüneli başlat"
+          }
+        }
+      }
+    },
     "UDID": {
       "shouldTranslate": false
     },
@@ -15019,6 +15121,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlanıyor…"
+          }
+        }
+      }
+    },
+    "Verbindet Quills Tunnel zum iPhone und schaltet „Bei Bedarf verbinden“ ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connects Quill's tunnel to the iPhone and turns on Connect On Demand."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecte le tunnel de Quill à l'iPhone et active la connexion à la demande."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta el túnel de Quill al iPhone y activa Conectar a petición."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connette il tunnel di Quill all'iPhone e attiva Connetti su richiesta."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill'in tünelini iPhone'a bağlar ve İsteğe Bağlı Bağlan'ı açar."
+          }
+        }
+      }
+    },
+    "Verbindung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connessione"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı"
           }
         }
       }

@@ -89,6 +89,20 @@ struct DaysUntilExpiryIntent: AppIntent {
     }
 }
 
+/// Startet „Quill Tunnel“, z. B. per Automation „Wenn WLAN verbunden“ oder „Wenn App geöffnet“.
+struct StartTunnelIntent: AppIntent {
+    static let title: LocalizedStringResource = "Quill Tunnel starten"
+    static let description = IntentDescription("Verbindet Quills Tunnel zum iPhone und schaltet „Bei Bedarf verbinden“ ein.",
+                                               categoryName: "Verbindung")
+    static let openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        if let problem = await TunnelController.ensureRunning() { throw RefreshFailed(message: problem) }
+        return .result(dialog: IntentDialog(stringLiteral: String(localized: "Quill Tunnel ist verbunden.")))
+    }
+}
+
 struct RefreshFailed: Error, CustomLocalizedStringResourceConvertible {
     let message: String
     var localizedStringResource: LocalizedStringResource { LocalizedStringResource(stringLiteral: message) }
@@ -104,6 +118,15 @@ struct QuillShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Apps erneuern",
             systemImageName: "arrow.triangle.2.circlepath"
+        )
+        AppShortcut(
+            intent: StartTunnelIntent(),
+            phrases: [
+                "\(.applicationName) Tunnel starten",
+                "Tunnel mit \(.applicationName) verbinden",
+            ],
+            shortTitle: "Tunnel starten",
+            systemImageName: "network"
         )
         AppShortcut(
             intent: QuillStatusIntent(),

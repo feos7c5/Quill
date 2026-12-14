@@ -32,15 +32,25 @@ enum TunnelController {
                 ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == providerID
             } ?? NETunnelProviderManager()
             AppLog.write("Tunnel: \(providerID) status \(manager.connection.status.rawValue)")
+            // „Bei Bedarf verbinden“: iOS hält den Tunnel selbst am Laufen und startet ihn nach
+            // einem Abbruch (Netzwechsel, Neustart, Speicherdruck) wieder.
+            let needsSetup = manager.protocolConfiguration == nil || !manager.isEnabled || !manager.isOnDemandEnabled
+            if needsSetup {
+                let proto = NETunnelProviderProtocol()
+                proto.providerBundleIdentifier = providerID
+                proto.serverAddress = "10.7.0.1"
+                manager.protocolConfiguration = proto
+                manager.localizedDescription = name
+                manager.isEnabled = true
+                let rule = NEOnDemandRuleConnect()
+                rule.interfaceTypeMatch = .any
+                manager.onDemandRules = [rule]
+                manager.isOnDemandEnabled = true
+                try await manager.saveToPreferences()
+                try await manager.loadFromPreferences()
+                AppLog.write("Tunnel: configured with connect on demand")
+            }
             if manager.connection.status == .connected { return nil }
-            let proto = NETunnelProviderProtocol()
-            proto.providerBundleIdentifier = providerID
-            proto.serverAddress = "10.7.0.1"
-            manager.protocolConfiguration = proto
-            manager.localizedDescription = name
-            manager.isEnabled = true
-            try await manager.saveToPreferences()
-            try await manager.loadFromPreferences()
             try manager.connection.startVPNTunnel()
             for _ in 0..<40 where manager.connection.status != .connected {
                 try await Task.sleep(for: .milliseconds(200))

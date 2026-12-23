@@ -1,7 +1,7 @@
 //! Gerätedienste über Remote Pairing.
 //!
 //! Quill läuft auf demselben iPhone, das es steuert. Den Weg zu den eigenen
-//! Gerätediensten öffnet LocalDevVPN: Unter `10.7.0.1:49152` antwortet dann der
+//! Gerätediensten öffnet Quill Tunnel: Unter `10.7.0.1` antwortet dann der
 //! Remote-Pairing-Dienst des iPhones. Darüber baut der Kern einen TLS-PSK-Tunnel
 //! mit einem eigenen TCP-Stack auf und erreicht so RSD, AFC, Installation und Lockdown.
 
@@ -22,7 +22,7 @@ use tokio::time::timeout;
 
 use crate::{Context, CoreError, CoreResult, read_opt, read_str};
 
-/// Standardadresse des Remote-Pairing-Dienstes über LocalDevVPN.
+/// Standardadresse des Remote-Pairing-Dienstes über den Tunnel.
 pub const DEFAULT_ADDRESS: &str = "10.7.0.1:49152";
 const HOST_NAME: &str = "Quill";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
@@ -85,8 +85,8 @@ async fn connect(target: &Target) -> CoreResult<Session> {
 
     let stream = timeout(CONNECT_TIMEOUT, TcpStream::connect(target.address))
         .await
-        .map_err(|_| vpn_hint("timeout"))?
-        .map_err(|e| vpn_hint(&e.to_string()))?;
+        .map_err(|_| unreachable_hint("timeout"))?
+        .map_err(|e| unreachable_hint(&e.to_string()))?;
 
     let mut client = RemotePairingClient::new(RpPairingSocket::new(stream), HOST_NAME);
     client
@@ -126,8 +126,8 @@ async fn connect(target: &Target) -> CoreResult<Session> {
     Ok(Session { adapter, handshake })
 }
 
-fn vpn_hint(detail: &str) -> CoreError {
-    CoreError::with("The iPhone cannot be reached through LocalDevVPN. Open LocalDevVPN, connect and try again.", detail)
+fn unreachable_hint(detail: &str) -> CoreError {
+    CoreError::with("The iPhone cannot be reached. Turn on Quill Tunnel under Settings → VPN and try again.", detail)
 }
 
 pub async fn info(target: &Target) -> CoreResult<Value> {
@@ -282,7 +282,7 @@ mod tests {
         // Port 9 auf localhost ist geschlossen: schneller Verbindungsfehler.
         let target = Target::new(pairing, "127.0.0.1:9".parse().unwrap());
         let error = rt.block_on(info(&target)).unwrap_err();
-        assert!(error.message.contains("LocalDevVPN"), "{error}");
+        assert!(error.message.contains("Quill Tunnel"), "{error}");
     }
 
     #[test]

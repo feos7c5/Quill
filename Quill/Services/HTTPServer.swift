@@ -44,22 +44,23 @@ struct HTTPResponse {
 /// Reicht für die App-Installation (Manifest + IPA) und die WLAN-Dateiübertragung.
 final class HTTPServer {
     typealias Handler = (HTTPRequest) -> HTTPResponse
+    /// Prüft die Kopfzeilen einer Anfrage, bevor ihr Inhalt angenommen wird.
+    typealias Authorization = ([String: String]) -> Bool
 
     let port: UInt16
     private let identity: SecIdentity?
     private let loopbackOnly: Bool
+    private let isAuthorized: Authorization
     private let handler: Handler
     private let queue = DispatchQueue(label: "quill.http-server")
     private var listener: NWListener?
-    /// Meldet Zustandswechsel des Servers (z. B. „ready“, „failed: …“), für Protokolle.
-    var onState: (@Sendable (String) -> Void)?
-    /// Diagnose auf Verbindungsebene: auch Verbindungen, aus denen keine gültige Anfrage wird.
-    var onTrace: (@Sendable (String) -> Void)?
 
-    init(port: UInt16, identity: SecIdentity? = nil, loopbackOnly: Bool = false, handler: @escaping Handler) {
+    init(port: UInt16, identity: SecIdentity? = nil, loopbackOnly: Bool = false,
+         isAuthorized: @escaping Authorization = { _ in true }, handler: @escaping Handler) {
         self.port = port
         self.identity = identity
         self.loopbackOnly = loopbackOnly
+        self.isAuthorized = isAuthorized
         self.handler = handler
     }
 
@@ -82,20 +83,9 @@ final class HTTPServer {
         let listener = try NWListener(using: parameters, on: nwPort)
         let handler = self.handler
         let queue = self.queue
-        let trace = self.onTrace
+        let isAuthorized = self.isAuthorized
         listener.newConnectionHandler = { connection in
-            trace?("Connection from \(connection.endpoint)")
-            HTTPConnection(connection: connection, queue: queue, handler: handler, trace: trace).start()
-        }
-        let onState = self.onState
-        listener.stateUpdateHandler = { state in
-            switch state {
-            case .ready: onState?("ready")
-            case .failed(let error): onState?("failed: \(error)")
-            case .waiting(let error): onState?("waiting: \(error)")
-            case .cancelled: onState?("cancelled")
-            default: break
-            }
+            HTTPConnection(connection: connection, queue: queue, isAuthorized: isAuthorized, handler: handler).start()
         }
         listener.start(queue: queue)
         self.listener = listener
@@ -111,8 +101,8 @@ final class HTTPServer {
 private final class HTTPConnection {
     private let connection: NWConnection
     private let queue: DispatchQueue
+    private let isAuthorized: HTTPServer.Authorization
     private let handler: HTTPServer.Handler
-    private let trace: (@Sendable (String) -> Void)?
 
     private var buffer = Data()
     private var bodyFile: URL?
@@ -123,12 +113,12 @@ private final class HTTPConnection {
     private static let maxHeaderSize = 64 * 1024
     private static let chunkSize = 256 * 1024
 
-    init(connection: NWConnection, queue: DispatchQueue, handler: @escaping HTTPServer.Handler,
-         trace: (@Sendable (String) -> Void)? = nil) {
+    init(connection: NWConnection, queue: DispatchQueue, isAuthorized: @escaping HTTPServer.Authorization,
+         handler: @escaping HTTPServer.Handler) {
         self.connection = connection
         self.queue = queue
+        self.isAuthorized = isAuthorized
         self.handler = handler
-        self.trace = trace
     }
 
     func start() {
@@ -145,9 +135,6 @@ private final class HTTPConnection {
                 self.buffer = Data()
                 self.handleHead(head, rest: rest)
             } else if error != nil || isComplete || self.buffer.count > Self.maxHeaderSize {
-                // 0x16 am Anfang wäre ein TLS-Handshake, also ein HTTPS-Versuch auf dem HTTP-Port.
-                let start = self.buffer.prefix(16).map { String(format: "%02x", $0) }.joined(separator: " ")
-                self.trace?("Connection closed without a valid request · \(self.buffer.count) bytes [\(start)] · \(error.map { "\($0)" } ?? "closed by peer")")
                 self.close()
             } else {
                 self.receiveHeader()
@@ -175,12 +162,12 @@ private final class HTTPConnection {
         }
         parsed = (String(requestLine[0]).uppercased(), components?.path ?? "/", query, headers)
 
+        // Vor dem Body prüfen, damit Fremde nichts auf dem iPhone ablegen können.
+        guard isAuthorized(headers) else {
+            return send(HTTPResponse(status: 401, headers: ["WWW-Authenticate": "Basic realm=\"Quill\""]))
+        }
         if headers["expect"]?.lowercased() == "100-continue" {
             connection.send(content: Data("HTTP/1.1 100 Continue\r\n\r\n".utf8), completion: .contentProcessed { _ in })
-        }
-        if headers["transfer-encoding"]?.lowercased().contains("chunked") == true {
-            buffer = rest
-            return consumeChunked()
         }
         let length = Int(headers["content-length"] ?? "") ?? 0
         guard length > 0 else { return respond() }
@@ -192,46 +179,6 @@ private final class HTTPConnection {
         bodyHandle = handle
         remaining = length
         consumeBody(rest)
-    }
-
-    /// Body mit „Transfer-Encoding: chunked“ (kleine Bodys, z. B. die Antwort eines iOS-Profils).
-    private func consumeChunked() {
-        if let body = Self.decodeChunked(buffer) {
-            let file = Paths.temporary.appendingPathComponent("upload-\(UUID().uuidString)")
-            guard (try? body.write(to: file)) != nil else { return close() }
-            bodyFile = file
-            buffer = Data()
-            return respond()
-        }
-        guard buffer.count < 8 * 1024 * 1024 else { return close() }
-        connection.receive(minimumIncompleteLength: 1, maximumLength: Self.chunkSize) { data, _, isComplete, error in
-            if let data, !data.isEmpty {
-                self.buffer.append(data)
-                self.consumeChunked()
-            } else if error != nil || isComplete {
-                self.close()
-            } else {
-                self.consumeChunked()
-            }
-        }
-    }
-
-    /// Liefert den zusammengesetzten Body, sobald der Abschluss-Chunk (Länge 0) da ist; sonst nil.
-    private static func decodeChunked(_ data: Data) -> Data? {
-        var body = Data()
-        var index = data.startIndex
-        let crlf = Data("\r\n".utf8)
-        while let lineEnd = data.range(of: crlf, in: index..<data.endIndex) {
-            let sizeText = String(decoding: data[index..<lineEnd.lowerBound], as: UTF8.self)
-                .split(separator: ";").first.map(String.init) ?? ""
-            guard let size = Int(sizeText.trimmingCharacters(in: .whitespaces), radix: 16) else { return nil }
-            if size == 0 { return body }
-            let start = lineEnd.upperBound
-            guard data.endIndex - start >= size + 2 else { return nil }
-            body.append(data[start..<start + size])
-            index = start + size + 2
-        }
-        return nil
     }
 
     private func consumeBody(_ data: Data) {
@@ -260,8 +207,10 @@ private final class HTTPConnection {
         guard let parsed else { return close() }
         let request = HTTPRequest(method: parsed.method, path: parsed.path, query: parsed.query,
                                   headers: parsed.headers, bodyFile: bodyFile)
-        let response = handler(request)
+        send(handler(request))
+    }
 
+    private func send(_ response: HTTPResponse) {
         let length: Int64
         switch response.body {
         case .data(let data): length = Int64(data.count)
@@ -277,7 +226,7 @@ private final class HTTPConnection {
         }
         head += "\r\n"
 
-        let headOnly = parsed.method == "HEAD"
+        let headOnly = parsed?.method == "HEAD"
         connection.send(content: Data(head.utf8), completion: .contentProcessed { error in
             if error != nil || headOnly { return self.close() }
             switch response.body {
@@ -321,7 +270,7 @@ private final class HTTPConnection {
         switch status {
         case 200: return "OK"
         case 201: return "Created"
-        case 301: return "Moved Permanently"
+        case 401: return "Unauthorized"
         case 400: return "Bad Request"
         case 403: return "Forbidden"
         case 404: return "Not Found"

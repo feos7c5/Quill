@@ -9,12 +9,12 @@ final class FileLog: @unchecked Sendable {
 
     init(_ name: String) { url = Paths.core.appendingPathComponent(name) }
 
-    /// Ortszeit des iPhones mit Zeitzone, z. B. „06:46:19.892 +01:00“.
+    /// Ortszeit des iPhones mit Zeitzone, z. B. „2026-12-24 06:46:19.892 +01:00“.
     private static let formatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = .current
-        formatter.dateFormat = "HH:mm:ss.SSS xxx"
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS xxx"
         return formatter
     }()
 

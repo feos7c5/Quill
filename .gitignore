@@ -6,3 +6,4 @@ xcuserdata/
 QuillCore/target/
 QuillWidget/Info.plist
 QuillTunnel/Info.plist
+.build/

@@ -1601,42 +1601,42 @@
         }
       }
     },
-    "The iPhone cannot be reached through LocalDevVPN. Open LocalDevVPN, connect and try again.": {
+    "The iPhone cannot be reached. Turn on Quill Tunnel under Settings → VPN and try again.": {
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das iPhone ist über LocalDevVPN nicht erreichbar. LocalDevVPN öffnen, verbinden und erneut versuchen."
+            "value": "The iPhone can't be reached. Turn on “Quill Tunnel” under Settings → VPN and try again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'iPhone est injoignable via LocalDevVPN. Ouvrez LocalDevVPN, connectez-vous et réessayez."
+            "value": "L'iPhone est injoignable. Activez « Quill Tunnel » dans Réglages → VPN et réessayez."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se puede acceder al iPhone a través de LocalDevVPN. Abre LocalDevVPN, conéctate e inténtalo de nuevo."
+            "value": "No se puede acceder al iPhone. Activa «Quill Tunnel» en Ajustes → VPN e inténtalo de nuevo."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'iPhone non è raggiungibile tramite LocalDevVPN. Apri LocalDevVPN, connettiti e riprova."
+            "value": "L'iPhone non è raggiungibile. Attiva «Quill Tunnel» in Impostazioni → VPN e riprova."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone'a LocalDevVPN üzerinden ulaşılamıyor. LocalDevVPN'i açın, bağlanın ve yeniden deneyin."
+            "value": "iPhone'a ulaşılamıyor. Ayarlar → VPN altında “Quill Tunnel”ı açıp yeniden deneyin."
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "The iPhone cannot be reached through LocalDevVPN. Open LocalDevVPN, connect and try again."
+            "value": "Das iPhone ist nicht erreichbar. Unter Einstellungen → VPN „Quill Tunnel“ einschalten und erneut versuchen."
           }
         }
       }

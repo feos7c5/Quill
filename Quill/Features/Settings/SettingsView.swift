@@ -51,7 +51,7 @@ struct SettingsView: View {
             } header: {
                 Text("Gerätekanal")
             } footer: {
-                Text("Über LocalDevVPN erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.")
+                Text("Über seinen Tunnel erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.")
             }
 
             Section {
@@ -82,6 +82,9 @@ struct SettingsView: View {
                         LabeledContent("Adresse") {
                             Text(address).textSelection(.enabled)
                         }
+                        LabeledContent("Passwort") {
+                            Text(transfer.code).font(.body.monospaced()).textSelection(.enabled)
+                        }
                     } else {
                         Text("Kein WLAN verbunden.").foregroundStyle(.secondary)
                     }
@@ -89,7 +92,7 @@ struct SettingsView: View {
             } header: {
                 Text("WLAN-Übertragung")
             } footer: {
-                Text("Öffnet den Ordner „Dateien“ im Browser eines Geräts im selben WLAN. Die Verbindung ist unverschlüsselt und ohne Passwort – nur in vertrauenswürdigen Netzen einschalten und die App geöffnet lassen.")
+                Text("Öffnet den Ordner „Dateien“ im Browser eines Geräts im selben WLAN. Der Browser fragt nach dem Passwort, der Benutzername ist egal. Die Verbindung ist unverschlüsselt: nur in vertrauenswürdigen Netzen einschalten und Quill geöffnet lassen.")
             }
 
             Section {

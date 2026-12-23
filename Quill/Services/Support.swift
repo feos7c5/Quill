@@ -116,8 +116,18 @@ enum Keychain {
 /// Fehler mit lesbarer Meldung. Literale werden über den Sprachkatalog übersetzt.
 struct AppError: LocalizedError {
     let message: String
-    init(_ message: LocalizedStringResource) { self.message = String(localized: message) }
-    init(verbatim message: String) { self.message = message }
+    /// Betrifft auch alle weiteren Apps (keine Verbindung, nicht angemeldet): „Alle erneuern“ bricht dann ab.
+    let stopsBatch: Bool
+
+    init(_ message: LocalizedStringResource, stopsBatch: Bool = false) {
+        self.init(verbatim: String(localized: message), stopsBatch: stopsBatch)
+    }
+
+    init(verbatim message: String, stopsBatch: Bool = false) {
+        self.message = message
+        self.stopsBatch = stopsBatch
+    }
+
     var errorDescription: String? { message }
 }
 

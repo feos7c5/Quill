@@ -20,6 +20,8 @@ final class AppServices {
     let pipeline: SigningPipeline
 
     private init() {
+        // Reste abgebrochener Vorgänge, z. B. nachdem Quill sich selbst ersetzt hat.
+        try? FileManager.default.removeItem(at: Paths.temporary)
         Core.start()
         do {
             container = try ModelContainer(for: SigningIdentity.self, ProfileRecord.self, LibraryApp.self,
@@ -51,48 +53,82 @@ final class AppServices {
         }
     }
 
-    /// Erneuert Apps für Kurzbefehle, Widget und Hintergrund.
+    /// Installierte Apps, die als nächste ablaufende zuerst.
+    private func installedApps() -> [InstalledApp] {
+        (try? context.fetch(FetchDescriptor<InstalledApp>(sortBy: [SortDescriptor(\.expirationDate)]))) ?? []
+    }
+
+    /// Verbindet sich mit dem iPhone und nimmt Apps aus der Liste, die dort gelöscht wurden.
+    func syncWithDevice() async {
+        updateOwnEntry()
+        await device.refresh()
+        defer { WidgetPublisher.publish() }
+        // Nur Einträge prüfen, die es vor der Abfrage schon gab; während einer Installation gar nicht.
+        let known = Set(installedApps().map(\.bundleID))
+        guard device.isReady, !known.isEmpty, !pipeline.isRunning else { return }
+        do {
+            let onDevice = Set(try await device.installedApps().map(\.bundleId))
+            guard !pipeline.isRunning else { return }
+            let deleted = DeletedApps.find(known: known, onDevice: onDevice, own: Bundle.main.bundleIdentifier)
+            for app in installedApps() where deleted.contains(app.bundleID) {
+                AppLog.write("Removed from the list, no longer on the iPhone: \(app.bundleID)")
+                RefreshService.forget(app, context: context)
+            }
+        } catch {
+            AppLog.write("App list could not be compared: \(error.localizedDescription)")
+        }
+    }
+
+    /// Quills eigener Eintrag folgt dem Profil, mit dem Quill gerade läuft.
+    private func updateOwnEntry() {
+        guard !pipeline.isRunning,
+              let own = installedApps().first(where: { $0.bundleID == Bundle.main.bundleIdentifier }),
+              let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let profile = try? ProvisioningProfile(url: url), own.expirationDate != profile.expirationDate else { return }
+        own.expirationDate = profile.expirationDate
+        try? context.save()
+        RefreshService.scheduleReminder(for: own)
+    }
+
+    /// Erneuert Apps für die Oberfläche, Kurzbefehle, Widget und Hintergrund.
     /// - Parameters:
     ///   - onlyDue: nur Apps, die innerhalb von `withinDays` Tagen ablaufen
     ///   - interactive: false = keine 2FA-Dialoge, bei Bedarf sofort abbrechen
+    @discardableResult
     func refreshApps(onlyDue: Bool, withinDays: Int = RefreshService.dueWithinDays,
                      interactive: Bool) async -> RefreshSummary {
         // Zusätzliche Hintergrundzeit, falls der Kurzbefehl Quill nicht in den Vordergrund holt.
         let background = BackgroundTime(name: "Quill-Refresh")
         defer { background.end() }
 
-        let all = (try? context.fetch(FetchDescriptor<InstalledApp>(sortBy: [SortDescriptor(\.expirationDate)]))) ?? []
         let limit = Date.now.addingTimeInterval(Double(withinDays) * 86_400)
-        let due = onlyDue ? all.filter { $0.expirationDate < limit } : all
-        guard !due.isEmpty else {
-            WidgetPublisher.publish()
-            return RefreshSummary(total: 0, refreshed: 0, failures: [], nextExpiry: all.first?.expirationDate)
-        }
+        func due() -> [InstalledApp] { installedApps().filter { !onlyDue || $0.expirationDate < limit } }
 
-        let started = Date.now
-        await device.refresh()
-        let failures = await refresher.refreshAll(due, pipeline: pipeline, context: context, interactive: interactive)
-        let refreshed = due.filter { $0.refreshedAt >= started }.count
-        let remaining = (try? context.fetch(FetchDescriptor<InstalledApp>(sortBy: [SortDescriptor(\.expirationDate)]))) ?? []
-        return RefreshSummary(total: due.count, refreshed: refreshed, failures: failures,
-                              nextExpiry: remaining.first?.expirationDate)
+        // Erst abgleichen, damit Quill keine gelöschte App neu installiert.
+        if !due().isEmpty { await syncWithDevice() }
+        let apps = due()
+        guard !apps.isEmpty else {
+            WidgetPublisher.publish()
+            return RefreshSummary(total: 0, refreshed: 0, failures: [], nextExpiry: installedApps().first?.expirationDate)
+        }
+        let result = await refresher.refreshAll(apps, pipeline: pipeline, context: context, interactive: interactive)
+        return RefreshSummary(total: apps.count, refreshed: result.refreshed, failures: result.failures,
+                              nextExpiry: installedApps().first?.expirationDate)
     }
 
     /// Kurzer Status für Kurzbefehle.
     func statusText() async -> String {
-        await device.refresh()
-        let apps = (try? context.fetch(FetchDescriptor<InstalledApp>(sortBy: [SortDescriptor(\.expirationDate)]))) ?? []
-        var lines = apps.map { app in
+        await syncWithDevice()
+        var lines = installedApps().map { app in
             app.isExpired ? String(localized: "\(app.name): abgelaufen") : "\(app.name): \(daysLeftText(app.daysLeft))"
         }
         if lines.isEmpty { lines.append(String(localized: "Keine Apps über Quill installiert.")) }
         switch device.state {
-        case .ready: lines.append(String(localized: "Gekoppelt, LocalDevVPN verbunden."))
+        case .ready: lines.append(String(localized: "Gekoppelt und verbunden."))
         case .unpaired: lines.append(String(localized: "Nicht gekoppelt."))
-        case .unreachable: lines.append(String(localized: "Gekoppelt, aber nicht erreichbar (LocalDevVPN?)."))
+        case .unreachable: lines.append(String(localized: "Gekoppelt, aber nicht erreichbar."))
         case .checking: break
         }
-        WidgetPublisher.publish()
         return lines.joined(separator: "\n")
     }
 }

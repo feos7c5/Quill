@@ -9,15 +9,12 @@ struct AutomationGuideView: View {
     var body: some View {
         List {
             Section {
-                Text("iOS startet Quill nicht zuverlässig von selbst. Eine tägliche Automation in der Kurzbefehle-App erneuert die Apps dagegen zuverlässig, solange das iPhone im WLAN ist und LocalDevVPN verbinden kann.")
+                Text("iOS startet Quill nicht zuverlässig von selbst. Eine tägliche Automation in der Kurzbefehle-App erneuert die Apps dagegen zuverlässig, solange das iPhone im WLAN ist. Den Tunnel startet Quill selbst.")
             }
 
             Section("Einrichten (einmal)") {
                 StepRow(number: 1, text: "Kurzbefehle → Automation → „+“ → „Tageszeit“, z. B. 4:00 Uhr, täglich. „Sofort ausführen“ wählen und „Bei Ausführung benachrichtigen“ ausschalten.")
-                StepRow(number: 2, text: "Aktion „VPN festlegen“ → LocalDevVPN → „Verbinden“.")
-                StepRow(number: 3, text: "Aktion „Warten“ → 3 Sekunden.")
-                StepRow(number: 4, text: "Aktion „Apps erneuern“ (Quill). „Nur bald ablaufende“ eingeschaltet lassen.")
-                StepRow(number: 5, text: "Optional: „VPN festlegen“ → „Trennen“.")
+                StepRow(number: 2, text: "Aktion „Apps erneuern“ (Quill). „Nur bald ablaufende“ eingeschaltet lassen.")
                 Button("Kurzbefehle öffnen", systemImage: "square.2.layers.3d") {
                     openURL(URL(string: "shortcuts://")!)
                 }
@@ -25,7 +22,7 @@ struct AutomationGuideView: View {
 
             Section {
                 Label("Passwort zum Erneuern merken (Apple-ID-Anmeldung)", systemImage: "key")
-                Label("Quill gekoppelt, LocalDevVPN installiert", systemImage: "link")
+                Label("Quill gekoppelt", systemImage: "link")
                 Label("Die ursprüngliche IPA bleibt in der Bibliothek", systemImage: "square.grid.2x2")
             } header: {
                 Text("Voraussetzungen")

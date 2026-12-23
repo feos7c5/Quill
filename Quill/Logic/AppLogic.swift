@@ -1,0 +1,49 @@
+import Foundation
+
+// Reine Logik ohne iOS-Abhängigkeiten. `swift test` prüft sie bei jedem Build (siehe Package.swift).
+
+enum RefreshOrder {
+    /// Zuerst die am frühesten ablaufende App, Quill selbst zuletzt: iOS beendet Quill, sobald es ersetzt wird.
+    static func sorted<App>(_ apps: [App], own: String?, bundleID: KeyPath<App, String>, expiration: KeyPath<App, Date>) -> [App] {
+        apps.sorted { a, b in
+            let aOwn = a[keyPath: bundleID] == own, bOwn = b[keyPath: bundleID] == own
+            return aOwn == bOwn ? a[keyPath: expiration] < b[keyPath: expiration] : bOwn
+        }
+    }
+}
+
+enum DeletedApps {
+    /// Bundle-IDs, die Quill kennt, das iPhone aber nicht mehr. Fehlt Quill selbst in der Liste des
+    /// iPhones, ist sie unvollständig; dann gilt nichts als gelöscht.
+    static func find(known: Set<String>, onDevice: Set<String>, own: String?) -> Set<String> {
+        guard let own, onDevice.contains(own) else { return [] }
+        return known.subtracting(onDevice)
+    }
+}
+
+enum ErrorDetail {
+    /// Kurzfassung für die Anzeige. Fehlerberichte des Kerns enthalten je Ursache eine Zeile mit „●“ und
+    /// darunter Quelltextpfade; gezeigt wird nur die eigentliche (letzte) Ursache.
+    static func brief(_ detail: String) -> String {
+        let lines = detail.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+        let cause = lines.last { $0.hasPrefix("●") }?.dropFirst().trimmingCharacters(in: .whitespaces) ?? lines.first ?? ""
+        return String((cause.components(separatedBy: " for url (").first ?? cause).prefix(200))
+    }
+}
+
+/// Zugangsschutz der WLAN-Übertragung (HTTP Basic: Benutzername beliebig, Passwort = Code).
+enum TransferAccess {
+    static func newCode() -> String {
+        // Ohne verwechselbare Zeichen (0/o, 1/l/i).
+        String((0..<8).map { _ in "abcdefghjkmnpqrstuvwxyz23456789".randomElement()! })
+    }
+
+    static func isAllowed(headers: [String: String], code: String) -> Bool {
+        // Andere Webseiten dürfen die gemerkte Anmeldung des Browsers nicht mitbenutzen.
+        if let origin = headers["origin"], origin != "http://\(headers["host"] ?? "")" { return false }
+        guard let value = headers["authorization"], value.lowercased().hasPrefix("basic "),
+              let data = Data(base64Encoded: String(value.dropFirst(6))),
+              let colon = data.firstIndex(of: UInt8(ascii: ":")) else { return false }
+        return data[data.index(after: colon)...].elementsEqual(code.utf8)
+    }
+}

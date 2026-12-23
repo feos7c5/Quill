@@ -35,11 +35,8 @@ struct SignerView: View {
             identitySection
         }
         .navigationTitle("Quill")
-        .refreshable { await device.refresh() }
-        .task {
-            if device.isPaired, device.state != .ready { await device.refresh() }
-            await account.restoreIfPossible()
-        }
+        .refreshable { await AppServices.shared.syncWithDevice() }
+        .task { await account.restoreIfPossible() }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .pairing: PairingView()
@@ -170,7 +167,6 @@ struct SignerView: View {
                     Text(detail)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                        .lineLimit(3)
                 }
                 Spacer(minLength: 0)
                 if !done && !busy {
@@ -297,7 +293,7 @@ struct SignerView: View {
         } header: {
             Text("Gerät")
         } footer: {
-            Text("Die Kopplung braucht den Entwicklermodus und die App LocalDevVPN. Danach installiert Quill Apps direkt.")
+            Text("Die Kopplung braucht den Entwicklermodus. Danach installiert Quill Apps direkt.")
         }
     }
 
@@ -374,7 +370,7 @@ struct SignerView: View {
             do {
                 let batch = try IdentityStore.collect(urls)
                 guard !batch.isEmpty else {
-                    errorText = "Keine .p12, .mobileprovision oder .cer gefunden."
+                    errorText = String(localized: "Keine .p12, .mobileprovision oder .cer gefunden.")
                     return
                 }
                 sheet = .identityImport(IdentifiedBatch(batch: batch))
@@ -388,7 +384,7 @@ struct SignerView: View {
         do {
             // Vor dem Kopieren prüfen, damit ein fehlendes Zertifikat sofort gemeldet wird.
             let method = try signingMethod()
-            busyText = "Importiere \(url.lastPathComponent) …"
+            busyText = String(localized: "Importiere \(url.lastPathComponent) …")
             let app: LibraryApp
             do {
                 app = try await AppLibrary.importIPA(from: url, context: context)
@@ -405,13 +401,13 @@ struct SignerView: View {
 
     private func signFromURL() {
         guard let url = URL(string: urlText.trimmed), ["https", "http"].contains(url.scheme?.lowercased() ?? "") else {
-            errorText = "Bitte eine gültige http(s)-Adresse eingeben."
+            errorText = String(localized: "Bitte eine gültige http(s)-Adresse eingeben.")
             return
         }
         Task {
             do {
                 let method = try signingMethod()
-                busyText = "Lade \(url.lastPathComponent) …"
+                busyText = String(localized: "Lade \(url.lastPathComponent) …")
                 defer { busyText = nil }
                 let (file, response) = try await URLSession.shared.download(from: url)
                 guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
@@ -420,7 +416,7 @@ struct SignerView: View {
                 let name = url.pathExtension.lowercased() == "ipa" ? url.lastPathComponent : "Download.ipa"
                 let ipa = Paths.temporary.appendingPathComponent("\(UUID().uuidString)-\(name)")
                 try FileManager.default.moveItem(at: file, to: ipa)
-                busyText = "Importiere …"
+                busyText = String(localized: "Importiere …")
                 let app = try await AppLibrary.importIPA(from: ipa, move: true, context: context)
                 busyText = nil
                 try await pipeline.run(SigningInput(source: app, options: SignOptions.loadDefaults(), method: method), context: context)

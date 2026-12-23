@@ -50,6 +50,8 @@ struct RootView: View {
     @State private var identityImport: IdentifiedBatch?
     @State private var pendingPairing: Data?
     @State private var askPairing = false
+    /// Beim Start und nach jeder Rückkehr aus dem Hintergrund einmal mit dem iPhone abgleichen.
+    @State private var needsSync = true
 
     var body: some View {
         TabView(selection: $selection) {
@@ -82,13 +84,17 @@ struct RootView: View {
                 importIPA(url)
             }
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .background:
+                needsSync = true
                 RefreshService.scheduleBackgroundRefresh()
                 WidgetPublisher.publish()
             case .active:
-                WidgetPublisher.publish()
+                // Während der Kopplung nicht: Ein VPN-Wechsel würde sie abbrechen.
+                guard needsSync, !AppServices.shared.pairing.isRunning else { return }
+                needsSync = false
+                Task { await AppServices.shared.syncWithDevice() }
             default:
                 break
             }
@@ -123,7 +129,7 @@ struct RootView: View {
             guard url.host == "pairing",
                   let value = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "data" })?.value,
                   let data = Data(base64Encoded: value.replacingOccurrences(of: " ", with: "+")) else {
-                errorMessage = "Unbekannter Link."
+                errorMessage = String(localized: "Unbekannter Link.")
                 return
             }
             selection = .signer
@@ -169,10 +175,9 @@ struct RootView: View {
         Task {
             if let bundleID,
                let app = try? context.fetch(FetchDescriptor<InstalledApp>(predicate: #Predicate { $0.bundleID == bundleID })).first {
-                await services.device.refresh()
                 await services.refresher.refresh(app, pipeline: services.pipeline, context: context)
             } else {
-                _ = await services.refreshApps(onlyDue: false, interactive: true)
+                await services.refreshApps(onlyDue: false, interactive: true)
             }
         }
     }

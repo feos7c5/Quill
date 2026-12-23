@@ -38,6 +38,13 @@ jobs:
         with:
           workspaces: QuillCore
 
+      - name: Test Rust core
+        run: cargo test --locked
+        working-directory: QuillCore
+
+      - name: Test app logic
+        run: swift test
+
       - name: Install XcodeGen
         run: brew install xcodegen
 

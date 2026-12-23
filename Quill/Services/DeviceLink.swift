@@ -4,7 +4,7 @@ import QuillCore
 import UIKit
 import UserNotifications
 
-/// Verbindung zu den Gerätediensten dieses iPhones (Remote Pairing über LocalDevVPN).
+/// Verbindung zu den Gerätediensten dieses iPhones: Remote Pairing über Quills Tunnel.
 @MainActor
 @Observable
 final class DeviceLink {
@@ -17,15 +17,19 @@ final class DeviceLink {
 
     static let addressKey = "device.address"
     static let defaultHost = "10.7.0.1"
-    static let defaultPort: UInt16 = 49152
+    static let defaultPort = 49152
+    private static let lastAddressKey = "device.lastAddress"
     private static let udidKey = "device.udid"
     private static let nameKey = "device.name"
 
     private(set) var state: State = .unpaired
     private(set) var info: DeviceInfo?
-    private(set) var lastChecked: Date?
+    /// Adresse der letzten erfolgreichen Verbindung.
+    @ObservationIgnored private var address: String?
+    @ObservationIgnored private var running: Task<Void, Never>?
 
     init() {
+        PairingStore.restore()
         state = isPaired ? .unreachable(String(localized: "Noch nicht geprüft.")) : .unpaired
     }
 
@@ -40,72 +44,88 @@ final class DeviceLink {
     var deviceName: String { info?.name ?? UserDefaults.standard.string(forKey: Self.nameKey) ?? UIDevice.current.name }
     var developerMode: Bool? { info?.developerMode }
 
-    /// Warum das iPhone zuletzt nicht erreichbar war (fehlender oder nicht startender Tunnel).
-    @ObservationIgnored private var connectionProblem: String?
-
-    /// Adresse der Gerätedienste über Quills eigenen Tunnel; nur wenn der fehlt, über ein anderes
-    /// verbundenes Tunnel-VPN (AirSign Local Tunnel, LocalDevVPN, StikDebug …).
-    private func resolveAddress() async -> String {
-        connectionProblem = nil
-        let value = (UserDefaults.standard.string(forKey: Self.addressKey) ?? "").trimmed
-        if !value.isEmpty { return value }
-        // Immer zuerst Quills eigener Tunnel. Ein fremdes Tunnel-VPN nur, wenn der eigene fehlt oder nicht startet.
-        connectionProblem = await TunnelController.ensureRunning()
-        if let address = await DevicePort.find(host: Self.defaultHost, fallbackPort: Self.defaultPort) {
-            if connectionProblem != nil { AppLog.write("Using another VPN: \(connectionProblem ?? "")") }
-            connectionProblem = nil
-            return address
-        }
-        return "\(Self.defaultHost):\(Self.defaultPort)"
-    }
-
-    /// Vor dem Koppeln: Tunnel bereitstellen, damit sich während der Kopplung das Netz nicht ändert.
-    func prepareTunnel() async {
-        _ = await resolveAddress()
-    }
-
     // MARK: - Status
 
+    /// Stellt die Verbindung her und prüft sie. Gleichzeitige Aufrufe teilen sich eine Prüfung.
     func refresh() async {
+        if let running { return await running.value }
+        let task = Task { await connect() }
+        running = task
+        await task.value
+        running = nil
+    }
+
+    private func connect() async {
         guard isPaired else {
             state = .unpaired
             info = nil
             return
         }
-        state = .checking
-        let path = Paths.pairingFile.path
-        let address = await resolveAddress()
-        do {
-            let info = try await Core.run(DeviceInfo.self) {
-                path.withCString { p in address.withCString { a in sc_device_info(p, a) } }
+        // Eine stehende Verbindung bleibt während der Prüfung „bereit“, damit die Ansicht nicht flackert.
+        if state != .ready { state = .checking }
+
+        let custom = (UserDefaults.standard.string(forKey: Self.addressKey) ?? "").trimmed
+        var tunnelProblem: String?
+        var failure: Error?
+        var tried: Set<String> = []
+
+        func attempt(_ addresses: [String]) async -> Bool {
+            for address in addresses where tried.insert(address).inserted {
+                guard await DevicePort.isReachable(address) else { continue }
+                do {
+                    try await open(address)
+                    return true
+                } catch {
+                    failure = error
+                }
             }
-            self.info = info
-            if let udid = info.udid { UserDefaults.standard.set(udid, forKey: Self.udidKey) }
-            if let name = info.name { UserDefaults.standard.set(name, forKey: Self.nameKey) }
-            state = .ready
-        } catch {
-            state = .unreachable(connectionProblem ?? error.localizedDescription)
+            return false
         }
-        lastChecked = .now
+
+        if custom.isEmpty {
+            // Ohne Quills Tunnel kann noch ein anderes Tunnel-VPN (LocalDevVPN …) verbunden sein; deshalb weiter probieren.
+            tunnelProblem = await TunnelController.ensureRunning()
+            // Zuerst die bekannten Adressen, die Bonjour-Suche kostet Zeit.
+            let known = [UserDefaults.standard.string(forKey: Self.lastAddressKey), "\(Self.defaultHost):\(Self.defaultPort)"]
+            if await attempt(known.compactMap { $0 }) { return }
+            if await attempt(DevicePort.discover().map { "\(Self.defaultHost):\($0)" }) { return }
+        } else if await attempt([custom]) {
+            return
+        }
+        let reason = failure?.localizedDescription ?? tunnelProblem
+            ?? String(localized: "Das iPhone ist nicht erreichbar. Unter Einstellungen → VPN „Quill Tunnel“ einschalten und erneut versuchen.")
+        AppLog.write("Device unreachable, tried \(tried.sorted().joined(separator: ", ")): \(reason)")
+        state = .unreachable(reason)
     }
 
-    /// Prüft die Verbindung, wenn sie nicht bereit ist, und wirft sonst einen verständlichen Fehler.
-    func requireReady() async throws {
-        if state != .ready { await refresh() }
-        switch state {
-        case .ready: return
-        case .unpaired: throw AppError("Quill ist noch nicht gekoppelt. Unter „Koppeln ohne Computer“ koppeln.")
-        case .unreachable(let reason): throw AppError(verbatim: reason)
-        case .checking: throw AppError("Die Verbindung wird gerade geprüft.")
+    private func open(_ address: String) async throws {
+        let path = Paths.pairingFile.path
+        let info = try await Core.run(DeviceInfo.self) {
+            path.withCString { p in address.withCString { a in sc_device_info(p, a) } }
         }
+        self.info = info
+        self.address = address
+        UserDefaults.standard.set(address, forKey: Self.lastAddressKey)
+        if let udid = info.udid { UserDefaults.standard.set(udid, forKey: Self.udidKey) }
+        if let name = info.name { UserDefaults.standard.set(name, forKey: Self.nameKey) }
+        state = .ready
+        AppLog.write("Device ready at \(address)")
+    }
+
+    /// Adresse einer funktionierenden Verbindung; verbindet neu, falls der Tunnel inzwischen weg ist.
+    private func connectedAddress() async throws -> String {
+        if state == .ready, let address, await DevicePort.isReachable(address) { return address }
+        await refresh()
+        if state == .ready, let address { return address }
+        if case .unreachable(let reason) = state { throw AppError(verbatim: reason, stopsBatch: true) }
+        throw AppError("Quill ist noch nicht gekoppelt. Unter „Koppeln ohne Computer“ koppeln.", stopsBatch: true)
     }
 
     // MARK: - Dienste
 
     func install(_ package: URL, progress: @escaping @Sendable (Double, String) -> Void) async throws {
-        try await requireReady()
+        let address = try await connectedAddress()
         let path = Paths.pairingFile.path
-        let address = await resolveAddress()
         let reporter = CoreProgress(progress)
         try await Core.perform {
             withExtendedLifetime(reporter) {
@@ -121,18 +141,16 @@ final class DeviceLink {
     }
 
     func uninstall(bundleID: String) async throws {
-        try await requireReady()
+        let address = try await connectedAddress()
         let path = Paths.pairingFile.path
-        let address = await resolveAddress()
         try await Core.perform {
             path.withCString { p in address.withCString { a in bundleID.withCString { b in sc_device_uninstall(p, a, b) } } }
         }
     }
 
     func installedApps() async throws -> [DeviceApp] {
-        try await requireReady()
+        let address = try await connectedAddress()
         let path = Paths.pairingFile.path
-        let address = await resolveAddress()
         return try await Core.run([DeviceApp].self) {
             path.withCString { p in address.withCString { a in sc_device_apps(p, a) } }
         }
@@ -151,7 +169,7 @@ final class DeviceLink {
         guard plist["identifier"] is String else {
             throw AppError("Die Datei ist keine Remote-Pairing-Datei.")
         }
-        try Paths.writeProtected(data, to: Paths.pairingFile)
+        try PairingStore.save(data)
         info = nil
         state = .unreachable(String(localized: "Noch nicht geprüft."))
     }
@@ -164,11 +182,36 @@ final class DeviceLink {
     }
 
     func unpair() {
-        try? FileManager.default.removeItem(at: Paths.pairingFile)
+        PairingStore.delete()
         UserDefaults.standard.removeObject(forKey: Self.udidKey)
         UserDefaults.standard.removeObject(forKey: Self.nameKey)
         info = nil
         state = .unpaired
+    }
+}
+
+/// Pairing-Datei mit Sicherung im Schlüsselbund, damit die Kopplung eine Neuinstallation übersteht.
+enum PairingStore {
+    private static let key = "pairing.file"
+
+    static func save(_ data: Data) throws {
+        try Paths.writeProtected(data, to: Paths.pairingFile)
+        Keychain.set(data.base64EncodedString(), for: key)
+    }
+
+    static func delete() {
+        try? FileManager.default.removeItem(at: Paths.pairingFile)
+        Keychain.delete(key)
+    }
+
+    /// Beim Start: fehlende Datei wiederherstellen oder eine noch nicht gesicherte sichern.
+    static func restore() {
+        if let data = try? Data(contentsOf: Paths.pairingFile) {
+            if Keychain.get(key) == nil { Keychain.set(data.base64EncodedString(), for: key) }
+        } else if let text = Keychain.get(key), let data = Data(base64Encoded: text),
+                  (try? Paths.writeProtected(data, to: Paths.pairingFile)) != nil {
+            AppLog.write("Pairing restored from the keychain")
+        }
     }
 }
 
@@ -321,7 +364,7 @@ final class PairingService {
         case "paired":
             do {
                 let data = try Data(contentsOf: pending)
-                try Paths.writeProtected(data, to: Paths.pairingFile)
+                try PairingStore.save(data)
                 try? FileManager.default.removeItem(at: pending)
                 phase = .paired
                 message = String(localized: "Gekoppelt. Quill verbindet sich jetzt.")

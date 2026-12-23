@@ -399,7 +399,7 @@ struct ExportIdentityView: View {
         if !authorized {
             authorized = await DeviceOwner.authenticate(reason: String(localized: "Privaten Schlüssel exportieren"))
             guard authorized else {
-                errorText = "Ohne Face ID oder Gerätecode wird nicht exportiert."
+                errorText = String(localized: "Ohne Face ID oder Gerätecode wird nicht exportiert.")
                 return
             }
         }

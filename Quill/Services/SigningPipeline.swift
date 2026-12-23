@@ -96,10 +96,10 @@ final class SigningPipeline {
         switch input.method {
         case .account:
             guard account.isReady else {
-                throw AppError("Nicht mit der Apple-ID angemeldet oder kein Team gewählt.")
+                throw AppError("Nicht mit der Apple-ID angemeldet oder kein Team gewählt.", stopsBatch: true)
             }
             guard let udid = device.udid else {
-                throw AppError("Quill kennt die UDID dieses iPhones noch nicht. Im Tab „Signieren“ unter „UDID ermitteln“ automatisch erkennen lassen oder von Hand eintragen.")
+                throw AppError("Quill kennt die UDID dieses iPhones noch nicht. Zuerst unter „Koppeln ohne Computer“ koppeln.", stopsBatch: true)
             }
             step(0.15, String(localized: "Registriere Gerät …"))
             try await account.registerDevice(udid: udid, name: device.deviceName)
@@ -151,6 +151,20 @@ final class SigningPipeline {
             return SigningOutcome(signed: signed, installed: nil)
         }
 
+        func save() throws -> InstalledApp {
+            let installed = try record(
+                name: signed.name, bundleID: bundleID, originalBundleID: input.source.bundleID, version: signed.version,
+                teamID: teamID, method: input.method, identityID: identityID, source: input.source,
+                options: input.options, isLiveContainer: isLiveContainer, expiration: expiration, context: context
+            )
+            RefreshService.scheduleReminder(for: installed)
+            WidgetPublisher.publish()
+            return installed
+        }
+        // Ersetzt Quill sich selbst, beendet iOS Quill dabei: vorher speichern. Scheitert die Installation,
+        // berichtigt `AppServices.updateOwnEntry()` den Eintrag.
+        if bundleID == Bundle.main.bundleIdentifier { _ = try save() }
+
         if device.isPaired {
             try await device.install(installTarget) { [weak self] fraction, message in
                 Task { @MainActor in self?.step(0.65 + 0.35 * fraction, message) }
@@ -164,13 +178,7 @@ final class SigningPipeline {
             throw AppError("Zum Installieren entweder über „Koppeln ohne Computer“ koppeln oder unter Einstellungen → „Installation ohne Kopplung“ einrichten. Die signierte IPA liegt in der Bibliothek.")
         }
 
-        let installed = try record(
-            name: signed.name, bundleID: bundleID, originalBundleID: input.source.bundleID, version: signed.version,
-            teamID: teamID, method: input.method, identityID: identityID, source: input.source,
-            options: input.options, isLiveContainer: isLiveContainer, expiration: expiration, context: context
-        )
-        RefreshService.scheduleReminder(for: installed)
-        WidgetPublisher.publish()
+        let installed = try save()
         step(1, String(localized: "Installiert."))
         return SigningOutcome(signed: signed, installed: installed)
     }
@@ -187,7 +195,7 @@ final class SigningPipeline {
         case .account:
             await account.restoreIfPossible(interactive: interactive)
             guard account.isReady else {
-                throw AppError(verbatim: account.lastError ?? String(localized: "Zum Erneuern bitte mit der Apple-ID anmelden."))
+                throw AppError(verbatim: account.lastError ?? String(localized: "Zum Erneuern bitte mit der Apple-ID anmelden."), stopsBatch: true)
             }
             method = .account
         case .identity:

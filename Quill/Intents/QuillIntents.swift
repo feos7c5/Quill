@@ -3,17 +3,13 @@ import SwiftData
 import Foundation
 
 // Aktionen für die Kurzbefehle-App. Für automatisches Erneuern eine persönliche
-// Automation anlegen (täglich, „Sofort ausführen“):
-//   1. „VPN festlegen“ → LocalDevVPN → Verbinden
-//   2. „Warten“ 3 Sekunden
-//   3. „Apps erneuern“ (Quill)
-//   4. „VPN festlegen“ → Trennen (optional)
+// Automation anlegen (täglich, „Sofort ausführen“) mit der Aktion „Apps erneuern“.
 
 /// Erneuert Apps im Hintergrund, ohne Quill zu öffnen.
 struct RefreshAppsIntent: AppIntent {
     static let title: LocalizedStringResource = "Apps erneuern"
     static let description = IntentDescription(
-        "Signiert von Quill installierte Apps neu und installiert sie als Upgrade. Die Daten bleiben erhalten. Braucht eine Verbindung über LocalDevVPN.",
+        "Signiert von Quill installierte Apps neu und installiert sie als Upgrade. Die Daten bleiben erhalten.",
         categoryName: "Erneuern"
     )
     static let openAppWhenRun = false

@@ -95,28 +95,22 @@ enum LocalNetworkProbe {
     }
 }
 
-/// Beobachtet laufend, ob WLAN da ist und ob ein VPN (LocalDevVPN) verbunden ist.
+/// Beobachtet laufend, ob WLAN da ist (für die Protokolle).
 @MainActor
 @Observable
 final class NetworkState {
     static let shared = NetworkState()
 
-    private(set) var vpnActive = false
     private(set) var wifi = false
 
     @ObservationIgnored private let monitor = NWPathMonitor()
 
-    var summary: String { "\(wifi ? "Wi-Fi" : "no Wi-Fi") · \(vpnActive ? "VPN connected" : "no VPN")" }
+    var summary: String { wifi ? "Wi-Fi" : "no Wi-Fi" }
 
     private init() {
         monitor.pathUpdateHandler = { path in
-            // LocalDevVPN erscheint als „utun“-Schnittstelle.
-            let vpn = path.availableInterfaces.contains { $0.name.hasPrefix("utun") || $0.name.hasPrefix("ipsec") }
             let wifi = path.usesInterfaceType(.wifi) || path.availableInterfaces.contains { $0.type == .wifi }
-            Task { @MainActor in
-                NetworkState.shared.vpnActive = vpn
-                NetworkState.shared.wifi = wifi
-            }
+            Task { @MainActor in NetworkState.shared.wifi = wifi }
         }
         monitor.start(queue: .global(qos: .utility))
     }

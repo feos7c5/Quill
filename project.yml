@@ -44,7 +44,7 @@ targets:
       - sdk: CoreFoundation.framework
       # Widget and Control Center
       - target: QuillWidget
-      # Eigener Tunnel zu den Gerätediensten (statt LocalDevVPN)
+      # Quill Tunnel: reaches the device services of this iPhone
       - target: QuillTunnel
       - sdk: NetworkExtension.framework
     entitlements:

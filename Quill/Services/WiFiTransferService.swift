@@ -6,6 +6,8 @@ import Observation
 final class WiFiTransferService {
     private(set) var isRunning = false
     private(set) var address: String?
+    /// Passwort für den Browser, bei jedem Einschalten neu.
+    private(set) var code = ""
 
     @ObservationIgnored private var server: HTTPServer?
     private let port: UInt16 = 8080
@@ -14,10 +16,12 @@ final class WiFiTransferService {
     func start() throws {
         guard !isRunning else { return }
         let root = self.root
-        let server = HTTPServer(port: port) { request in
+        let code = TransferAccess.newCode()
+        let server = HTTPServer(port: port, isAuthorized: { TransferAccess.isAllowed(headers: $0, code: code) }) { request in
             Self.handle(request, root: root)
         }
         try server.start()
+        self.code = code
         self.server = server
         isRunning = true
         address = LocalNetwork.wifiAddress.map { "http://\($0):\(port)" }

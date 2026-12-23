@@ -54,17 +54,20 @@ enum Core {
         }
         if object["ok"] as? Bool != true {
             let message = object["error"] as? String ?? "Unknown error."
-            throw Failure(message: localized(message, detail: object["detail"] as? String))
+            let detail = object["detail"] as? String
+            AppLog.write("Core error: \(message)\(detail.map { " · \($0)" } ?? "")")
+            throw Failure(message: localized(message, detail: detail))
         }
         let payload = object["data"] ?? NSNull()
         return try JSONSerialization.data(withJSONObject: payload, options: [.fragmentsAllowed])
     }
 
     /// Meldungen des Kerns sind feste englische Sätze; die Übersetzung steht in `Core.xcstrings`.
+    /// Vom technischen Detail erscheint nur die Ursache, der ganze Bericht steht im Protokoll.
     static func localized(_ message: String, detail: String? = nil) -> String {
         let text = Bundle.main.localizedString(forKey: message, value: message, table: "Core")
         guard let detail, !detail.isEmpty else { return text }
-        return "\(text) (\(detail))"
+        return "\(text) (\(ErrorDetail.brief(detail)))"
     }
 
     struct Ignored: Decodable, Sendable {

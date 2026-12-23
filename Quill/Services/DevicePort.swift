@@ -1,37 +1,16 @@
 import Foundation
 import Network
 
-/// Findet den Port des Remote-Pairing-Dienstes dieses iPhones.
-///
-/// iOS vergibt den Port dynamisch und meldet ihn per Bonjour als `_remotepairing._tcp`
-/// (so macht es auch SideStore). Über LocalDevVPN ist er dann unter `10.7.0.1:<Port>` erreichbar.
+/// Findet und prüft die Adresse des Remote-Pairing-Dienstes dieses iPhones.
 @MainActor
 enum DevicePort {
-    private static let lastKey = "device.lastPort"
-
-    /// Liefert `host:port`, wenn über ein verbundenes Tunnel-VPN ein Port antwortet, sonst nil.
-    static func find(host: String, fallbackPort: UInt16) async -> String? {
-        var candidates: [UInt16] = await BonjourPorts.discover(seconds: 3)
-        if let last = UserDefaults.standard.object(forKey: lastKey) as? Int, let port = UInt16(exactly: last) {
-            candidates.append(port)
-        }
-        candidates.append(fallbackPort)
-        var seen = Set<UInt16>()
-        for port in candidates where seen.insert(port).inserted {
-            if await reachable(host: host, port: port) {
-                UserDefaults.standard.set(Int(port), forKey: lastKey)
-                AppLog.write("Remote pairing port \(port) reachable at \(host)")
-                return "\(host):\(port)"
-            }
-        }
-        AppLog.write("No remote pairing port reachable at \(host); tried \(candidates.map(String.init).joined(separator: ", "))")
-        return nil
-    }
-
-    private static func reachable(host: String, port: UInt16) async -> Bool {
-        guard let nwPort = NWEndpoint.Port(rawValue: port) else { return false }
+    /// Antwortet unter `host:port` ein Dienst?
+    static func isReachable(_ address: String) async -> Bool {
+        guard let colon = address.lastIndex(of: ":"),
+              let port = NWEndpoint.Port(String(address[address.index(after: colon)...])) else { return false }
+        let host = address[..<colon].trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
         return await withCheckedContinuation { continuation in
-            let connection = NWConnection(host: NWEndpoint.Host(host), port: nwPort, using: .tcp)
+            let connection = NWConnection(host: NWEndpoint.Host(host), port: port, using: .tcp)
             let once = OnceFlag()
             let finish: @Sendable (Bool) -> Void = { ok in
                 guard once.set() else { return }
@@ -49,6 +28,11 @@ enum DevicePort {
             DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { finish(false) }
         }
     }
+
+    /// iOS vergibt den Port dynamisch und meldet ihn per Bonjour als `_remotepairing._tcp`. Dauert 3 Sekunden.
+    static func discover() async -> [Int] {
+        await BonjourPorts().run(seconds: 3)
+    }
 }
 
 /// Sucht `_remotepairing._tcp` im lokalen Netz und sammelt die Ports.
@@ -56,14 +40,9 @@ enum DevicePort {
 private final class BonjourPorts: NSObject, NetServiceBrowserDelegate, NetServiceDelegate {
     private let browser = NetServiceBrowser()
     private var services: [NetService] = []
-    private var ports: [UInt16] = []
+    private var ports: [Int] = []
 
-    static func discover(seconds: Double) async -> [UInt16] {
-        let finder = BonjourPorts()
-        return await finder.run(seconds: seconds)
-    }
-
-    private func run(seconds: Double) async -> [UInt16] {
+    func run(seconds: Double) async -> [Int] {
         browser.delegate = self
         browser.searchForServices(ofType: "_remotepairing._tcp.", inDomain: "local.")
         try? await Task.sleep(for: .seconds(seconds))
@@ -79,6 +58,6 @@ private final class BonjourPorts: NSObject, NetServiceBrowserDelegate, NetServic
     }
 
     func netServiceDidResolveAddress(_ sender: NetService) {
-        if let port = UInt16(exactly: sender.port), !ports.contains(port) { ports.append(port) }
+        if !ports.contains(sender.port) { ports.append(sender.port) }
     }
 }

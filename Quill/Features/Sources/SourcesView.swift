@@ -73,7 +73,7 @@ struct SourcesView: View {
         .alert("Von URL laden", isPresented: $showDirectDownload) {
             urlField
             Button("Laden") {
-                if let url = validURL(input) { downloads.start(url) } else { errorText = "Die Adresse ist ungültig." }
+                if let url = validURL(input) { downloads.start(url) } else { errorText = String(localized: "Die Adresse ist ungültig.") }
             }
             Button("Abbrechen", role: .cancel) {}
         }
@@ -99,11 +99,11 @@ struct SourcesView: View {
 
     private func addSource() {
         guard let url = validURL(input) else {
-            errorText = "Die Adresse ist ungültig."
+            errorText = String(localized: "Die Adresse ist ungültig.")
             return
         }
         guard !sources.contains(where: { $0.urlString == url.absoluteString }) else {
-            errorText = "Diese Quelle ist bereits vorhanden."
+            errorText = String(localized: "Diese Quelle ist bereits vorhanden.")
             return
         }
         isAdding = true
@@ -187,7 +187,7 @@ struct SourceDetailView: View {
 
     private func load() async {
         guard let url = source.url else {
-            errorText = "Die Adresse der Quelle ist ungültig."
+            errorText = String(localized: "Die Adresse der Quelle ist ungültig.")
             isLoading = false
             return
         }

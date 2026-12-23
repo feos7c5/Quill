@@ -1127,74 +1127,6 @@
         }
       }
     },
-    "Aktion „VPN festlegen“ → LocalDevVPN → „Verbinden“.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Action “Set VPN” → LocalDevVPN → “Connect”."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Action « Configurer le VPN » → LocalDevVPN → « Connecter »."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acción «Configurar VPN» → LocalDevVPN → «Conectar»."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Azione «Imposta VPN» → LocalDevVPN → «Connetti»."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“VPN'i Ayarla” eylemi → LocalDevVPN → “Bağlan”."
-          }
-        }
-      }
-    },
-    "Aktion „Warten“ → 3 Sekunden.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Action “Wait” → 3 seconds."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Action « Attendre » → 3 secondes."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acción «Esperar» → 3 segundos."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Azione «Attendi» → 3 secondi."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Bekle” eylemi → 3 saniye."
-          }
-        }
-      }
-    },
     "Aktionen von Quill": {
       "localizations": {
         "en": {
@@ -3473,6 +3405,40 @@
         }
       }
     },
+    "Bitte eine gültige http(s)-Adresse eingeben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid http(s) address."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez une adresse http(s) valide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce una dirección http(s) válida."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci un indirizzo http(s) valido."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçerli bir http(s) adresi girin."
+          }
+        }
+      }
+    },
     "Braucht iOS 27, eingeschalteten Entwicklermodus, WLAN und Zugriff auf das lokale Netzwerk. Die Pairing-Datei bleibt geschützt in Quill und gibt denselben Zugriff wie ein vertrauter Rechner.": {
       "localizations": {
         "en": {
@@ -3915,6 +3881,40 @@
         }
       }
     },
+    "Das Erneuern läuft bereits.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refreshing is already running."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le renouvellement est déjà en cours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La renovación ya está en curso."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il rinnovo è già in corso."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenileme zaten sürüyor."
+          }
+        }
+      }
+    },
     "Das Passwort der .p12-Datei ist falsch.": {
       "localizations": {
         "en": {
@@ -4183,6 +4183,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seçilen simge geçerli bir görsel değil."
+          }
+        }
+      }
+    },
+    "Das iPhone ist nicht erreichbar. Unter Einstellungen → VPN „Quill Tunnel“ einschalten und erneut versuchen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPhone can't be reached. Turn on “Quill Tunnel” under Settings → VPN and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'iPhone est injoignable. Activez « Quill Tunnel » dans Réglages → VPN et réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede acceder al iPhone. Activa «Quill Tunnel» en Ajustes → VPN e inténtalo de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'iPhone non è raggiungibile. Attiva «Quill Tunnel» in Impostazioni → VPN e riprova."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone'a ulaşılamıyor. Ayarlar → VPN altında “Quill Tunnel”ı açıp yeniden deneyin."
           }
         }
       }
@@ -4765,6 +4799,74 @@
         }
       }
     },
+    "Die Adresse der Quelle ist ungültig.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The source address is invalid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'adresse de la source n'est pas valide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección de la fuente no es válida."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'indirizzo della sorgente non è valido."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaynak adresi geçersiz."
+          }
+        }
+      }
+    },
+    "Die Adresse ist ungültig.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The address is invalid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'adresse n'est pas valide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección no es válida."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'indirizzo non è valido."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres geçersiz."
+          }
+        }
+      }
+    },
     "Die Datei enthält kein lesbares Provisioning Profile.": {
       "localizations": {
         "en": {
@@ -4795,6 +4897,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dosya okunabilir bir hazırlama profili içermiyor."
+          }
+        }
+      }
+    },
+    "Die Datei ist größer als 2 MB. Die Hex-Ansicht kann sie öffnen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is larger than 2 MB. The hex view can open it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier dépasse 2 Mo. La vue hexadécimale peut l'ouvrir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo supera los 2 MB. La vista hexadecimal puede abrirlo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file supera i 2 MB. La vista esadecimale può aprirlo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya 2 MB'den büyük. Onaltılık görünüm açabilir."
+          }
+        }
+      }
+    },
+    "Die Datei ist kein UTF-8-Text. Die Hex-Ansicht kann sie öffnen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file isn't UTF-8 text. The hex view can open it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier n'est pas du texte UTF-8. La vue hexadécimale peut l'ouvrir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo no es texto UTF-8. La vista hexadecimal puede abrirlo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file non è testo UTF-8. La vista esadecimale può aprirlo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya UTF-8 metni değil. Onaltılık görünüm açabilir."
           }
         }
       }
@@ -5037,36 +5207,36 @@
         }
       }
     },
-    "Die Kopplung braucht den Entwicklermodus und die App LocalDevVPN. Danach installiert Quill Apps direkt.": {
+    "Die Kopplung braucht den Entwicklermodus. Danach installiert Quill Apps direkt.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pairing needs Developer Mode and the LocalDevVPN app. After that, Quill installs apps directly."
+            "value": "Pairing needs Developer Mode. After that, Quill installs apps directly."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le jumelage nécessite le mode développeur et l'app LocalDevVPN. Ensuite, Quill installe les apps directement."
+            "value": "Le jumelage nécessite le mode développeur. Ensuite, Quill installe les apps directement."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El emparejamiento necesita el modo de desarrollador y la app LocalDevVPN. Después, Quill instala apps directamente."
+            "value": "El emparejamiento necesita el modo desarrollador. Después Quill instala las apps directamente."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'abbinamento richiede la modalità sviluppatore e l'app LocalDevVPN. Dopo, Quill installa le app direttamente."
+            "value": "L'abbinamento richiede la modalità sviluppatore. Poi Quill installa le app direttamente."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eşleme için Geliştirici Modu ve LocalDevVPN uygulaması gerekir. Ardından Quill uygulamaları doğrudan yükler."
+            "value": "Eşleme için Geliştirici Modu gerekir. Ardından Quill uygulamaları doğrudan yükler."
           }
         }
       }
@@ -5475,6 +5645,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu uygulama"
+          }
+        }
+      }
+    },
+    "Diese Quelle ist bereits vorhanden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This source already exists."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette source existe déjà."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta fuente ya existe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa sorgente esiste già."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kaynak zaten var."
           }
         }
       }
@@ -6533,6 +6737,40 @@
         }
       }
     },
+    "Ergebnis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risultato"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonuç"
+          }
+        }
+      }
+    },
     "Erkannt: %@": {
       "localizations": {
         "en": {
@@ -7117,70 +7355,70 @@
         }
       }
     },
-    "Gekoppelt, LocalDevVPN verbunden.": {
+    "Gekoppelt und verbunden.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paired, LocalDevVPN connected."
+            "value": "Paired and connected."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jumelé, LocalDevVPN connecté."
+            "value": "Jumelé et connecté."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Emparejado, LocalDevVPN conectado."
+            "value": "Emparejado y conectado."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbinato, LocalDevVPN connesso."
+            "value": "Abbinato e connesso."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eşlendi, LocalDevVPN bağlı."
+            "value": "Eşlendi ve bağlı."
           }
         }
       }
     },
-    "Gekoppelt, aber nicht erreichbar (LocalDevVPN?).": {
+    "Gekoppelt, aber nicht erreichbar.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paired, but not reachable (LocalDevVPN?)."
+            "value": "Paired, but not reachable."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jumelé, mais injoignable (LocalDevVPN ?)."
+            "value": "Jumelé, mais injoignable."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Emparejado, pero no accesible (¿LocalDevVPN?)."
+            "value": "Emparejado, pero no accesible."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbinato, ma non raggiungibile (LocalDevVPN?)."
+            "value": "Abbinato, ma non raggiungibile."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eşlendi ama ulaşılamıyor (LocalDevVPN?)."
+            "value": "Eşlendi, ancak ulaşılamıyor."
           }
         }
       }
@@ -8137,6 +8375,40 @@
         }
       }
     },
+    "Importiere %@ …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importing %@…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importation de %@…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importando %@…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importazione di %@…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ içe aktarılıyor…"
+          }
+        }
+      }
+    },
     "Importiere …": {
       "localizations": {
         "en": {
@@ -8303,6 +8575,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uygulamanın açılmaya devam etmesi için Quill'de “Yenile”ye dokunun. Veriler korunur."
+          }
+        }
+      }
+    },
+    "In Quill erneut starten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start again in Quill."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommencez dans Quill."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a empezar en Quill."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia in Quill."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill'de yeniden başlatın."
           }
         }
       }
@@ -8783,40 +9089,6 @@
         }
       }
     },
-    "Kein Tunnel zum iPhone. Unter Einstellungen → VPN „AirSign Local Tunnel“ oder LocalDevVPN verbinden. Ohne fremdes VPN Quill in Quill installieren, mit ausgeschaltetem „App-Erweiterungen entfernen“; dann bringt Quill seinen eigenen Tunnel mit.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No tunnel to the iPhone. Connect “AirSign Local Tunnel” or LocalDevVPN under Settings → VPN. Without another VPN, install Quill through Quill with “Remove app extensions” turned off; Quill then brings its own tunnel."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun tunnel vers l'iPhone. Connectez « AirSign Local Tunnel » ou LocalDevVPN dans Réglages → VPN. Sans autre VPN, installez Quill via Quill avec « Supprimer les extensions » désactivé ; Quill apporte alors son propre tunnel."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay túnel al iPhone. Conecta «AirSign Local Tunnel» o LocalDevVPN en Ajustes → VPN. Sin otra VPN, instala Quill desde Quill con «Quitar extensiones» desactivado; así Quill trae su propio túnel."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun tunnel verso l'iPhone. Connetti «AirSign Local Tunnel» o LocalDevVPN in Impostazioni → VPN. Senza un'altra VPN, installa Quill tramite Quill con «Rimuovi estensioni» disattivato; Quill porta così il proprio tunnel."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone'a tünel yok. Ayarlar → VPN altında “AirSign Local Tunnel” veya LocalDevVPN'i bağlayın. Başka VPN yoksa Quill'i, “Uygulama uzantılarını kaldır” kapalıyken Quill üzerinden yükleyin; Quill kendi tünelini getirir."
-          }
-        }
-      }
-    },
     "Kein WLAN verbunden.": {
       "localizations": {
         "en": {
@@ -9017,6 +9289,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yok"
+          }
+        }
+      }
+    },
+    "Keine .p12, .mobileprovision oder .cer gefunden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No .p12, .mobileprovision or .cer found."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun fichier .p12, .mobileprovision ou .cer trouvé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ningún .p12, .mobileprovision o .cer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun .p12, .mobileprovision o .cer trovato."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".p12, .mobileprovision veya .cer bulunamadı."
           }
         }
       }
@@ -9599,6 +9905,40 @@
         }
       }
     },
+    "Kopplung fehlgeschlagen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing failed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec du jumelage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El emparejamiento ha fallado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbinamento non riuscito."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleme başarısız."
+          }
+        }
+      }
+    },
     "Kopplung starten": {
       "localizations": {
         "en": {
@@ -9839,6 +10179,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kestirmeler → Otomasyon → “+” → “Günün Saati”, ör. 04:00, her gün. “Hemen Çalıştır”ı seçin ve “Çalıştırıldığında Bildir”i kapatın."
+          }
+        }
+      }
+    },
+    "Lade %@ …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading %@…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement de %@…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando %@…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caricamento di %@…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ yükleniyor…"
           }
         }
       }
@@ -11682,6 +12056,40 @@
         }
       }
     },
+    "Ohne Face ID oder Gerätecode wird nicht exportiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is exported without Face ID or the device passcode."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune exportation sans Face ID ni code de l'appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se exporta sin Face ID o el código del dispositivo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza Face ID o codice del dispositivo non si esporta."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID veya aygıt parolası olmadan dışa aktarılmaz."
+          }
+        }
+      }
+    },
     "Ohne neues Passwort behält die Datei das Passwort, mit dem sie importiert wurde. Für LiveContainer ein Passwort setzen und dort beim Import eingeben.": {
       "localizations": {
         "en": {
@@ -11718,40 +12126,6 @@
     },
     "OpenSSL": {
       "shouldTranslate": false
-    },
-    "Optional: „VPN festlegen“ → „Trennen“.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional: “Set VPN” → “Disconnect”."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Facultatif : « Configurer le VPN » → « Déconnecter »."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opcional: «Configurar VPN» → «Desconectar»."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Facoltativo: «Imposta VPN» → «Disconnetti»."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İsteğe bağlı: “VPN'i Ayarla” → “Bağlantıyı Kes”."
-          }
-        }
-      }
     },
     "Packe IPA …": {
       "localizations": {
@@ -12606,6 +12980,40 @@
     "Quill": {
       "shouldTranslate": false
     },
+    "Quill Tunnel fehlt in dieser Installation. LocalDevVPN verbinden und Quill einmal mit „IPA wählen und installieren“ in Quill selbst installieren; danach bringt Quill seinen Tunnel mit.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel is missing from this installation. Connect LocalDevVPN and install Quill once from within Quill using “Choose and install IPA”; after that Quill brings its own tunnel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill Tunnel manque dans cette installation. Connectez LocalDevVPN et installez Quill une fois depuis Quill avec « Choisir et installer une IPA » ; Quill apporte ensuite son propre tunnel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta Quill Tunnel en esta instalación. Conecta LocalDevVPN e instala Quill una vez desde Quill con «Elegir e instalar IPA»; después Quill trae su propio túnel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In questa installazione manca Quill Tunnel. Connetti LocalDevVPN e installa Quill una volta da Quill stesso con «Scegli e installa IPA»; poi Quill porta il proprio tunnel."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurulumda Quill Tunnel eksik. LocalDevVPN'i bağlayın ve Quill'i bir kez Quill içinden “IPA seç ve yükle” ile yükleyin; sonrasında Quill kendi tünelini getirir."
+          }
+        }
+      }
+    },
     "Quill Tunnel hat sich nicht verbunden.": {
       "localizations": {
         "en": {
@@ -12844,36 +13252,36 @@
         }
       }
     },
-    "Quill gekoppelt, LocalDevVPN installiert": {
+    "Quill gekoppelt": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill paired, LocalDevVPN installed"
+            "value": "Quill paired"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill jumelé, LocalDevVPN installé"
+            "value": "Quill jumelé"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill emparejado, LocalDevVPN instalado"
+            "value": "Quill emparejado"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill abbinato, LocalDevVPN installato"
+            "value": "Quill abbinato"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill eşlendi, LocalDevVPN yüklü"
+            "value": "Quill eşlendi"
           }
         }
       }
@@ -13014,36 +13422,36 @@
         }
       }
     },
-    "Quill kennt die UDID dieses iPhones noch nicht. Im Tab „Signieren“ unter „UDID ermitteln“ automatisch erkennen lassen oder von Hand eintragen.": {
+    "Quill kennt die UDID dieses iPhones noch nicht. Zuerst unter „Koppeln ohne Computer“ koppeln.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill doesn't know this iPhone's UDID yet. Detect it automatically under “Detect UDID” in the “Sign” tab or enter it manually."
+            "value": "Quill doesn't know this iPhone's UDID yet. Pair first under “Pair Without a Computer”."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill ne connaît pas encore l'UDID de cet iPhone. Détectez-le automatiquement via « Détecter l'UDID » dans l'onglet « Signer » ou saisissez-le manuellement."
+            "value": "Quill ne connaît pas encore l'UDID de cet iPhone. Jumelez-le d'abord sans ordinateur."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill aún no conoce el UDID de este iPhone. Detéctalo automáticamente en «Detectar UDID» en la pestaña «Firmar» o introdúcelo a mano."
+            "value": "Quill aún no conoce el UDID de este iPhone. Empareja primero sin ordenador."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill non conosce ancora l'UDID di questo iPhone. Rilevalo automaticamente in «Rileva UDID» nella scheda «Firma» o inseriscilo a mano."
+            "value": "Quill non conosce ancora l'UDID di questo iPhone. Prima esegui l'abbinamento senza computer."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill bu iPhone'un UDID'sini henüz bilmiyor. “İmzala” sekmesinde “UDID'yi Algıla” ile otomatik algılatın veya elle girin."
+            "value": "Quill bu iPhone'un UDID'sini henüz bilmiyor. Önce bilgisayarsız eşleme yapın."
           }
         }
       }
@@ -13864,36 +14272,36 @@
         }
       }
     },
-    "Signiert von Quill installierte Apps neu und installiert sie als Upgrade. Die Daten bleiben erhalten. Braucht eine Verbindung über LocalDevVPN.": {
+    "Signiert von Quill installierte Apps neu und installiert sie als Upgrade. Die Daten bleiben erhalten.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Re-signs apps installed by Quill and installs them as an upgrade. Data is kept. Needs a connection via LocalDevVPN."
+            "value": "Re-signs apps installed by Quill and installs them as an upgrade. Data is kept."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resigne les apps installées par Quill et les installe comme mise à jour. Les données sont conservées. Nécessite une connexion via LocalDevVPN."
+            "value": "Resigne les apps installées par Quill et les installe comme mise à jour. Les données sont conservées."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuelve a firmar las apps instaladas por Quill y las instala como actualización. Los datos se conservan. Requiere conexión mediante LocalDevVPN."
+            "value": "Vuelve a firmar las apps instaladas por Quill y las instala como actualización. Los datos se conservan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Firma di nuovo le app installate da Quill e le installa come aggiornamento. I dati restano. Richiede una connessione tramite LocalDevVPN."
+            "value": "Firma di nuovo le app installate da Quill e le installa come aggiornamento. I dati restano."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill ile yüklenen uygulamaları yeniden imzalar ve güncelleme olarak yükler. Veriler korunur. LocalDevVPN bağlantısı gerekir."
+            "value": "Quill'in yüklediği uygulamaları yeniden imzalar ve yükseltme olarak yükler. Veriler korunur."
           }
         }
       }
@@ -14615,40 +15023,6 @@
         }
       }
     },
-    "UDID ermitteln": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detect UDID"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Détecter l'UDID"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detectar UDID"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rileva UDID"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UDID'yi Algıla"
-          }
-        }
-      }
-    },
     "UDID-Erkennung": {
       "localizations": {
         "en": {
@@ -14883,6 +15257,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilinmiyor"
+          }
+        }
+      }
+    },
+    "Unbekannter Link.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown link."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lien inconnu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enlace desconocido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link sconosciuto."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilinmeyen bağlantı."
           }
         }
       }
@@ -16528,6 +16936,40 @@
         }
       }
     },
+    "abgelaufen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expired"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expirée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "caducada"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scaduta"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "süresi doldu"
+          }
+        }
+      }
+    },
     "embedded.mobileprovision weglassen": {
       "localizations": {
         "en": {
@@ -16639,36 +17081,36 @@
         }
       }
     },
-    "iOS startet Quill nicht zuverlässig von selbst. Eine tägliche Automation in der Kurzbefehle-App erneuert die Apps dagegen zuverlässig, solange das iPhone im WLAN ist und LocalDevVPN verbinden kann.": {
+    "iOS startet Quill nicht zuverlässig von selbst. Eine tägliche Automation in der Kurzbefehle-App erneuert die Apps dagegen zuverlässig, solange das iPhone im WLAN ist. Den Tunnel startet Quill selbst.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS doesn't reliably launch Quill on its own. A daily automation in the Shortcuts app, however, refreshes the apps reliably as long as the iPhone is on Wi‑Fi and LocalDevVPN can connect."
+            "value": "iOS doesn't start Quill reliably on its own. A daily automation in the Shortcuts app refreshes your apps reliably as long as the iPhone is on Wi-Fi. Quill starts the tunnel itself."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS ne lance pas Quill de façon fiable tout seul. Une automatisation quotidienne dans l'app Raccourcis renouvelle en revanche les apps de manière fiable, tant que l'iPhone est en Wi‑Fi et que LocalDevVPN peut se connecter."
+            "value": "iOS ne lance pas Quill de façon fiable. Une automatisation quotidienne dans l'app Raccourcis renouvelle les apps de façon fiable tant que l'iPhone est en Wi-Fi. Quill démarre le tunnel lui-même."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS no abre Quill por sí solo de forma fiable. En cambio, una automatización diaria en la app Atajos renueva las apps de forma fiable mientras el iPhone esté en Wi‑Fi y LocalDevVPN pueda conectarse."
+            "value": "iOS no inicia Quill de forma fiable por sí solo. Una automatización diaria en Atajos renueva las apps de forma fiable mientras el iPhone tenga wifi. Quill inicia el túnel por sí mismo."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS non avvia Quill da solo in modo affidabile. Un'automazione giornaliera nell'app Comandi rapidi rinnova invece le app in modo affidabile, purché l'iPhone sia in Wi‑Fi e LocalDevVPN possa connettersi."
+            "value": "iOS non avvia Quill da solo in modo affidabile. Un'automazione quotidiana in Comandi rapidi rinnova le app in modo affidabile finché l'iPhone è in Wi-Fi. Quill avvia da solo il tunnel."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS, Quill'i kendi başına güvenilir şekilde başlatmaz. Kestirmeler uygulamasındaki günlük bir otomasyon ise iPhone Wi‑Fi'deyken ve LocalDevVPN bağlanabildiği sürece uygulamaları güvenilir şekilde yeniler."
+            "value": "iOS, Quill'i kendiliğinden güvenilir biçimde başlatmaz. Kestirmeler'deki günlük bir otomasyon, iPhone Wi-Fi'de olduğu sürece uygulamaları güvenilir biçimde yeniler. Tüneli Quill kendisi başlatır."
           }
         }
       }
@@ -17072,36 +17514,36 @@
         }
       }
     },
-    "Öffnet den Ordner „Dateien“ im Browser eines Geräts im selben WLAN. Die Verbindung ist unverschlüsselt und ohne Passwort – nur in vertrauenswürdigen Netzen einschalten und die App geöffnet lassen.": {
+    "Öffnet den Ordner „Dateien“ im Browser eines Geräts im selben WLAN. Der Browser fragt nach dem Passwort, der Benutzername ist egal. Die Verbindung ist unverschlüsselt: nur in vertrauenswürdigen Netzen einschalten und Quill geöffnet lassen.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens the “Files” folder in the browser of a device on the same Wi‑Fi. The connection is unencrypted and has no password – only turn it on in trusted networks and keep the app open."
+            "value": "Opens the “Files” folder in the browser of a device on the same Wi-Fi. The browser asks for the password; any user name works. The connection is not encrypted: only turn it on in networks you trust and keep Quill open."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre le dossier « Fichiers » dans le navigateur d'un appareil sur le même Wi‑Fi. La connexion n'est ni chiffrée ni protégée par mot de passe : activez-la uniquement sur des réseaux de confiance et laissez l'app ouverte."
+            "value": "Ouvre le dossier « Fichiers » dans le navigateur d'un appareil sur le même Wi-Fi. Le navigateur demande le mot de passe ; le nom d'utilisateur est libre. La connexion n'est pas chiffrée : à activer uniquement sur des réseaux de confiance, en gardant Quill ouvert."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre la carpeta «Archivos» en el navegador de un dispositivo de la misma Wi‑Fi. La conexión no está cifrada ni tiene contraseña: actívala solo en redes de confianza y deja la app abierta."
+            "value": "Abre la carpeta «Archivos» en el navegador de un dispositivo de la misma wifi. El navegador pide la contraseña; el usuario da igual. La conexión no está cifrada: actívala solo en redes de confianza y deja Quill abierto."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre la cartella «File» nel browser di un dispositivo sulla stessa Wi‑Fi. La connessione non è cifrata né protetta da password: attivala solo in reti affidabili e tieni l'app aperta."
+            "value": "Apre la cartella «File» nel browser di un dispositivo sulla stessa rete Wi-Fi. Il browser chiede la password; il nome utente è indifferente. La connessione non è cifrata: attivala solo in reti affidabili e tieni Quill aperto."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Dosyalar” klasörünü aynı Wi‑Fi'deki bir cihazın tarayıcısında açar. Bağlantı şifresiz ve parolasızdır; yalnızca güvenilir ağlarda açın ve uygulamayı açık tutun."
+            "value": "“Dosyalar” klasörünü aynı Wi-Fi'deki bir aygıtın tarayıcısında açar. Tarayıcı parolayı sorar; kullanıcı adı önemsizdir. Bağlantı şifreli değildir: yalnızca güvendiğiniz ağlarda açın ve Quill'i açık tutun."
           }
         }
       }
@@ -17140,42 +17582,36 @@
         }
       }
     },
-    "Über LocalDevVPN erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.": {
+    "Über seinen Tunnel erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill reaches this iPhone's device services at 10.7.0.1 through LocalDevVPN and finds the port itself. Only change this if another VPN uses a different address."
+            "value": "Quill reaches this iPhone's device services at 10.7.0.1 through its tunnel and finds the port itself. Only change this if another VPN uses a different address."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Via LocalDevVPN, Quill atteint les services de cet iPhone à 10.7.0.1 et trouve le port lui-même. À modifier uniquement si un autre VPN utilise une autre adresse."
+            "value": "Quill atteint les services de cet iPhone à 10.7.0.1 via son tunnel et trouve le port lui-même. À modifier uniquement si un autre VPN utilise une autre adresse."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con LocalDevVPN, Quill accede a los servicios de este iPhone en 10.7.0.1 y encuentra el puerto por sí mismo. Cámbialo solo si otra VPN usa otra dirección."
+            "value": "Quill accede a los servicios de este iPhone en 10.7.0.1 por su túnel y encuentra el puerto por sí mismo. Cámbialo solo si otra VPN usa otra dirección."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tramite LocalDevVPN, Quill raggiunge i servizi di questo iPhone a 10.7.0.1 e trova da solo la porta. Modificalo solo se un'altra VPN usa un altro indirizzo."
+            "value": "Quill raggiunge i servizi di questo iPhone a 10.7.0.1 tramite il suo tunnel e trova da solo la porta. Modificalo solo se un'altra VPN usa un altro indirizzo."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill, LocalDevVPN üzerinden bu iPhone'un hizmetlerine 10.7.0.1 adresinde ulaşır ve bağlantı noktasını kendisi bulur. Yalnızca başka bir VPN farklı bir adres kullanıyorsa değiştirin."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über LocalDevVPN erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt."
+            "value": "Quill, tüneli üzerinden bu iPhone'un hizmetlerine 10.7.0.1 adresinde ulaşır ve bağlantı noktasını kendisi bulur. Yalnızca başka bir VPN farklı bir adres kullanıyorsa değiştirin."
           }
         }
       }

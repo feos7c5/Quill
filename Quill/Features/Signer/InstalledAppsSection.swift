@@ -38,7 +38,7 @@ struct InstalledAppsSection: View {
             }
             if !apps.isEmpty {
                 Button {
-                    Task { await refresher.refreshAll(apps, pipeline: pipeline, context: context) }
+                    Task { await AppServices.shared.refreshApps(onlyDue: false, interactive: true) }
                 } label: {
                     Label("Alle erneuern", systemImage: "arrow.clockwise")
                 }
@@ -64,7 +64,7 @@ struct InstalledAppsSection: View {
         .alert("App entfernen?", isPresented: $confirmRemove, presenting: removing) { app in
             Button("Abbrechen", role: .cancel) {}
             Button("Vom iPhone löschen", role: .destructive) { uninstall(app) }
-            Button("Nur aus der Liste entfernen") { forget(app) }
+            Button("Nur aus der Liste entfernen") { RefreshService.forget(app, context: context) }
         } message: { app in
             Text("Beim Löschen vom iPhone gehen die Daten von „\(app.name)“ verloren.")
         }
@@ -79,18 +79,11 @@ struct InstalledAppsSection: View {
         Task {
             do {
                 try await device.uninstall(bundleID: app.bundleID)
-                forget(app)
+                RefreshService.forget(app, context: context)
             } catch {
                 errorText = error.localizedDescription
             }
         }
-    }
-
-    private func forget(_ app: InstalledApp) {
-        RefreshService.cancelReminder(for: app)
-        context.delete(app)
-        try? context.save()
-        WidgetPublisher.publish()
     }
 }
 
@@ -123,9 +116,8 @@ struct InstalledAppRow: View {
     }
 
     private var detail: String {
-        let version = "Version \(app.version)"
-        if app.isExpired { return "\(version) · abgelaufen" }
-        return "\(version) · noch \(app.daysLeft) Tag\(app.daysLeft == 1 ? "" : "e")"
+        let rest = app.isExpired ? String(localized: "abgelaufen") : daysLeftText(app.daysLeft)
+        return "Version \(app.version) · \(rest)"
     }
 
     /// Farbe nur als Warnung: ab zwei Tagen Restlaufzeit orange, abgelaufen rot.

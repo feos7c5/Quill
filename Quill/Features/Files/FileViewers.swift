@@ -181,11 +181,11 @@ struct TextFileEditorView: View {
 
     private func load() {
         guard Paths.size(of: url) <= Self.maxSize else {
-            errorText = "Die Datei ist größer als 2 MB. Die Hex-Ansicht kann sie öffnen."
+            errorText = String(localized: "Die Datei ist größer als 2 MB. Die Hex-Ansicht kann sie öffnen.")
             return
         }
         guard let data = try? Data(contentsOf: url), let string = String(data: data, encoding: .utf8) else {
-            errorText = "Die Datei ist kein UTF-8-Text. Die Hex-Ansicht kann sie öffnen."
+            errorText = String(localized: "Die Datei ist kein UTF-8-Text. Die Hex-Ansicht kann sie öffnen.")
             return
         }
         text = string

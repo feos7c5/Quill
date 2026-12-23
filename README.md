@@ -6,9 +6,9 @@ Sign and install IPAs directly on the iPhone, with your own certificate or your 
 
 | Part | State |
 | --- | --- |
-| Rust core `QuillCore` | builds without warnings, 10 unit tests pass |
+| Rust core and app logic | unit tests run on every build |
 | App and widget | build in CI with Xcode 27, no warnings in project code |
-| On-device behaviour | early testing; pairing, sign-in and installation are not yet verified end to end |
+| On-device behaviour | in active testing |
 
 ## Download
 
@@ -30,34 +30,30 @@ After changing the Rust core run `REBUILD_CORE=1 ./setup.sh`. In Xcode, pick you
 ## Setup on the iPhone
 
 1. Turn on **Developer Mode** (Settings → Privacy & Security).
-2. Install **LocalDevVPN** from the App Store. Quill reaches the device services through it at `10.7.0.1:49152`.
-3. In Quill choose **Koppeln ohne Computer**, then pick Quill in Settings → Privacy & Security → Developer Mode and enter the code Quill shows.
-4. Connect LocalDevVPN. The status row shows the device as paired.
-5. Sign in with your Apple ID, or import a `.p12` with a matching profile.
+2. In Quill choose **Koppeln ohne Computer**, then pick Quill in Settings → Privacy & Security → Developer Mode and enter the code Quill shows.
+3. Allow the VPN configuration. **Quill Tunnel** connects Quill to the device services at `10.7.0.1`.
+4. Sign in with your Apple ID, or import a `.p12` with a matching profile.
+
+The built-in tunnel needs a paid Apple developer account and has to survive re-signing. If it is missing, connect LocalDevVPN once and install Quill from within Quill.
 
 ## Features
 
 | Area | What it does |
 | --- | --- |
 | Sign & install | Pick an IPA or load one from a URL; signs and installs in one step with progress and log |
-| Installed apps | Remaining days, refresh (keeps data), refresh all, remove, reminder one day before expiry |
+| Installed apps | Remaining days, refresh (keeps data), refresh all, remove, reminder one day before expiry; apps deleted from the iPhone disappear on the next start |
 | Apple account | Sign-in with 2FA, team selection, device registration, app IDs, automatic certificate and profiles |
 | Pairing | On-device pairing (iOS 27), import of a remote pairing file, `quill://pairing?data=…` |
-| UDID | Detected through pairing, a temporary Safari profile, or manual entry |
+| UDID | Read through pairing |
 | Certificates | Import `.p12` / `.mobileprovision` / `.cer` / `.zip`, export `.p12` behind Face ID, CSR, revocation check |
 | LiveContainer | Downloads the official release, signs it and exports the certificate for JIT-less mode |
-| Automation | App Intents for Shortcuts: refresh apps, status, days until expiry |
+| Automation | App Intents for Shortcuts: refresh apps, status, days until expiry, start tunnel |
 | Widget | Home Screen, Lock Screen and a Control Center button |
-| Other | File browser, app library, AltStore-format sources, Wi-Fi transfer, `itms-services` fallback |
+| Other | File browser, app library, AltStore-format sources, password-protected Wi-Fi transfer, `itms-services` fallback |
 
 ## Automatic refresh
 
-Create a personal automation in Shortcuts (daily, run immediately):
-
-1. *Set VPN* → LocalDevVPN → Connect
-2. *Wait* 3 seconds
-3. *Apps erneuern* (Quill)
-4. optionally *Set VPN* → Disconnect
+Create a personal automation in Shortcuts (daily, run immediately) with the action *Apps erneuern*. Quill starts its tunnel itself.
 
 The Apple ID password must be saved for refresh. If Apple asks for a verification code, the action stops with a message instead of hanging.
 
@@ -70,7 +66,10 @@ QuillCore/        Rust core (static library), C header in include/
   src/account.rs  Apple sign-in, 2FA, teams, app IDs, signing (isideload)
   src/crypto.rs   CSR and PKCS#12 helpers
 Quill/            SwiftUI app (App, Services, Features, Intents, Shared)
+  Logic/          platform-independent logic, tested with `swift test`
 QuillWidget/      widget and Control Center extension
+QuillTunnel/      packet tunnel to the device services
+Tests/            unit tests for Quill/Logic
 scripts/          build-core.sh
 ```
 
@@ -81,12 +80,12 @@ Keys, the pairing file and credentials stay on the device (file protection, devi
 ## Known limits
 
 - iOS 27 only.
-- LocalDevVPN is required for direct installation.
+- Free Apple IDs cannot use the built-in tunnel and need LocalDevVPN.
 - Free Apple IDs: 7 days validity, three active apps, a small weekly app ID quota.
 - Background refresh by iOS is best effort; the Shortcuts automation is the reliable path.
-- While pairing or detecting the UDID, Quill plays silent audio to stay alive in the background.
+- While pairing, Quill plays silent audio to stay alive in the background.
 - The widget needs an app group; without it the app works and the widget shows a hint.
-- The app UI is German only.
+- UI languages: German, English, French, Spanish, Italian, Turkish.
 
 ## Dependencies
 

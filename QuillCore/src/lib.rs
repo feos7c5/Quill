@@ -242,7 +242,7 @@ pub extern "C" fn sc_pair_cancel() {
 /// Prüft die Pairing-Datei gegen das Gerät und liest Geräteinformationen:
 /// `{"udid", "name", "model", "product_version", "developer_mode"}`.
 ///
-/// `address` ist `host:port` des Remote-Pairing-Dienstes, über LocalDevVPN `10.7.0.1:49152`.
+/// `address` ist `host:port` des Remote-Pairing-Dienstes, über Quill Tunnel z. B. `10.7.0.1:49152`.
 ///
 /// # Safety
 /// Alle Zeiger müssen gültige, NUL-terminierte Zeichenketten sein.

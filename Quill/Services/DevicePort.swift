@@ -25,7 +25,7 @@ enum DevicePort {
                 }
             }
             connection.start(queue: .global())
-            DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { finish(false) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2.5) { finish(false) }
         }
     }
 

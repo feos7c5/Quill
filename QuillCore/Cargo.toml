@@ -41,6 +41,7 @@ rand = "0.8"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
 rootcause = "0.12"
+boringtun = { version = "0.7.1", default-features = false }
 
 [dev-dependencies]
 tempfile = "3"

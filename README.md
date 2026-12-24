@@ -34,7 +34,7 @@ After changing the Rust core run `REBUILD_CORE=1 ./setup.sh`. In Xcode, pick you
 3. Allow the VPN configuration. **Quill Tunnel** connects Quill to the device services at `10.7.0.1`.
 4. Sign in with your Apple ID, or import a `.p12` with a matching profile.
 
-The built-in tunnel needs a paid Apple developer account and has to survive re-signing. If it is missing, connect LocalDevVPN once and install Quill from within Quill.
+The built-in tunnel needs a paid Apple developer account and has to survive re-signing. Otherwise use *Tunnel über WireGuard* in Quill: the WireGuard app with the included `Quill-Loopback.conf` sends `10.7.0.1` to Quill, which returns the packets to the iPhone.
 
 ## Features
 
@@ -63,6 +63,7 @@ The Apple ID password must be saved for refresh. If Apple asks for a verificatio
 QuillCore/        Rust core (static library), C header in include/
   src/pairing.rs  pairable host, pairing code, pairing file
   src/device.rs   remote pairing → TLS-PSK tunnel → RSD → lockdown, AFC, installation
+  src/loopback.rs counterpart of the WireGuard app at 127.0.0.1:51820
   src/account.rs  Apple sign-in, 2FA, teams, app IDs, signing (isideload)
   src/crypto.rs   CSR and PKCS#12 helpers
 Quill/            SwiftUI app (App, Services, Features, Intents, Shared)
@@ -80,7 +81,7 @@ Keys, the pairing file and credentials stay on the device (file protection, devi
 ## Known limits
 
 - iOS 27 only.
-- Free Apple IDs cannot use the built-in tunnel and need LocalDevVPN.
+- Free Apple IDs cannot use the built-in tunnel and need the WireGuard app (Wi-Fi only, while Quill is running).
 - Free Apple IDs: 7 days validity, three active apps, a small weekly app ID quota.
 - Background refresh by iOS is best effort; the Shortcuts automation is the reliable path.
 - While pairing, Quill plays silent audio to stay alive in the background.
@@ -91,6 +92,7 @@ Keys, the pairing file and credentials stay on the device (file protection, devi
 
 - [idevice](https://github.com/jkcoxson/idevice) (MIT): pairing, tunnel, device services
 - [isideload](https://github.com/nab138/isideload) (MIT): Apple account and developer services
+- [boringtun](https://github.com/cloudflare/boringtun) (BSD-3-Clause): WireGuard protocol
 - zsign (MIT) via `khcrysalis/Zsign-Package`, with OpenSSL (Apache 2.0)
 - ZIPFoundation (MIT)
 - Rust crates under MIT/Apache-2.0, see `QuillCore/Cargo.lock`

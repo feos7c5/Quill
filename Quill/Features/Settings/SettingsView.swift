@@ -284,6 +284,9 @@ struct LicensesView: View {
             Section("isideload") {
                 Text("Apple-Anmeldung, Entwicklerdienste, Signieren mit Account-Zertifikat. © nab138, MIT-Lizenz. github.com/nab138/isideload")
             }
+            Section("boringtun") {
+                Text(verbatim: "WireGuard. © Cloudflare, Inc., BSD-3-Clause. github.com/cloudflare/boringtun")
+            }
             Section("Rust-Abhängigkeiten") {
                 Text("tokio, rustls, ring, reqwest, serde, rsa, rcgen, x509-cert, p12-keystore u. a. unter MIT- bzw. Apache-2.0-Lizenz. Vollständige Liste: QuillCore/Cargo.lock.")
             }

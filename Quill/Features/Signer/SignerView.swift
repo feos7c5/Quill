@@ -280,6 +280,11 @@ struct SignerView: View {
             } label: {
                 Label("Pairing-Datei importieren", systemImage: "square.and.arrow.down")
             }
+            NavigationLink {
+                LoopbackView()
+            } label: {
+                Label("Tunnel über WireGuard", systemImage: "network")
+            }
             LabeledContent {
                 Text(device.udid?.maskedUDID ?? "Nach der Kopplung")
             } label: {

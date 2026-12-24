@@ -88,6 +88,7 @@ struct RootView: View {
             switch phase {
             case .background:
                 needsSync = true
+                if !AppServices.shared.pipeline.isRunning { AppServices.shared.device.pause() }
                 RefreshService.scheduleBackgroundRefresh()
                 WidgetPublisher.publish()
             case .active:

@@ -22,6 +22,7 @@ use serde_json::{Value, json};
 mod account;
 mod crypto;
 mod device;
+mod loopback;
 mod pairing;
 mod storage;
 
@@ -306,6 +307,21 @@ pub unsafe extern "C" fn sc_device_apps(pairing_path: *const c_char, address: *c
         block(device::user_apps(&target))
     });
     respond(result)
+}
+
+/// Beantwortet die WireGuard-App unter `127.0.0.1:51820`, damit `10.7.0.1` dieses iPhone erreicht.
+#[unsafe(no_mangle)]
+pub extern "C" fn sc_loopback_start() -> *mut c_char {
+    respond(guard(loopback::start))
+}
+
+/// Beendet das und gibt den Port für andere Apps frei. Wartet höchstens einen Augenblick.
+#[unsafe(no_mangle)]
+pub extern "C" fn sc_loopback_stop() -> *mut c_char {
+    respond(guard(|| {
+        loopback::stop();
+        Ok(())
+    }))
 }
 
 // MARK: - Apple-Account

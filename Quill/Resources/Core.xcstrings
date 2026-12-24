@@ -41,6 +41,46 @@
         }
       }
     },
+    "Another app is using the loopback. Close SideStore, iLoader X or a-Shell and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine andere App nutzt den Loopback. SideStore, iLoader X oder a-Shell schließen und erneut versuchen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another app is using the loopback. Close SideStore, iLoader X or a-Shell and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre app utilise le loopback. Fermez SideStore, iLoader X ou a-Shell et réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra app usa el loopback. Cierra SideStore, iLoader X o a-Shell e inténtalo de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un'altra app usa il loopback. Chiudi SideStore, iLoader X o a-Shell e riprova."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir uygulama loopback'i kullanıyor. SideStore, iLoader X veya a-Shell'i kapatıp yeniden deneyin."
+          }
+        }
+      }
+    },
     "Apple reported an error.": {
       "localizations": {
         "de": {
@@ -1877,6 +1917,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "The list of apps could not be read."
+          }
+        }
+      }
+    },
+    "The loopback could not be started.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Loopback ließ sich nicht starten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The loopback could not be started."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de démarrer le loopback."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar el loopback."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile avviare il loopback."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loopback başlatılamadı."
           }
         }
       }

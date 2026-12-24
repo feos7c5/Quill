@@ -1,8 +1,9 @@
 import Foundation
 import NetworkExtension
 
-/// Startet Quills eigenen Tunnel („Quill Tunnel“ unter Einstellungen → VPN), damit kein
-/// LocalDevVPN nötig ist. iOS erlaubt nur ein VPN gleichzeitig; Quills Tunnel ersetzt also ein anderes.
+/// Startet Quills eigenen Tunnel („Quill Tunnel“ unter Einstellungen → VPN), damit keine
+/// weitere App nötig ist. iOS erlaubt nur ein VPN gleichzeitig; Quills Tunnel ersetzt also ein anderes.
+/// Fehlt die VPN-Berechtigung, übernimmt die WireGuard-App (siehe `LoopbackView` und `loopback.rs`).
 @MainActor
 enum TunnelController {
     static let name = "Quill Tunnel"
@@ -24,7 +25,7 @@ enum TunnelController {
     static func ensureRunning() async -> String? {
         guard let providerID = providerBundleID else {
             AppLog.write("Tunnel: extension missing in this installation")
-            return String(localized: "Quill Tunnel fehlt in dieser Installation. LocalDevVPN verbinden und Quill einmal mit „IPA wählen und installieren“ in Quill selbst installieren; danach bringt Quill seinen Tunnel mit.")
+            return String(localized: "Quill Tunnel fehlt in dieser Installation. Unter „Gerät“ → „Tunnel über WireGuard“ einrichten.")
         }
         do {
             let managers = try await NETunnelProviderManager.loadAllFromPreferences()
@@ -61,7 +62,7 @@ enum TunnelController {
                 : String(localized: "Quill Tunnel hat sich nicht verbunden.")
         } catch {
             AppLog.write("Tunnel: \(error)")
-            return String(localized: "Quill Tunnel ließ sich nicht starten. Das braucht einen bezahlten Apple-Entwickler-Account; sonst LocalDevVPN verbinden.") + " (\(error.localizedDescription))"
+            return String(localized: "Quill Tunnel ließ sich nicht starten, meist fehlt die VPN-Berechtigung. Unter „Gerät“ → „Tunnel über WireGuard“ einrichten.") + " (\(error.localizedDescription))"
         }
     }
 }

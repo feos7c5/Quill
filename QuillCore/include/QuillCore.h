@@ -27,6 +27,10 @@ char *sc_device_install(const char *pairing_path, const char *address, const cha
 char *sc_device_uninstall(const char *pairing_path, const char *address, const char *bundle_id);
 char *sc_device_apps(const char *pairing_path, const char *address);
 
+// Loopback über die WireGuard-App (127.0.0.1:51820)
+char *sc_loopback_start(void);
+char *sc_loopback_stop(void);
+
 // Apple-Account
 char *sc_account_login(const char *email, const char *password, const char *anisette_url,
                        sc_two_factor_cb two_factor, void *context);

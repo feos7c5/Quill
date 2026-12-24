@@ -83,7 +83,9 @@ final class DeviceLink {
         }
 
         if custom.isEmpty {
-            // Ohne Quills Tunnel kann noch ein anderes Tunnel-VPN (LocalDevVPN …) verbunden sein; deshalb weiter probieren.
+            // Falls stattdessen WireGuard mit Quills Profil verbunden ist: seine Pakete beantworten.
+            // Belegt eine andere App den Port, antwortet sie; deshalb trotzdem weiter probieren.
+            try? await Core.perform { sc_loopback_start() }
             tunnelProblem = await TunnelController.ensureRunning()
             // Zuerst die bekannten Adressen, die Bonjour-Suche kostet Zeit.
             let known = [UserDefaults.standard.string(forKey: Self.lastAddressKey), "\(Self.defaultHost):\(Self.defaultPort)"]
@@ -96,6 +98,11 @@ final class DeviceLink {
             ?? String(localized: "Das iPhone ist nicht erreichbar. Unter Einstellungen → VPN „Quill Tunnel“ einschalten und erneut versuchen.")
         AppLog.write("Device unreachable, tried \(tried.sorted().joined(separator: ", ")): \(reason)")
         state = .unreachable(reason)
+    }
+
+    /// Gibt den Loopback-Port frei, solange Quill im Hintergrund nichts tut.
+    func pause() {
+        Task { try? await Core.perform { sc_loopback_stop() } }
     }
 
     private func open(_ address: String) async throws {

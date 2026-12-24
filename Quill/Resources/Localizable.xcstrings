@@ -8613,6 +8613,40 @@
         }
       }
     },
+    "In WireGuard „Quill-Loopback“ einschalten und hierher zurückkehren.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on “Quill-Loopback” in WireGuard and come back here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez « Quill-Loopback » dans WireGuard et revenez ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa «Quill-Loopback» en WireGuard y vuelve aquí."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva «Quill-Loopback» in WireGuard e torna qui."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard'da “Quill-Loopback”i açıp buraya dönün."
+          }
+        }
+      }
+    },
     "In den Einstellungen eingeben": {
       "localizations": {
         "en": {
@@ -11818,6 +11852,40 @@
         }
       }
     },
+    "Noch nicht gekoppelt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not paired yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore jumelé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no emparejado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ancora abbinato."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz eşlenmedi."
+          }
+        }
+      }
+    },
     "Noch nicht geprüft.": {
       "localizations": {
         "en": {
@@ -11950,6 +12018,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yalnızca Quill eşlenmemişse gerekir: kendi HTTPS sertifikanızla itms-services üzerinden yükleme."
+          }
+        }
+      }
+    },
+    "Nur nötig, wenn Quill seinen eigenen Tunnel nicht starten kann. Das Profil leitet allein 10.7.0.1 an dieses iPhone zurück, dein übriger Internetverkehr bleibt unberührt. Es funktioniert im WLAN und solange Quill läuft.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only needed if Quill can't start its own tunnel. The profile sends only 10.7.0.1 back to this iPhone; your other internet traffic is untouched. It works on Wi-Fi and while Quill is running."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessaire uniquement si Quill ne peut pas démarrer son propre tunnel. Le profil ne renvoie que 10.7.0.1 vers cet iPhone ; le reste du trafic n'est pas touché. Fonctionne en Wi-Fi et tant que Quill est ouvert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo hace falta si Quill no puede iniciar su propio túnel. El perfil solo devuelve 10.7.0.1 a este iPhone; el resto de tu tráfico no cambia. Funciona con wifi y mientras Quill esté abierto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve solo se Quill non può avviare il proprio tunnel. Il profilo rimanda solo 10.7.0.1 a questo iPhone; il resto del traffico resta invariato. Funziona in Wi-Fi e finché Quill è in esecuzione."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca Quill kendi tünelini başlatamıyorsa gerekir. Profil yalnızca 10.7.0.1'i bu iPhone'a geri yönlendirir; diğer internet trafiğinize dokunmaz. Wi-Fi'de ve Quill çalışırken işler."
           }
         }
       }
@@ -12535,6 +12637,74 @@
         }
       }
     },
+    "Profil teilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager le profil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir perfil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi profilo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profili paylaş"
+          }
+        }
+      }
+    },
+    "Profil teilen und WireGuard wählen. Alternativ in Dateien sichern und in WireGuard über „+“ importieren.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the profile and choose WireGuard. Or save it to Files and import it in WireGuard with “+”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partagez le profil et choisissez WireGuard. Ou enregistrez-le dans Fichiers et importez-le dans WireGuard avec « + »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparte el perfil y elige WireGuard. O guárdalo en Archivos e impórtalo en WireGuard con «+»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi il profilo e scegli WireGuard. Oppure salvalo in File e importalo in WireGuard con «+»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profili paylaşıp WireGuard'ı seçin. Ya da Dosyalar'a kaydedip WireGuard'da “+” ile içe aktarın."
+          }
+        }
+      }
+    },
     "Protokoll": {
       "localizations": {
         "en": {
@@ -12980,36 +13150,36 @@
     "Quill": {
       "shouldTranslate": false
     },
-    "Quill Tunnel fehlt in dieser Installation. LocalDevVPN verbinden und Quill einmal mit „IPA wählen und installieren“ in Quill selbst installieren; danach bringt Quill seinen Tunnel mit.": {
+    "Quill Tunnel fehlt in dieser Installation. Unter „Gerät“ → „Tunnel über WireGuard“ einrichten.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill Tunnel is missing from this installation. Connect LocalDevVPN and install Quill once from within Quill using “Choose and install IPA”; after that Quill brings its own tunnel."
+            "value": "Quill Tunnel is missing from this installation. Set up “Tunnel via WireGuard” under “Device”."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill Tunnel manque dans cette installation. Connectez LocalDevVPN et installez Quill une fois depuis Quill avec « Choisir et installer une IPA » ; Quill apporte ensuite son propre tunnel."
+            "value": "Quill Tunnel manque dans cette installation. Configurez « Tunnel via WireGuard » sous « Appareil »."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Falta Quill Tunnel en esta instalación. Conecta LocalDevVPN e instala Quill una vez desde Quill con «Elegir e instalar IPA»; después Quill trae su propio túnel."
+            "value": "Falta Quill Tunnel en esta instalación. Configura «Túnel con WireGuard» en «Dispositivo»."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In questa installazione manca Quill Tunnel. Connetti LocalDevVPN e installa Quill una volta da Quill stesso con «Scegli e installa IPA»; poi Quill porta il proprio tunnel."
+            "value": "In questa installazione manca Quill Tunnel. Configura «Tunnel con WireGuard» in «Dispositivo»."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kurulumda Quill Tunnel eksik. LocalDevVPN'i bağlayın ve Quill'i bir kez Quill içinden “IPA seç ve yükle” ile yükleyin; sonrasında Quill kendi tünelini getirir."
+            "value": "Bu kurulumda Quill Tunnel eksik. “Aygıt” altında “WireGuard ile tünel”i ayarlayın."
           }
         }
       }
@@ -13082,36 +13252,36 @@
         }
       }
     },
-    "Quill Tunnel ließ sich nicht starten. Das braucht einen bezahlten Apple-Entwickler-Account; sonst LocalDevVPN verbinden.": {
+    "Quill Tunnel ließ sich nicht starten, meist fehlt die VPN-Berechtigung. Unter „Gerät“ → „Tunnel über WireGuard“ einrichten.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill Tunnel couldn't start. It needs a paid Apple developer account; otherwise connect LocalDevVPN."
+            "value": "Quill Tunnel couldn't start, usually because the VPN permission is missing. Set up “Tunnel via WireGuard” under “Device”."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de démarrer Quill Tunnel. Il faut un compte développeur Apple payant ; sinon, connectez LocalDevVPN."
+            "value": "Impossible de démarrer Quill Tunnel, le plus souvent faute d'autorisation VPN. Configurez « Tunnel via WireGuard » sous « Appareil »."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo iniciar Quill Tunnel. Requiere una cuenta de desarrollador de Apple de pago; si no, conecta LocalDevVPN."
+            "value": "No se pudo iniciar Quill Tunnel, normalmente porque falta el permiso de VPN. Configura «Túnel con WireGuard» en «Dispositivo»."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile avviare Quill Tunnel. Serve un account sviluppatore Apple a pagamento; altrimenti connetti LocalDevVPN."
+            "value": "Impossibile avviare Quill Tunnel, di solito manca il permesso VPN. Configura «Tunnel con WireGuard» in «Dispositivo»."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill Tunnel başlatılamadı. Ücretli bir Apple geliştirici hesabı gerekir; aksi halde LocalDevVPN'i bağlayın."
+            "value": "Quill Tunnel başlatılamadı; genellikle VPN izni eksiktir. “Aygıt” altında “WireGuard ile tünel”i ayarlayın."
           }
         }
       }
@@ -14986,6 +15156,40 @@
         }
       }
     },
+    "Tunnel über WireGuard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel via WireGuard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel via WireGuard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túnel con WireGuard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel con WireGuard"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard ile tünel"
+          }
+        }
+      }
+    },
     "UDID": {
       "shouldTranslate": false
     },
@@ -15703,6 +15907,40 @@
         }
       }
     },
+    "Verbindung prüfen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check connection"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier la connexion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar conexión"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica connessione"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı denetle"
+          }
+        }
+      }
+    },
     "Verbindung wird geprüft …": {
       "localizations": {
         "en": {
@@ -15733,6 +15971,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlantı denetleniyor…"
+          }
+        }
+      }
+    },
+    "Verbunden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connesso."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı."
           }
         }
       }
@@ -16249,6 +16521,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "İmzalamak için gerekli."
+          }
+        }
+      }
+    },
+    "WireGuard aus dem App Store laden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get WireGuard from the App Store."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargez WireGuard sur l'App Store."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga WireGuard de la App Store."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica WireGuard dall'App Store."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard'ı App Store'dan indirin."
+          }
+        }
+      }
+    },
+    "WireGuard laden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get WireGuard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger WireGuard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar WireGuard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica WireGuard"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard'ı indir"
           }
         }
       }

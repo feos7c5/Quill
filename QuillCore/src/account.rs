@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
+use isideload::anisette::AnisetteClientInfo;
 use isideload::anisette::remote_v3::{DEFAULT_ANISETTE_V3_URL, RemoteV3AnisetteProvider};
 use isideload::auth::apple_account::{AppleAccount, TwoFactorCallbackParams, TwoFactorCallbackResponse};
 use isideload::dev::app_ids::AppIdsApi;
@@ -61,6 +62,14 @@ fn account_storage(dir: &std::path::Path) -> FileStorage {
     FileStorage::new(dir.join("account"))
 }
 
+/// Der Mac, als der sich Quill bei der Anmeldung ausgibt. Apple prüft die Schreibweise („Mac OS X“, nicht „macOS“).
+const CLIENT_INFO: &str = "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>";
+const USER_AGENT: &str = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.akd/1.0)";
+/// Apples Fehlercodes für eine abgelehnte oder unter anderen Gerätedaten erzeugte Anisette-Kennung.
+const REJECTED_IDENTITY: [&str; 2] = ["-29004", "-22410"];
+/// Seit Dezember 2026 lehnt Apple etwa jede zweite neue Kennung ab.
+const SIGN_IN_ATTEMPTS: u32 = 6;
+
 fn anisette_storage(dir: &std::path::Path) -> FileStorage {
     FileStorage::new(dir.join("anisette"))
 }
@@ -83,6 +92,9 @@ fn message(report: impl std::fmt::Display) -> CoreError {
     if text.contains(CANCELLED) {
         return CoreError::new(CANCELLED);
     }
+    if REJECTED_IDENTITY.iter().any(|code| lower.contains(code)) {
+        return CoreError::with("Apple did not accept the simulated device. Wait a while or choose another anisette server in Settings.", text);
+    }
     if lower.contains("anisette") {
         return CoreError::with("The anisette server did not respond as expected. Check its address in Settings.", text);
     }
@@ -100,8 +112,45 @@ pub async fn login(
     context: Context,
 ) -> CoreResult<Value> {
     let url = anisette_url.unwrap_or_else(|| DEFAULT_ANISETTE_V3_URL.to_string());
-    let provider = RemoteV3AnisetteProvider::new(&url, Box::new(anisette_storage(&data_dir)), "0".to_string())
-        .map_err(message)?;
+    let mut attempt = 1;
+    let mut apple = loop {
+        match sign_in(&data_dir, &email, &password, &url, callback, context).await {
+            Err(error) if attempt < SIGN_IN_ATTEMPTS && rejects_identity(&error) => {
+                tracing::warn!("Apple rejected the anisette identity, trying a new one ({attempt}/{SIGN_IN_ATTEMPTS})");
+                attempt += 1;
+                anisette_storage(&data_dir)
+                    .clear()
+                    .map_err(|e| CoreError::with("Saved sign-in data could not be deleted.", e))?;
+            }
+            result => break result?,
+        }
+    };
+
+    let name = apple.get_name().ok().map(|(first, last)| format!("{first} {last}").trim().to_string());
+    let mut session = DeveloperSession::from_account(&mut apple).await.map_err(message)?;
+    let teams = session.list_teams().await.map_err(message)?;
+    let team = if teams.len() == 1 { teams.first().cloned() } else { None };
+
+    let mut guard = account().lock().await;
+    *guard = Some(Account { email, name, session, teams, team, data_dir });
+    Ok(status_of(guard.as_ref()))
+}
+
+/// Meldet sich einmal bei Apple an; der Bestätigungscode kommt über `callback`.
+async fn sign_in(
+    data_dir: &std::path::Path,
+    email: &str,
+    password: &str,
+    anisette_url: &str,
+    callback: Option<TwoFactorCallback>,
+    context: Context,
+) -> CoreResult<AppleAccount> {
+    let provider = RemoteV3AnisetteProvider::new(anisette_url, Box::new(anisette_storage(data_dir)), "0".to_string())
+        .map_err(message)?
+        .set_client_info_override(Some(AnisetteClientInfo {
+            client_info: CLIENT_INFO.to_string(),
+            user_agent: USER_AGENT.to_string(),
+        }));
 
     let two_factor = move |params: TwoFactorCallbackParams| {
         let receiver = {
@@ -132,21 +181,20 @@ pub async fn login(
         }
     };
 
-    let mut apple = AppleAccount::builder(&email)
+    let apple = AppleAccount::builder(email)
         .anisette_provider(provider)
-        .login(&password, two_factor)
+        .login(password, two_factor)
         .await
-        .map_err(message)?;
+        .map_err(message);
     *pending_two_factor().lock().unwrap_or_else(|p| p.into_inner()) = None;
+    apple
+}
 
-    let name = apple.get_name().ok().map(|(first, last)| format!("{first} {last}").trim().to_string());
-    let mut session = DeveloperSession::from_account(&mut apple).await.map_err(message)?;
-    let teams = session.list_teams().await.map_err(message)?;
-    let team = if teams.len() == 1 { teams.first().cloned() } else { None };
-
-    let mut guard = account().lock().await;
-    *guard = Some(Account { email, name, session, teams, team, data_dir });
-    Ok(status_of(guard.as_ref()))
+/// Lehnt Apple die Anisette-Kennung ab (den simulierten Mac)? Das geschieht vor der Passwortprüfung und
+/// bleibt für diese Kennung so; nur eine neue hilft.
+fn rejects_identity(error: &CoreError) -> bool {
+    let text = error.to_string();
+    REJECTED_IDENTITY.iter().any(|code| text.contains(code))
 }
 
 fn parse_two_factor(answer: &str) -> Result<TwoFactorCallbackResponse, Report> {
@@ -464,6 +512,14 @@ pub async fn forget() -> CoreResult<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn renews_only_rejected_identities() {
+        assert!(rejects_identity(&message("Auth error -29004: possible environment mismatch.")));
+        assert!(rejects_identity(&message("Auth error -22410: x")));
+        assert!(!rejects_identity(&message("Auth error -22406: x")));
+        assert!(!rejects_identity(&message("HTTP status server error (503 Service Temporarily Unavailable)")));
+    }
 
     #[test]
     fn parses_two_factor_answers() {

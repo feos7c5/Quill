@@ -81,6 +81,46 @@
         }
       }
     },
+    "Apple did not accept the simulated device. Wait a while or choose another anisette server in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple hat die Gerätekennung für die Anmeldung nicht akzeptiert. Etwas warten oder in den Einstellungen einen anderen Anisette-Server eintragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple did not accept the simulated device. Wait a while or choose another anisette server in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple n'a pas accepté l'appareil simulé. Patientez un peu ou choisissez un autre serveur Anisette dans les réglages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple no aceptó el dispositivo simulado. Espera un poco o elige otro servidor Anisette en los ajustes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple non ha accettato il dispositivo simulato. Attendi un po' o scegli un altro server Anisette nelle impostazioni."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple simüle edilen aygıtı kabul etmedi. Biraz bekleyin veya ayarlardan başka bir Anisette sunucusu seçin."
+          }
+        }
+      }
+    },
     "Apple reported an error.": {
       "localizations": {
         "de": {

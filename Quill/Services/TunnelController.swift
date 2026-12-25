@@ -21,6 +21,13 @@ enum TunnelController {
         return nil
     }
 
+    /// Hat Apple dieser Installation die VPN-Berechtigung gegeben? (Für das Protokoll.)
+    private static var profileAllowsTunnel: Bool {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url) else { return false }
+        return data.range(of: Data("packet-tunnel-provider".utf8)) != nil
+    }
+
     /// Stellt sicher, dass ein Tunnel läuft. Liefert eine verständliche Meldung, wenn das nicht geht.
     static func ensureRunning() async -> String? {
         guard let providerID = providerBundleID else {
@@ -61,7 +68,7 @@ enum TunnelController {
                 ? nil
                 : String(localized: "Quill Tunnel hat sich nicht verbunden.")
         } catch {
-            AppLog.write("Tunnel: \(error)")
+            AppLog.write("Tunnel: \(error) · VPN entitlement in profile: \(profileAllowsTunnel ? "yes" : "no")")
             return String(localized: "Keine VPN-Berechtigung. „Tunnel über WireGuard“ nutzen.")
         }
     }

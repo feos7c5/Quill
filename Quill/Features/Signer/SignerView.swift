@@ -95,20 +95,13 @@ struct SignerView: View {
 
     private var statusSection: some View {
         Section {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(isReady ? "Bereit" : "Einrichtung nötig")
-                        .font(.headline)
-                    if device.state == .checking {
-                        Text("Verbindung wird geprüft …")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            } icon: {
+            HStack(spacing: 12) {
                 Image(systemName: isReady ? "checkmark.seal.fill" : "exclamationmark.circle.fill")
                     .foregroundStyle(isReady ? .green : .orange)
                     .imageScale(.large)
+                    .frame(width: 24)
+                Text(isReady ? "Bereit" : "Einrichtung nötig")
+                    .font(.headline)
             }
             if !isReady {
                 setupStep(done: signerName != nil,
@@ -126,8 +119,9 @@ struct SignerView: View {
                 }
                 if device.isPaired {
                     setupStep(done: device.isReady,
+                              busy: device.state == .checking,
                               title: "Verbindung herstellen",
-                              detail: unreachableReason) {
+                              detail: device.state == .checking ? String(localized: "Verbinde …") : unreachableReason) {
                         Task { await device.refresh() }
                     }
                 }

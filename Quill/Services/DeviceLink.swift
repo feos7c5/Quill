@@ -27,6 +27,7 @@ final class DeviceLink {
     /// Adresse der letzten erfolgreichen Verbindung.
     @ObservationIgnored private var address: String?
     @ObservationIgnored private var running: Task<Void, Never>?
+    @ObservationIgnored private var pausing: Task<Void, Never>?
 
     init() {
         PairingStore.restore()
@@ -65,6 +66,7 @@ final class DeviceLink {
         if state != .ready { state = .checking }
 
         let custom = (UserDefaults.standard.string(forKey: Self.addressKey) ?? "").trimmed
+        var loopbackProblem: String?
         var tunnelProblem: String?
         var failure: Error?
         var tried: Set<String> = []
@@ -84,8 +86,13 @@ final class DeviceLink {
 
         if custom.isEmpty {
             // Falls stattdessen WireGuard mit Quills Profil verbunden ist: seine Pakete beantworten.
-            // Belegt eine andere App den Port, antwortet sie; deshalb trotzdem weiter probieren.
-            try? await Core.perform { sc_loopback_start() }
+            // Belegt eine andere App den Port, kann sie antworten; deshalb trotzdem weiter probieren.
+            await pausing?.value
+            do {
+                try await Core.perform { sc_loopback_start() }
+            } catch {
+                loopbackProblem = error.localizedDescription
+            }
             tunnelProblem = await TunnelController.ensureRunning()
             // Zuerst die bekannten Adressen, die Bonjour-Suche kostet Zeit.
             let known = [UserDefaults.standard.string(forKey: Self.lastAddressKey), "\(Self.defaultHost):\(Self.defaultPort)"]
@@ -94,7 +101,7 @@ final class DeviceLink {
         } else if await attempt([custom]) {
             return
         }
-        let reason = failure?.localizedDescription ?? tunnelProblem
+        let reason = failure?.localizedDescription ?? loopbackProblem ?? tunnelProblem
             ?? String(localized: "Das iPhone ist nicht erreichbar. Unter Einstellungen → VPN „Quill Tunnel“ einschalten und erneut versuchen.")
         AppLog.write("Device unreachable, tried \(tried.sorted().joined(separator: ", ")): \(reason)")
         state = .unreachable(reason)
@@ -102,7 +109,7 @@ final class DeviceLink {
 
     /// Gibt den Loopback-Port frei, solange Quill im Hintergrund nichts tut.
     func pause() {
-        Task { try? await Core.perform { sc_loopback_stop() } }
+        pausing = Task { try? await Core.perform { sc_loopback_stop() } }
     }
 
     private func open(_ address: String) async throws {

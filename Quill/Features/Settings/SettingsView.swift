@@ -3,10 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @Environment(WiFiTransferService.self) private var transfer
-    @Environment(DeviceLink.self) private var device
     @AppStorage("downloads.autoImport") private var autoImport = true
-    @AppStorage(DeviceLink.addressKey) private var deviceAddress = ""
-    @AppStorage(AppleAccountService.anisetteKey) private var anisetteURL = ""
 
     /// Sprache, in der Quill gerade angezeigt wird, in dieser Sprache benannt.
     private var currentLanguage: String {
@@ -15,62 +12,10 @@ struct SettingsView: View {
         return locale.localizedString(forLanguageCode: code)?.capitalized(with: locale) ?? code
     }
 
-    @State private var defaults = SignOptions.loadDefaults()
-    @State private var cacheSize: Int64 = 0
     @State private var errorText: String?
 
     var body: some View {
         Form {
-            Section {
-                LabeledContent("Sprache", value: currentLanguage)
-                Button("Sprache ändern") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                }
-            } header: {
-                Text("Sprache")
-            }
-
-            Section {
-                LabeledContent("Adresse") {
-                    TextField("\(DeviceLink.defaultHost):\(DeviceLink.defaultPort)", text: $deviceAddress)
-                        .multilineTextAlignment(.trailing)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.numbersAndPunctuation)
-                }
-                NavigationLink("Protokoll des Kerns") { LogFileView(url: Paths.core.appendingPathComponent("core.log"), title: "Protokoll") }
-                NavigationLink("Protokoll der Kopplung") { LogFileView(url: PairingLog.url, title: "Kopplung") }
-                ShareLink(item: LogBundle(), preview: SharePreview("Quill-logs.txt")) {
-                    Label("Alle Protokolle teilen", systemImage: "square.and.arrow.up")
-                }
-                if device.isPaired {
-                    Button("Kopplung entfernen", role: .destructive) { device.unpair() }
-                }
-            } header: {
-                Text("Gerätekanal")
-            } footer: {
-                Text("Nur für fremde VPNs ändern.")
-            }
-
-            Section {
-                TextField(AppleAccountService.defaultAnisette, text: $anisetteURL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.URL)
-            } header: {
-                Text("Anisette-Server")
-            } footer: {
-                Text("Hilft bei der Apple-Anmeldung. Sieht deine IP-Adresse, nicht dein Passwort.")
-            }
-
-            Section {
-                NavigationLink {
-                    InstallSettingsView()
-                } label: {
-                    Label("Installation ohne Kopplung", systemImage: "arrow.down.app")
-                }
-            }
-
             Section {
                 Toggle("Dateiübertragung aktiv", isOn: Binding(get: { transfer.isRunning }, set: setTransfer))
                 if transfer.isRunning {
@@ -92,35 +37,23 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle("App-Erweiterungen entfernen", isOn: $defaults.removePlugIns)
-                Toggle("Watch-App entfernen", isOn: $defaults.removeWatchApp)
-                Toggle("Gerätebeschränkung entfernen", isOn: $defaults.removeSupportedDevices)
-                Toggle("URL-Schemata entfernen", isOn: $defaults.removeURLSchemes)
-                Toggle("Dateifreigabe aktivieren", isOn: $defaults.enableFileSharing)
-                Toggle("Nach dem Signieren installieren", isOn: $defaults.installAfterSigning)
-                Toggle("Apple-Account: mehr Arbeitsspeicher (+RAM)", isOn: $defaults.increasedMemoryLimit)
-                Toggle("Apple-Account: Erweiterungen mit eigener App-ID", isOn: $defaults.registerExtensions)
-            } header: {
-                Text("Standard beim Signieren")
-            }
-
-            Section("Downloads") {
+                Button { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } label: {
+                    LabeledContent("Sprache", value: currentLanguage)
+                }
                 Toggle("Geladene IPAs in Apps importieren", isOn: $autoImport)
+                NavigationLink("Standard beim Signieren") { SignDefaultsView() }
+                NavigationLink("Erweitert") { AdvancedSettingsView() }
             }
 
-            Section("Speicher") {
-                LabeledContent("Temporäre Dateien", value: cacheSize.fileSizeText)
-                Button("Temporäre Dateien löschen", systemImage: "trash", role: .destructive) { clearCache() }
-            }
-
-            Section("Über") {
-                LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–")
+            Section {
+                ShareLink(item: LogBundle(), preview: SharePreview("Quill-logs.txt")) {
+                    Label("Alle Protokolle teilen", systemImage: "square.and.arrow.up")
+                }
                 NavigationLink("Lizenzen") { LicensesView() }
+                LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–")
             }
         }
         .navigationTitle("Einstellungen")
-        .onChange(of: defaults) { _, value in value.saveAsDefaults() }
-        .onAppear { cacheSize = Paths.folderSize(Paths.temporary) }
         .alert("Fehler", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -139,10 +72,66 @@ struct SettingsView: View {
             transfer.stop()
         }
     }
+}
 
-    private func clearCache() {
-        try? FileManager.default.removeItem(at: Paths.temporary)
-        cacheSize = Paths.folderSize(Paths.temporary)
+/// Vorgaben für „IPA installieren“ und neue Signaturen.
+private struct SignDefaultsView: View {
+    @State private var defaults = SignOptions.loadDefaults()
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("App-Erweiterungen entfernen", isOn: $defaults.removePlugIns)
+                Toggle("Watch-App entfernen", isOn: $defaults.removeWatchApp)
+                Toggle("Gerätebeschränkung entfernen", isOn: $defaults.removeSupportedDevices)
+                Toggle("URL-Schemata entfernen", isOn: $defaults.removeURLSchemes)
+                Toggle("Dateifreigabe aktivieren", isOn: $defaults.enableFileSharing)
+                Toggle("Nach dem Signieren installieren", isOn: $defaults.installAfterSigning)
+                Toggle("Apple-Account: mehr Arbeitsspeicher (+RAM)", isOn: $defaults.increasedMemoryLimit)
+                Toggle("Apple-Account: Erweiterungen mit eigener App-ID", isOn: $defaults.registerExtensions)
+            }
+        }
+        .navigationTitle("Standard beim Signieren")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: defaults) { _, value in value.saveAsDefaults() }
+    }
+}
+
+private struct AdvancedSettingsView: View {
+    @AppStorage(DeviceLink.addressKey) private var deviceAddress = ""
+    @AppStorage(AppleAccountService.anisetteKey) private var anisetteURL = ""
+    @State private var cacheSize = Paths.folderSize(Paths.temporary)
+
+    var body: some View {
+        Form {
+            Section {
+                TextField(AppleAccountService.defaultAnisette, text: $anisetteURL)
+                    .keyboardType(.URL)
+            } header: {
+                Text("Anisette-Server")
+            } footer: {
+                Text("Hilft bei der Apple-Anmeldung. Sieht deine IP-Adresse, nicht dein Passwort.")
+            }
+            Section("Geräteadresse") {
+                TextField("\(DeviceLink.defaultHost):\(DeviceLink.defaultPort)", text: $deviceAddress)
+                    .keyboardType(.numbersAndPunctuation)
+            }
+            Section {
+                NavigationLink("Installation ohne Kopplung") { InstallSettingsView() }
+                NavigationLink("Protokoll des Kerns") { LogFileView(url: Paths.core.appendingPathComponent("core.log"), title: "Protokoll") }
+                NavigationLink("Protokoll der Kopplung") { LogFileView(url: PairingLog.url, title: "Kopplung") }
+                Button(role: .destructive) {
+                    try? FileManager.default.removeItem(at: Paths.temporary)
+                    cacheSize = Paths.folderSize(Paths.temporary)
+                } label: {
+                    LabeledContent("Temporäre Dateien löschen", value: cacheSize.fileSizeText)
+                }
+            }
+        }
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
+        .navigationTitle("Erweitert")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

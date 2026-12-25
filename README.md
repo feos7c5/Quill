@@ -34,7 +34,7 @@ After changing the Rust core run `REBUILD_CORE=1 ./setup.sh`. In Xcode, pick you
 3. Allow the VPN configuration. **Quill Tunnel** connects Quill to the device services at `10.7.0.1`.
 4. Sign in with your Apple ID, or import a `.p12` with a matching profile.
 
-The built-in tunnel needs a paid Apple developer account and has to survive re-signing. Otherwise use *Tunnel über WireGuard* in Quill: the WireGuard app with the included `Quill-Loopback.conf` sends `10.7.0.1` to Quill, which returns the packets to the iPhone.
+The built-in tunnel needs a paid Apple developer account and has to survive re-signing. Otherwise use *Mit WireGuard verbinden* in Quill: the WireGuard app with the included `Quill-Loopback.conf` sends `10.7.0.1` to Quill, which returns the packets to the iPhone.
 
 ## Features
 

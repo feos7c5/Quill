@@ -1943,6 +1943,40 @@
         }
       }
     },
+    "App laden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get the app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger l'app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar la app"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica l'app"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamayı indir"
+          }
+        }
+      }
+    },
     "App-Erweiterungen entfernen": {
       "localizations": {
         "en": {
@@ -5785,36 +5819,36 @@
         }
       }
     },
-    "Einrichtung nötig": {
+    "Einrichtung": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup required"
+            "value": "Setup"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuration requise"
+            "value": "Configuration"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuración necesaria"
+            "value": "Configuración"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configurazione necessaria"
+            "value": "Configurazione"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurulum gerekli"
+            "value": "Kurulum"
           }
         }
       }
@@ -7083,6 +7117,40 @@
         }
       }
     },
+    "Geräteadresse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device address"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse de l'appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección del dispositivo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indirizzo del dispositivo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aygıt adresi"
+          }
+        }
+      }
+    },
     "Gerätebeschränkung entfernen": {
       "localizations": {
         "en": {
@@ -7627,6 +7695,40 @@
         }
       }
     },
+    "IPA installieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install IPA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer une IPA"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar IPA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installa IPA"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPA yükle"
+          }
+        }
+      }
+    },
     "IPA teilen": {
       "localizations": {
         "en": {
@@ -7691,40 +7793,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "URL'den IPA yükle"
-          }
-        }
-      }
-    },
-    "IPA wählen und installieren": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose and Install IPA"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisir et installer une IPA"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elegir e instalar IPA"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli e installa IPA"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IPA Seç ve Yükle"
           }
         }
       }
@@ -8069,36 +8137,36 @@
         }
       }
     },
-    "In WireGuard einschalten, dann zurück zu Quill.": {
+    "In WireGuard einschalten": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn it on in WireGuard, then return to Quill."
+            "value": "Turn on in WireGuard"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez-le dans WireGuard, puis revenez à Quill."
+            "value": "Activer dans WireGuard"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actívalo en WireGuard y vuelve a Quill."
+            "value": "Activar en WireGuard"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attivalo in WireGuard, poi torna a Quill."
+            "value": "Attiva in WireGuard"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "WireGuard'da açın, sonra Quill'e dönün."
+            "value": "WireGuard'da aç"
           }
         }
       }
@@ -8681,36 +8749,36 @@
         }
       }
     },
-    "Kein eigener Tunnel. „Tunnel über WireGuard“ nutzen.": {
+    "Kein eigener Tunnel.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No built-in tunnel. Use “Tunnel via WireGuard”."
+            "value": "No built-in tunnel."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de tunnel intégré. Utilisez « Tunnel via WireGuard »."
+            "value": "Pas de tunnel intégré."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin túnel propio. Usa «Túnel con WireGuard»."
+            "value": "Sin túnel propio."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun tunnel integrato. Usa «Tunnel con WireGuard»."
+            "value": "Nessun tunnel integrato."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yerleşik tünel yok. “WireGuard ile tünel”i kullanın."
+            "value": "Yerleşik tünel yok."
           }
         }
       }
@@ -9055,36 +9123,36 @@
         }
       }
     },
-    "Keine VPN-Berechtigung. „Tunnel über WireGuard“ nutzen.": {
+    "Keine VPN-Berechtigung.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No VPN permission. Use “Tunnel via WireGuard”."
+            "value": "No VPN permission."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas d'autorisation VPN. Utilisez « Tunnel via WireGuard »."
+            "value": "Pas d'autorisation VPN."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin permiso de VPN. Usa «Túnel con WireGuard»."
+            "value": "Sin permiso de VPN."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun permesso VPN. Usa «Tunnel con WireGuard»."
+            "value": "Nessun permesso VPN."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "VPN izni yok. “WireGuard ile tünel”i kullanın."
+            "value": "VPN izni yok."
           }
         }
       }
@@ -9976,40 +10044,6 @@
     "LiveContainer": {
       "shouldTranslate": false
     },
-    "LiveContainer einrichten": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set Up LiveContainer"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurer LiveContainer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurar LiveContainer"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configura LiveContainer"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer'ı ayarla"
-          }
-        }
-      }
-    },
     "LiveContainer ließ sich nicht öffnen. Ist es installiert?": {
       "localizations": {
         "en": {
@@ -10452,6 +10486,40 @@
         }
       }
     },
+    "Mit WireGuard verbinden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect with WireGuard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter avec WireGuard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar con WireGuard"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connetti con WireGuard"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard ile bağlan"
+          }
+        }
+      }
+    },
     "Nach dem Signieren installieren": {
       "localizations": {
         "en": {
@@ -10482,40 +10550,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "İmzaladıktan sonra yükle"
-          }
-        }
-      }
-    },
-    "Nach der Kopplung": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "After pairing"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Après le jumelage"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tras emparejar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dopo l'abbinamento"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eşlemeden sonra"
           }
         }
       }
@@ -10652,6 +10686,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ad → %@"
+          }
+        }
+      }
+    },
+    "Neu erstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create new"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni oluştur"
+          }
+        }
+      }
+    },
+    "Neu koppeln": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jumeler à nouveau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a emparejar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbina di nuovo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden eşle"
           }
         }
       }
@@ -10996,6 +11098,40 @@
         }
       }
     },
+    "Nicht verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not connected"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non connecté"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No conectado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non connesso"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı değil"
+          }
+        }
+      }
+    },
     "Nichts fällig. Nächster Ablauf: %@.": {
       "localizations": {
         "en": {
@@ -11128,40 +11264,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Henüz uygun profil içe aktarılmadı."
-          }
-        }
-      }
-    },
-    "Noch keine App installiert.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No app installed yet."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune app installée."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no hay ninguna app instalada."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna app installata."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Henüz uygulama yüklenmedi."
           }
         }
       }
@@ -12019,36 +12121,36 @@
         }
       }
     },
-    "Profil in WireGuard öffnen oder in Dateien sichern.": {
+    "Profil in WireGuard öffnen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open the profile in WireGuard or save it to Files."
+            "value": "Open profile in WireGuard"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez le profil dans WireGuard ou enregistrez-le dans Fichiers."
+            "value": "Ouvrir le profil dans WireGuard"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre el perfil en WireGuard o guárdalo en Archivos."
+            "value": "Abrir perfil en WireGuard"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri il profilo in WireGuard o salvalo in File."
+            "value": "Apri il profilo in WireGuard"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profili WireGuard'da açın veya Dosyalar'a kaydedin."
+            "value": "Profili WireGuard'da aç"
           }
         }
       }
@@ -12702,36 +12804,36 @@
         }
       }
     },
-    "Quill ist noch nicht gekoppelt. Unter „Koppeln ohne Computer“ koppeln.": {
+    "Quill ist noch nicht gekoppelt. Zuerst das Gerät koppeln.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill isn't paired yet. Pair it under “Pair Without a Computer”."
+            "value": "Quill isn't paired yet. Pair the device first."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill n'est pas encore jumelé. Jumelez-le via « Jumeler sans ordinateur »."
+            "value": "Quill n'est pas encore jumelé. Jumelez d'abord l'appareil."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill aún no está emparejado. Emparéjalo en «Emparejar sin ordenador»."
+            "value": "Quill aún no está emparejado. Empareja primero el dispositivo."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill non è ancora abbinato. Abbinalo in «Abbina senza computer»."
+            "value": "Quill non è ancora abbinato. Abbina prima il dispositivo."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill henüz eşlenmedi. “Bilgisayarsız Eşle” ile eşleyin."
+            "value": "Quill henüz eşlenmedi. Önce aygıtı eşleyin."
           }
         }
       }
@@ -12770,36 +12872,36 @@
         }
       }
     },
-    "Quill kennt die UDID dieses iPhones noch nicht. Zuerst unter „Koppeln ohne Computer“ koppeln.": {
+    "Quill kennt die UDID dieses iPhones noch nicht. Zuerst das Gerät koppeln.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill doesn't know this iPhone's UDID yet. Pair first under “Pair Without a Computer”."
+            "value": "Quill doesn't know this iPhone's UDID yet. Pair the device first."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill ne connaît pas encore l'UDID de cet iPhone. Jumelez-le d'abord sans ordinateur."
+            "value": "Quill ne connaît pas encore l'UDID. Jumelez d'abord l'appareil."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill aún no conoce el UDID de este iPhone. Empareja primero sin ordenador."
+            "value": "Quill aún no conoce el UDID. Empareja primero el dispositivo."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill non conosce ancora l'UDID di questo iPhone. Prima esegui l'abbinamento senza computer."
+            "value": "Quill non conosce ancora l'UDID. Abbina prima il dispositivo."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill bu iPhone'un UDID'sini henüz bilmiyor. Önce bilgisayarsız eşleme yapın."
+            "value": "Quill UDID'yi henüz bilmiyor. Önce aygıtı eşleyin."
           }
         }
       }
@@ -13722,40 +13824,6 @@
         }
       }
     },
-    "Sprache ändern": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Change Language"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Changer de langue"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cambiar idioma"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cambia lingua"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dili değiştir"
-          }
-        }
-      }
-    },
     "Standard beim Signieren": {
       "localizations": {
         "en": {
@@ -14198,40 +14266,6 @@
         }
       }
     },
-    "Tunnel über WireGuard": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tunnel via WireGuard"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tunnel via WireGuard"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Túnel con WireGuard"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tunnel con WireGuard"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WireGuard ile tünel"
-          }
-        }
-      }
-    },
     "UDID": {
       "shouldTranslate": false
     },
@@ -14265,6 +14299,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu iPhone'un UDID'si"
+          }
+        }
+      }
+    },
+    "UDID kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy UDID"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier l'UDID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar UDID"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia UDID"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UDID'yi kopyala"
           }
         }
       }
@@ -14813,6 +14881,40 @@
         }
       }
     },
+    "Verbinden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connetti"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlan"
+          }
+        }
+      }
+    },
     "Verbindet Quills Tunnel zum iPhone und schaltet „Bei Bedarf verbinden“ ein.": {
       "localizations": {
         "en": {
@@ -14949,70 +15051,36 @@
         }
       }
     },
-    "Verbindung herstellen": {
+    "Verbunden": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect"
+            "value": "Connected"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se connecter"
+            "value": "Connecté"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conectar"
+            "value": "Conectado"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connetti"
+            "value": "Connesso"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bağlan"
-          }
-        }
-      }
-    },
-    "Verbindung prüfen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check connection"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifier la connexion"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprobar conexión"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verifica connessione"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bağlantıyı denetle"
+            "value": "Bağlı"
           }
         }
       }
@@ -15223,6 +15291,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sürüm → %@"
+          }
+        }
+      }
+    },
+    "Verwalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gérer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestisci"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yönet"
           }
         }
       }
@@ -15533,70 +15635,36 @@
         }
       }
     },
-    "WireGuard aus dem App Store laden.": {
+    "WireGuard": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get WireGuard from the App Store."
+            "value": "WireGuard"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Téléchargez WireGuard sur l'App Store."
+            "value": "WireGuard"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descarga WireGuard de la App Store."
+            "value": "WireGuard"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scarica WireGuard dall'App Store."
+            "value": "WireGuard"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "WireGuard'ı App Store'dan indirin."
-          }
-        }
-      }
-    },
-    "WireGuard laden": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Get WireGuard"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Télécharger WireGuard"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descargar WireGuard"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scarica WireGuard"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WireGuard'ı indir"
+            "value": "WireGuard"
           }
         }
       }
@@ -16144,40 +16212,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quill'e dön"
-          }
-        }
-      }
-    },
-    "Zurücksetzen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réinitialiser"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restablecer"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ripristina"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sıfırla"
           }
         }
       }

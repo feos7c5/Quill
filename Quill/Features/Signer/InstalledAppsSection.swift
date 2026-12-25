@@ -16,10 +16,6 @@ struct InstalledAppsSection: View {
 
     var body: some View {
         Section {
-            if apps.isEmpty {
-                Text("Noch keine App installiert.")
-                    .foregroundStyle(.secondary)
-            }
             ForEach(apps) { app in
                 InstalledAppRow(app: app, isRefreshing: refresher.refreshing.contains(app.id)) {
                     refresh(app)
@@ -36,14 +32,12 @@ struct InstalledAppsSection: View {
                         .tint(.blue)
                 }
             }
-            if !apps.isEmpty {
-                Button {
-                    Task { await AppServices.shared.refreshApps(onlyDue: false, interactive: true) }
-                } label: {
-                    Label("Alle erneuern", systemImage: "arrow.clockwise")
-                }
-                .disabled(refresher.isRefreshingAll || pipeline.isRunning)
+            Button {
+                Task { await AppServices.shared.refreshApps(onlyDue: false, interactive: true) }
+            } label: {
+                Label("Alle erneuern", systemImage: "arrow.clockwise")
             }
+            .disabled(refresher.isRefreshingAll || pipeline.isRunning)
             NavigationLink {
                 AutomationGuideView()
             } label: {

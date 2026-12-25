@@ -132,7 +132,7 @@ final class DeviceLink {
         await refresh()
         if state == .ready, let address { return address }
         if case .unreachable(let reason) = state { throw AppError(verbatim: reason, stopsBatch: true) }
-        throw AppError("Quill ist noch nicht gekoppelt. Unter „Koppeln ohne Computer“ koppeln.", stopsBatch: true)
+        throw AppError("Quill ist noch nicht gekoppelt. Zuerst das Gerät koppeln.", stopsBatch: true)
     }
 
     // MARK: - Dienste

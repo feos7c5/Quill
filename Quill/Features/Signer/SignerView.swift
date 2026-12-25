@@ -2,26 +2,20 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Start-Tab: Status, Signieren, installierte Apps, Account, Gerät, Zertifikate.
+/// Start-Tab: oben, was gerade zu tun ist, dann Installieren und installierte Apps; Seltenes unter „Verwalten“.
 struct SignerView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.openURL) private var openURL
     @Environment(DeviceLink.self) private var device
     @Environment(AppleAccountService.self) private var account
     @Environment(SigningPipeline.self) private var pipeline
 
     @Query(sort: \InstalledApp.expirationDate) private var installed: [InstalledApp]
     @Query(sort: \SigningIdentity.addedAt, order: .reverse) private var identities: [SigningIdentity]
-    @Query private var profiles: [ProfileRecord]
 
     @State private var sheet: SignerSheet?
-    // Art und Sichtbarkeit getrennt halten: Beim Schließen setzt SwiftUI die Sichtbarkeit zurück,
-    // bevor das Ergebnis ankommt. Die Art muss dann noch bekannt sein.
-    @State private var importerKind: ImporterKind = .ipa
     @State private var showImporter = false
     @State private var askURL = false
     @State private var urlText = ""
-    @State private var confirmReset = false
     @State private var busyText: String?
     @State private var errorText: String?
 
@@ -29,10 +23,8 @@ struct SignerView: View {
         List {
             statusSection
             signSection
-            InstalledAppsSection(apps: installed)
-            accountSection
-            deviceSection
-            identitySection
+            if !installed.isEmpty { InstalledAppsSection(apps: installed) }
+            manageSection
         }
         .navigationTitle("Quill")
         .refreshable { await AppServices.shared.syncWithDevice() }
@@ -41,9 +33,6 @@ struct SignerView: View {
             switch sheet {
             case .pairing: PairingView()
             case .login: LoginView()
-            case .identityImport(let batch): IdentityImportView(batch: batch)
-            case .export: ExportIdentityView()
-            case .csr: CSRView()
             case .liveContainer: LiveContainerView()
             }
         }
@@ -57,10 +46,9 @@ struct SignerView: View {
             if case .needsCode = state, sheet == nil { sheet = .login }
         }
         .fileImporter(isPresented: $showImporter,
-                      allowedContentTypes: importerKind.types,
-                      allowsMultipleSelection: importerKind.multiple) { result in
+                      allowedContentTypes: [UTType(filenameExtension: "ipa") ?? .data, .zip, .data]) { result in
             switch result {
-            case .success(let urls): handleImport(importerKind, urls: urls)
+            case .success(let url): Task { await importAndSign(url) }
             case .failure(let error): errorText = error.localizedDescription
             }
         }
@@ -71,12 +59,6 @@ struct SignerView: View {
                 .keyboardType(.URL)
             Button("Laden") { signFromURL() }
             Button("Abbrechen", role: .cancel) {}
-        }
-        .alert("Alle Zertifikate und Profile löschen?", isPresented: $confirmReset) {
-            Button("Abbrechen", role: .cancel) {}
-            Button("Alles löschen", role: .destructive) { reset() }
-        } message: {
-            Text("Damit signierte Apps lassen sich nicht mehr erneuern.")
         }
         .messageAlert(message: $errorText)
     }
@@ -95,42 +77,39 @@ struct SignerView: View {
 
     private var statusSection: some View {
         Section {
-            HStack(spacing: 12) {
-                Image(systemName: isReady ? "checkmark.seal.fill" : "exclamationmark.circle.fill")
-                    .foregroundStyle(isReady ? .green : .orange)
-                    .imageScale(.large)
-                    .frame(width: 24)
-                Text(isReady ? "Bereit" : "Einrichtung nötig")
-                    .font(.headline)
-            }
-            if !isReady {
-                setupStep(done: signerName != nil,
-                          busy: signerName == nil && account.state == .signingIn,
-                          title: "Mit Apple-ID anmelden",
-                          detail: signerName == nil && account.state == .signingIn
-                              ? String(localized: "Anmeldung läuft …")
-                              : signerName) {
-                    sheet = .login
+            if isReady {
+                Label {
+                    LabeledContent("Bereit", value: signerName ?? "")
+                } icon: {
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(.green)
                 }
-                setupStep(done: device.isPaired,
-                          title: "Gerät koppeln",
-                          detail: nil) {
-                    sheet = .pairing
-                }
-                if device.isPaired {
-                    setupStep(done: device.isReady,
-                              busy: device.state == .checking,
-                              title: "Verbindung herstellen",
-                              detail: device.state == .checking ? String(localized: "Verbinde …") : unreachableReason) {
-                        Task { await device.refresh() }
-                    }
-                }
-            } else {
-                LabeledContent("Signieren mit", value: signerName ?? "")
-                if let mode = device.developerMode, !mode {
+                if device.developerMode == false {
                     LabeledContent("Entwicklermodus") { Text("Aus").foregroundStyle(.orange) }
                 }
+            } else {
+                setupStep(done: signerName != nil,
+                          busy: signerName == nil && account.state == .signingIn,
+                          title: "Mit Apple-ID anmelden") {
+                    sheet = .login
+                }
+                setupStep(done: device.isPaired, title: "Gerät koppeln") {
+                    sheet = .pairing
+                }
+                setupStep(done: device.isReady,
+                          busy: device.state == .checking,
+                          title: "Verbinden",
+                          detail: unreachableReason) {
+                    Task { await device.refresh() }
+                }
+                .disabled(!device.isPaired)
+                if unreachableReason != nil {
+                    NavigationLink { LoopbackView() } label: {
+                        Label("Mit WireGuard verbinden", systemImage: "network")
+                    }
+                }
             }
+        } header: {
+            if !isReady { Text("Einrichtung") }
         }
     }
 
@@ -140,7 +119,7 @@ struct SignerView: View {
     }
 
     /// Ein Schritt der Einrichtung: erledigt mit Häkchen, offen als antippbare Zeile.
-    private func setupStep(done: Bool, busy: Bool = false, title: LocalizedStringKey, detail: String?,
+    private func setupStep(done: Bool, busy: Bool = false, title: LocalizedStringKey, detail: String? = nil,
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
@@ -182,9 +161,9 @@ struct SignerView: View {
     private var signSection: some View {
         Section {
             Button {
-                present(.ipa)
+                showImporter = true
             } label: {
-                Label("IPA wählen und installieren", systemImage: "plus.app")
+                Label("IPA installieren", systemImage: "plus.app")
             }
             .disabled(isBusy)
 
@@ -199,7 +178,7 @@ struct SignerView: View {
             Button {
                 sheet = .liveContainer
             } label: {
-                Label("LiveContainer einrichten", systemImage: "square.stack.3d.up")
+                Label("LiveContainer", systemImage: "square.stack.3d.up")
             }
 
             if let busyText {
@@ -209,163 +188,32 @@ struct SignerView: View {
                 }
             }
             PipelineProgressView()
-        } header: {
-            Text("Signieren")
         }
     }
 
     private var isBusy: Bool { busyText != nil || pipeline.isRunning }
 
-    // MARK: - Apple-Account
+    // MARK: - Verwalten
 
-    private var accountSection: some View {
-        Section {
+    private var manageSection: some View {
+        Section("Verwalten") {
             if account.isSignedIn {
-                NavigationLink {
-                    AccountDetailView()
-                } label: {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(account.status?.name ?? account.email ?? "Apple-ID")
-                            Text(account.team.map { "\($0.displayName) · \($0.id)" } ?? "Team wählen")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "person.crop.circle")
+                NavigationLink { AccountDetailView() } label: {
+                    LabeledContent {
+                        Text(account.team == nil ? "Team wählen" : "")
+                    } label: {
+                        Label("Apple-Account", systemImage: "person.crop.circle")
                     }
                 }
-            } else {
-                Button {
-                    sheet = .login
-                } label: {
-                    Label(account.state == .signingIn ? "Anmeldung läuft …" : "Mit Apple-ID anmelden", systemImage: "person.crop.circle")
-                }
-                .disabled(account.state == .signingIn)
+            } else if isReady {
+                Button("Mit Apple-ID anmelden", systemImage: "person.crop.circle") { sheet = .login }
             }
-        } header: {
-            Text("Apple-Account")
-        }
-    }
-
-    // MARK: - Gerät
-
-    private var deviceSection: some View {
-        Section {
-            Button {
-                sheet = .pairing
-            } label: {
-                LabeledContent {
-                    if device.isPaired { Image(systemName: "checkmark").foregroundStyle(.secondary) }
-                } label: {
-                    Label("Koppeln ohne Computer", systemImage: "link")
-                }
-            }
-            Button {
-                present(.pairingFile)
-            } label: {
-                Label("Pairing-Datei importieren", systemImage: "square.and.arrow.down")
-            }
-            NavigationLink {
-                LoopbackView()
-            } label: {
-                Label("Tunnel über WireGuard", systemImage: "network")
-            }
-            LabeledContent {
-                Text(device.udid?.maskedUDID ?? "Nach der Kopplung")
-            } label: {
-                Label("UDID", systemImage: "number")
-            }
-            .contextMenu {
-                if let udid = device.udid {
-                    Button("Kopieren", systemImage: "doc.on.doc") { UIPasteboard.general.string = udid }
-                }
-            }
-        } header: {
-            Text("Gerät")
-        }
-    }
-
-    // MARK: - Zertifikate
-
-    private var identitySection: some View {
-        Section {
-            NavigationLink {
-                IdentitiesView()
-            } label: {
-                LabeledContent {
-                    Text("\(identities.count)")
-                } label: {
-                    Label("Zertifikate & Profile", systemImage: "checkmark.seal")
-                }
-            }
-            Button {
-                present(.identityFiles)
-            } label: {
-                Label("Importieren", systemImage: "square.and.arrow.down")
-            }
-            Button {
-                sheet = .export
-            } label: {
-                Label("Zertifikat exportieren", systemImage: "square.and.arrow.up")
-            }
-            .disabled(identities.isEmpty)
-            Button {
-                sheet = .csr
-            } label: {
-                Label("Zertifikatsanfrage (CSR) erzeugen", systemImage: "doc.badge.plus")
-            }
-            Button {
-                openAppleDeveloper()
-            } label: {
-                Label("Apple Developer öffnen", systemImage: "safari")
-            }
-            Button(role: .destructive) {
-                confirmReset = true
-            } label: {
-                Label("Zurücksetzen", systemImage: "trash")
-            }
-            .disabled(identities.isEmpty && profiles.isEmpty && IdentityStore.pendingCSRDate == nil)
-        } header: {
-            Text("Eigene Zertifikate")
+            NavigationLink { DeviceView() } label: { Label("Gerät", systemImage: "iphone") }
+            NavigationLink { CertificatesView() } label: { Label("Eigene Zertifikate", systemImage: "checkmark.seal") }
         }
     }
 
     // MARK: - Aktionen
-
-    private func present(_ kind: ImporterKind) {
-        importerKind = kind
-        showImporter = true
-    }
-
-    private func handleImport(_ kind: ImporterKind, urls: [URL]) {
-        switch kind {
-        case .ipa:
-            guard let url = urls.first else { return }
-            Task { await importAndSign(url) }
-        case .pairingFile:
-            guard let url = urls.first else { return }
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            do {
-                try device.importPairingFile(Data(contentsOf: url))
-                Task { await device.refresh() }
-            } catch {
-                errorText = error.localizedDescription
-            }
-        case .identityFiles:
-            do {
-                let batch = try IdentityStore.collect(urls)
-                guard !batch.isEmpty else {
-                    errorText = String(localized: "Keine .p12, .mobileprovision oder .cer gefunden.")
-                    return
-                }
-                sheet = .identityImport(IdentifiedBatch(batch: batch))
-            } catch {
-                errorText = error.localizedDescription
-            }
-        }
-    }
 
     private func importAndSign(_ url: URL) async {
         do {
@@ -419,56 +267,9 @@ struct SignerView: View {
         }
         return method
     }
-
-    private func reset() {
-        do {
-            try IdentityStore.reset(context: context)
-        } catch {
-            errorText = error.localizedDescription
-        }
-    }
-
-    private func openAppleDeveloper() {
-        if let udid = device.udid {
-            UIPasteboard.general.string = udid
-        }
-        openURL(URL(string: "https://developer.apple.com/account/resources/certificates/add")!)
-    }
 }
-
-// MARK: - Hilfstypen
 
 enum SignerSheet: Identifiable {
-    case pairing, login, export, csr, liveContainer
-    case identityImport(IdentifiedBatch)
-
-    var id: String {
-        switch self {
-        case .pairing: return "pairing"
-        case .login: return "login"
-        case .export: return "export"
-        case .csr: return "csr"
-        case .liveContainer: return "lc"
-        case .identityImport(let batch): return "import-\(batch.id)"
-        }
-    }
-}
-
-struct IdentifiedBatch: Identifiable {
-    let id = UUID()
-    let batch: ImportBatch
-}
-
-private enum ImporterKind {
-    case ipa, pairingFile, identityFiles
-
-    var types: [UTType] {
-        switch self {
-        case .ipa: return [UTType(filenameExtension: "ipa") ?? .data, .zip, .data]
-        case .pairingFile: return [.propertyList, .xml, .data]
-        case .identityFiles: return [.item]
-        }
-    }
-
-    var multiple: Bool { self == .identityFiles }
+    case pairing, login, liveContainer
+    var id: Self { self }
 }

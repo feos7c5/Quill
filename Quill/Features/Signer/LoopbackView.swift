@@ -8,29 +8,28 @@ struct LoopbackView: View {
     private static let appStore = URL(string: "https://apps.apple.com/app/id1441195209")!
 
     var body: some View {
-        Form {
+        List {
             Section {
-                StepRow(number: 1, text: "WireGuard aus dem App Store laden.")
-                StepRow(number: 2, text: "Profil in WireGuard öffnen oder in Dateien sichern.")
-                StepRow(number: 3, text: "In WireGuard einschalten, dann zurück zu Quill.")
-            } footer: {
-                Text("Nur im WLAN und solange Quill läuft.")
-            }
-            Section {
-                Link(destination: Self.appStore) { Label("WireGuard laden", systemImage: "arrow.down.app") }
-                ShareLink(item: Self.profile) { Label("Profil sichern oder öffnen", systemImage: "square.and.arrow.up") }
-                Button("Verbindung prüfen", systemImage: "network") { Task { await device.refresh() } }
-                    .disabled(device.state == .checking)
-            } footer: {
-                switch device.state {
-                case .ready: Text("Verbunden.")
-                case .checking: Text("Prüfe Verbindung …")
-                case .unreachable(let reason): Text(reason)
-                case .unpaired: Text("Noch nicht gekoppelt.")
+                Link(destination: Self.appStore) { Label("App laden", systemImage: "1.circle.fill") }
+                ShareLink(item: Self.profile) { Label("Profil in WireGuard öffnen", systemImage: "2.circle.fill") }
+                Label("In WireGuard einschalten", systemImage: "3.circle.fill")
+                Button { Task { await device.refresh() } } label: {
+                    LabeledContent {
+                        switch device.state {
+                        case .checking: ProgressView()
+                        case .ready: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                        case .unpaired, .unreachable: EmptyView()
+                        }
+                    } label: {
+                        Label("Verbinden", systemImage: "4.circle.fill")
+                    }
                 }
+                .disabled(!device.isPaired || device.state == .checking)
+            } footer: {
+                if case .unreachable(let reason) = device.state { Text(reason) }
             }
         }
-        .navigationTitle("Tunnel über WireGuard")
+        .navigationTitle("WireGuard")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -32,7 +32,7 @@ enum TunnelController {
     static func ensureRunning() async -> String? {
         guard let providerID = providerBundleID else {
             AppLog.write("Tunnel: extension missing in this installation")
-            return String(localized: "Kein eigener Tunnel. „Tunnel über WireGuard“ nutzen.")
+            return String(localized: "Kein eigener Tunnel.")
         }
         do {
             let managers = try await NETunnelProviderManager.loadAllFromPreferences()
@@ -69,7 +69,7 @@ enum TunnelController {
                 : String(localized: "Quill Tunnel hat sich nicht verbunden.")
         } catch {
             AppLog.write("Tunnel: \(error) · VPN entitlement in profile: \(profileAllowsTunnel ? "yes" : "no")")
-            return String(localized: "Keine VPN-Berechtigung. „Tunnel über WireGuard“ nutzen.")
+            return String(localized: "Keine VPN-Berechtigung.")
         }
     }
 }

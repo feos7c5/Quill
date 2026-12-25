@@ -99,7 +99,7 @@ final class SigningPipeline {
                 throw AppError("Nicht mit der Apple-ID angemeldet oder kein Team gewählt.", stopsBatch: true)
             }
             guard let udid = device.udid else {
-                throw AppError("Quill kennt die UDID dieses iPhones noch nicht. Zuerst unter „Koppeln ohne Computer“ koppeln.", stopsBatch: true)
+                throw AppError("Quill kennt die UDID dieses iPhones noch nicht. Zuerst das Gerät koppeln.", stopsBatch: true)
             }
             step(0.15, String(localized: "Registriere Gerät …"))
             try await account.registerDevice(udid: udid, name: device.deviceName)

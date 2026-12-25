@@ -66,6 +66,8 @@ struct LoginView: View {
                     }
                 }
                 .disabled(email.trimmed.isEmpty || password.isEmpty || account.state == .signingIn)
+            } footer: {
+                if account.state == .signingIn { Text("Kann bis zu zwei Minuten dauern.") }
             }
         }
     }

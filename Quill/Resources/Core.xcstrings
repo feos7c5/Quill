@@ -121,6 +121,46 @@
         }
       }
     },
+    "Apple does not know this Apple ID. Check the address.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple erkennt diese Apple-ID nicht. Adresse prüfen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple does not know this Apple ID. Check the address."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ne reconnaît pas cet identifiant. Vérifiez l'adresse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple no reconoce este Apple ID. Revisa la dirección."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple non riconosce questo ID Apple. Controlla l'indirizzo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple bu Apple kimliğini tanımıyor. Adresi denetleyin."
+          }
+        }
+      }
+    },
     "Apple reported an error.": {
       "localizations": {
         "de": {

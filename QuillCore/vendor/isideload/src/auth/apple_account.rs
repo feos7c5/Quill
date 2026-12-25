@@ -27,6 +27,15 @@ use sha2::{Digest, Sha256};
 use srp::{ClientVerifier, groups::G2048};
 use tracing::{debug, error, info, warn};
 
+/// Quill patch: since 2026-12-25 Apple answers a password exchange that doesn't name its app with -20970
+/// ("account information was entered incorrectly") without looking at the account.
+fn app_headers() -> HeaderMap {
+    let mut headers = HeaderMap::new();
+    headers.insert("X-Apple-I-Client-Bundle-Id", HeaderValue::from_static("com.example.quill"));
+    headers.insert("X-Apple-Client-App-Name", HeaderValue::from_static("Quill"));
+    headers
+}
+
 pub struct AppleAccount {
     pub email: String,
     pub spd: Option<plist::Dictionary>,
@@ -843,7 +852,7 @@ impl AppleAccount {
 
         debug!("Sending proof login request");
 
-        let mut close_headers = HeaderMap::new();
+        let mut close_headers = app_headers();
         close_headers.insert("Connection", HeaderValue::from_static("close"));
 
         let response2 = self
@@ -1047,7 +1056,7 @@ impl AppleAccount {
 
         Ok(self
             .grandslam_client
-            .plist_request(gs_service_url, &req1, None, self.err_429_retries)
+            .plist_request(gs_service_url, &req1, Some(app_headers()), self.err_429_retries)
             .await
             .context("Failed to send initial login request")?)
     }

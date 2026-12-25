@@ -67,8 +67,9 @@ const CLIENT_INFO: &str = "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.Aut
 const USER_AGENT: &str = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.akd/1.0)";
 /// Apples Fehlercodes für eine abgelehnte oder unter anderen Gerätedaten erzeugte Anisette-Kennung.
 const REJECTED_IDENTITY: [&str; 2] = ["-29004", "-22410"];
-/// Seit Dezember 2026 lehnt Apple etwa jede zweite neue Kennung ab.
-const SIGN_IN_ATTEMPTS: u32 = 6;
+/// Am 25.12.2026 nahm Apple nur etwa jede zwölfte neue Kennung an. Ein Versuch dauert 3 bis 4 Sekunden,
+/// die angenommene Kennung bleibt für spätere Anmeldungen gespeichert.
+const SIGN_IN_ATTEMPTS: u32 = 30;
 
 fn anisette_storage(dir: &std::path::Path) -> FileStorage {
     FileStorage::new(dir.join("anisette"))
@@ -82,6 +83,9 @@ fn message(report: impl std::fmt::Display) -> CoreError {
     let lower = text.to_lowercase();
     if lower.contains("-22406") || lower.contains("incorrect") && lower.contains("password") {
         return CoreError::new("The Apple ID or password is incorrect.");
+    }
+    if lower.contains("-20970") {
+        return CoreError::with("Apple does not know this Apple ID. Check the address.", text);
     }
     if lower.contains("-20209") || lower.contains("locked") {
         return CoreError::new("This Apple ID is locked. Unlock it at iforgot.apple.com.");

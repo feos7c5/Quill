@@ -8647,6 +8647,40 @@
         }
       }
     },
+    "Kann bis zu zwei Minuten dauern.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This can take up to two minutes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela peut prendre jusqu'à deux minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede tardar hasta dos minutos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Può richiedere fino a due minuti."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki dakika kadar sürebilir."
+          }
+        }
+      }
+    },
     "Kein WLAN verbunden.": {
       "localizations": {
         "en": {

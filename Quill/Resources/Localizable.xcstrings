@@ -444,40 +444,6 @@
         }
       }
     },
-    ".dylib-Dateien oder .framework-Ordner werden nach Frameworks/ kopiert, mitsigniert und beim Start geladen.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ".dylib files or .framework folders are copied to Frameworks/, signed along with the app and loaded at launch."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les fichiers .dylib ou dossiers .framework sont copiés dans Frameworks/, signés avec l'app et chargés au lancement."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los archivos .dylib o carpetas .framework se copian en Frameworks/, se firman con la app y se cargan al iniciar."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I file .dylib o le cartelle .framework vengono copiati in Frameworks/, firmati insieme all'app e caricati all'avvio."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ".dylib dosyaları veya .framework klasörleri Frameworks/ içine kopyalanır, uygulamayla birlikte imzalanır ve açılışta yüklenir."
-          }
-        }
-      }
-    },
     "00008130-001C…": {
       "shouldTranslate": false
     },
@@ -1093,36 +1059,36 @@
         }
       }
     },
-    "Aktion „Apps erneuern“ (Quill). „Nur bald ablaufende“ eingeschaltet lassen.": {
+    "Aktion „Apps erneuern“ wählen.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Action “Refresh Apps” (Quill). Leave “Only expiring soon” on."
+            "value": "Choose the “Refresh Apps” action."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Action « Renouveler les apps » (Quill). Laissez « Seulement bientôt expirées » activé."
+            "value": "Choisissez l'action « Renouveler les apps »."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acción «Renovar apps» (Quill). Deja activado «Solo las que caducan pronto»."
+            "value": "Elige la acción «Renovar apps»."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Azione «Rinnova app» (Quill). Lascia attivo «Solo in scadenza»."
+            "value": "Scegli l'azione «Rinnova app»."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Uygulamaları Yenile” eylemi (Quill). “Yalnızca yakında dolanlar” açık kalsın."
+            "value": "“Uygulamaları yenile” eylemini seçin."
           }
         }
       }
@@ -2181,40 +2147,6 @@
         }
       }
     },
-    "Apple erlaubt nur wenige gleichzeitig. Ein Widerruf macht alle damit signierten Apps sofort unbrauchbar, auch auf anderen Geräten und in AltStore/SideStore.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple allows only a few at a time. Revoking one immediately breaks every app signed with it, including on other devices and in AltStore/SideStore."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple n'en autorise que quelques-uns à la fois. Une révocation rend aussitôt inutilisables toutes les apps signées avec, y compris sur d'autres appareils et dans AltStore/SideStore."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple solo permite unos pocos a la vez. Revocar uno inutiliza al instante todas las apps firmadas con él, también en otros dispositivos y en AltStore/SideStore."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple ne consente solo pochi alla volta. Una revoca rende subito inutilizzabili tutte le app firmate con esso, anche su altri dispositivi e in AltStore/SideStore."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple aynı anda yalnızca birkaçına izin verir. İptal etmek, onunla imzalanan tüm uygulamaları diğer cihazlarda ve AltStore/SideStore'da da hemen kullanılamaz hâle getirir."
-          }
-        }
-      }
-    },
     "Apple verlangt einen Bestätigungscode. Bitte Quill öffnen und anmelden.": {
       "localizations": {
         "en": {
@@ -2963,70 +2895,36 @@
         }
       }
     },
-    "Beim Apple-Account hängt Quill die Team-ID an die Bundle-ID an, damit sie zu deinem Account gehört.": {
+    "Bei Zeitüberschreitung „Quill öffnen und Apps erneuern“ nehmen.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With an Apple Account, Quill appends the team ID to the bundle ID so it belongs to your account."
+            "value": "If it times out, use the action that opens Quill."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec un compte Apple, Quill ajoute l'identifiant d'équipe au bundle ID pour qu'il appartienne à votre compte."
+            "value": "En cas de délai dépassé, utilisez l'action qui ouvre Quill."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con una cuenta de Apple, Quill añade la ID de equipo a la ID de paquete para que pertenezca a tu cuenta."
+            "value": "Si se agota el tiempo, usa la acción que abre Quill."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con un account Apple, Quill aggiunge l'ID team al bundle ID in modo che appartenga al tuo account."
+            "value": "Se scade il tempo, usa l'azione che apre Quill."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Hesabı ile Quill, paket kimliğinin hesabınıza ait olması için sonuna ekip kimliğini ekler."
-          }
-        }
-      }
-    },
-    "Beim Erneuern bleiben die Daten der App erhalten. Quill erinnert einen Tag vor Ablauf.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Refreshing keeps the app's data. Quill reminds you one day before expiry."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le renouvellement conserve les données de l'app. Quill vous le rappelle un jour avant l'expiration."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al renovar se conservan los datos de la app. Quill te avisa un día antes de que caduque."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il rinnovo mantiene i dati dell'app. Quill ti avvisa un giorno prima della scadenza."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yenilemede uygulama verileri korunur. Quill, süre dolmadan bir gün önce hatırlatır."
+            "value": "Zaman aşımında Quill'i açan eylemi kullanın."
           }
         }
       }
@@ -3065,104 +2963,36 @@
         }
       }
     },
-    "Beim Signieren wählt Quill automatisch das gültige Profil, das zur Bundle-ID und zu diesem iPhone passt; eine exakte App-ID vor einer Wildcard.": {
+    "Benutzername beliebig. Nur in vertrauenswürdigen WLANs nutzen.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When signing, Quill automatically picks the valid profile that matches the bundle ID and this iPhone, preferring an exact app ID over a wildcard."
+            "value": "Any user name works. Only use on Wi-Fi networks you trust."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lors de la signature, Quill choisit automatiquement le profil valide correspondant au bundle ID et à cet iPhone, en préférant un identifiant exact à un joker."
+            "value": "Nom d'utilisateur libre. Uniquement sur des réseaux de confiance."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Al firmar, Quill elige automáticamente el perfil válido que coincide con la ID de paquete y este iPhone, prefiriendo una ID exacta a un comodín."
+            "value": "Cualquier usuario vale. Úsalo solo en redes de confianza."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durante la firma, Quill sceglie automaticamente il profilo valido che corrisponde al bundle ID e a questo iPhone, preferendo un ID esatto a un wildcard."
+            "value": "Nome utente a piacere. Usalo solo in reti affidabili."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İmzalarken Quill, paket kimliğine ve bu iPhone'a uyan geçerli profili otomatik seçer; joker yerine tam uygulama kimliğini tercih eder."
-          }
-        }
-      }
-    },
-    "Beim Wechsel in die Einstellungen schwebt dieses Fenster mit dem Code über allen Apps, wie ein Video im Bild-im-Bild.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When you switch to Settings, this window with the code floats above all apps, like a video in Picture in Picture."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quand vous passez à Réglages, cette fenêtre avec le code flotte au-dessus de toutes les apps, comme une vidéo en image dans l'image."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al cambiar a Ajustes, esta ventana con el código flota sobre todas las apps, como un vídeo en imagen dentro de imagen."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando passi a Impostazioni, questa finestra con il codice resta sopra tutte le app, come un video in Picture in Picture."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ayarlar'a geçtiğinizde kodu gösteren bu pencere, Resim içinde Resim'deki bir video gibi tüm uygulamaların üzerinde durur."
-          }
-        }
-      }
-    },
-    "Benötigt eine eigene Domain, deren DNS-Eintrag auf 127.0.0.1 zeigt, und dafür ein öffentlich gültiges Zertifikat (z. B. Let's Encrypt per DNS-Challenge) als .p12. Manifest und IPA verlassen das Gerät nicht.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requires your own domain whose DNS record points to 127.0.0.1 and a publicly trusted certificate for it (e.g. Let's Encrypt via DNS challenge) as .p12. Manifest and IPA never leave the device."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nécessite votre propre domaine dont l'enregistrement DNS pointe vers 127.0.0.1 et un certificat public valide (p. ex. Let's Encrypt via défi DNS) au format .p12. Le manifeste et l'IPA ne quittent pas l'appareil."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requiere un dominio propio cuyo registro DNS apunte a 127.0.0.1 y un certificado público válido para él (p. ej. Let's Encrypt mediante desafío DNS) en .p12. El manifiesto y la IPA no salen del dispositivo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Richiede un dominio proprio il cui record DNS punti a 127.0.0.1 e un certificato pubblico valido (es. Let's Encrypt tramite sfida DNS) in formato .p12. Manifest e IPA non lasciano il dispositivo."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DNS kaydı 127.0.0.1'i gösteren kendi alan adınızı ve bunun için herkesçe geçerli bir sertifikayı (ör. DNS doğrulamasıyla Let's Encrypt) .p12 olarak gerektirir. Manifest ve IPA cihazdan çıkmaz."
+            "value": "Kullanıcı adı önemsiz. Yalnızca güvendiğiniz ağlarda kullanın."
           }
         }
       }
@@ -3435,40 +3265,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geçerli bir http(s) adresi girin."
-          }
-        }
-      }
-    },
-    "Braucht iOS 27, eingeschalteten Entwicklermodus, WLAN und Zugriff auf das lokale Netzwerk. Die Pairing-Datei bleibt geschützt in Quill und gibt denselben Zugriff wie ein vertrauter Rechner.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requires iOS 27, Developer Mode turned on, Wi‑Fi and local network access. The pairing file stays protected in Quill and grants the same access as a trusted computer."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nécessite iOS 27, le mode développeur activé, le Wi‑Fi et l'accès au réseau local. Le fichier de jumelage reste protégé dans Quill et donne le même accès qu'un ordinateur de confiance."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requiere iOS 27, el modo de desarrollador activado, Wi‑Fi y acceso a la red local. El archivo de emparejamiento queda protegido en Quill y da el mismo acceso que un ordenador de confianza."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Richiede iOS 27, la modalità sviluppatore attiva, Wi‑Fi e accesso alla rete locale. Il file di abbinamento resta protetto in Quill e dà lo stesso accesso di un computer autorizzato."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 27, açık Geliştirici Modu, Wi‑Fi ve yerel ağ erişimi gerekir. Eşleme dosyası Quill içinde korunur ve güvenilen bir bilgisayarla aynı erişimi verir."
           }
         }
       }
@@ -3847,36 +3643,36 @@
         }
       }
     },
-    "Danach kann Quill nicht mehr installieren, bis neu gekoppelt ist. In den Entwicklermodus-Einstellungen bleibt Quill als Rechner stehen und lässt sich dort entfernen.": {
+    "Damit signierte Apps lassen sich nicht mehr erneuern.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill can't install anything until it is paired again. Quill stays listed as a computer in the Developer Mode settings and can be removed there."
+            "value": "Apps signed with it can no longer be refreshed."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill ne pourra plus installer tant qu'il n'est pas jumelé à nouveau. Quill reste listé comme ordinateur dans les réglages du mode développeur et peut y être supprimé."
+            "value": "Les apps signées avec ne pourront plus être renouvelées."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill no podrá instalar hasta que se vuelva a emparejar. Quill sigue apareciendo como ordenador en los ajustes del modo de desarrollador y puede eliminarse allí."
+            "value": "Las apps firmadas con ella ya no se podrán renovar."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill non potrà installare finché non viene abbinato di nuovo. Quill resta elencato come computer nelle impostazioni della modalità sviluppatore e può essere rimosso lì."
+            "value": "Le app firmate con esso non si potranno più rinnovare."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quill yeniden eşlenene kadar yükleme yapamaz. Quill, Geliştirici Modu ayarlarında bilgisayar olarak kalır ve oradan kaldırılabilir."
+            "value": "Bununla imzalanan uygulamalar artık yenilenemez."
           }
         }
       }
@@ -3945,40 +3741,6 @@
           "stringUnit": {
             "state": "translated",
             "value": ".p12 parolası yanlış."
-          }
-        }
-      }
-    },
-    "Das Passwort liegt danach im Schlüsselbund dieses iPhones.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The password is then kept in this iPhone's keychain."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le mot de passe est ensuite conservé dans le trousseau de cet iPhone."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La contraseña se guarda luego en el llavero de este iPhone."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La password verrà poi conservata nel portachiavi di questo iPhone."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parola daha sonra bu iPhone'un anahtar zincirinde saklanır."
           }
         }
       }
@@ -4183,40 +3945,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seçilen simge geçerli bir görsel değil."
-          }
-        }
-      }
-    },
-    "Das iPhone ist nicht erreichbar. Unter Einstellungen → VPN „Quill Tunnel“ einschalten und erneut versuchen.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The iPhone can't be reached. Turn on “Quill Tunnel” under Settings → VPN and try again."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'iPhone est injoignable. Activez « Quill Tunnel » dans Réglages → VPN et réessayez."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se puede acceder al iPhone. Activa «Quill Tunnel» en Ajustes → VPN e inténtalo de nuevo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'iPhone non è raggiungibile. Attiva «Quill Tunnel» in Impostazioni → VPN e riprova."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone'a ulaşılamıyor. Ayarlar → VPN altında “Quill Tunnel”ı açıp yeniden deneyin."
           }
         }
       }
@@ -5071,40 +4799,6 @@
         }
       }
     },
-    "Die IPA wird geladen, signiert und installiert.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The IPA is downloaded, signed and installed."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'IPA est téléchargée, signée et installée."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La IPA se descarga, se firma y se instala."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'IPA viene scaricata, firmata e installata."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IPA indirilir, imzalanır ve yüklenir."
-          }
-        }
-      }
-    },
     "Die Info.plist der App ist nicht lesbar.": {
       "localizations": {
         "en": {
@@ -5203,40 +4897,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yükleme henüz ayarlanmadı (Ayarlar → Yükleme). O zamana kadar IPA'yı “Paylaş” ile dışa aktarın."
-          }
-        }
-      }
-    },
-    "Die Kopplung braucht den Entwicklermodus. Danach installiert Quill Apps direkt.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pairing needs Developer Mode. After that, Quill installs apps directly."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le jumelage nécessite le mode développeur. Ensuite, Quill installe les apps directement."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El emparejamiento necesita el modo desarrollador. Después Quill instala las apps directamente."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'abbinamento richiede la modalità sviluppatore. Poi Quill installa le app direttamente."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eşleme için Geliştirici Modu gerekir. Ardından Quill uygulamaları doğrudan yükler."
           }
         }
       }
@@ -5751,40 +5411,6 @@
         }
       }
     },
-    "Dort „Apple Development“ wählen, die CSR hochladen, die .cer laden und hier über „Importieren“ hinzufügen. Für das Profil das Gerät mit der UDID aus der Zwischenablage registrieren.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose “Apple Development” there, upload the CSR, download the .cer and add it here via “Import”. For the profile, register the device with the UDID from the clipboard."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez « Apple Development », téléversez la CSR, téléchargez le .cer et ajoutez-le ici via « Importer ». Pour le profil, enregistrez l'appareil avec l'UDID du presse-papiers."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige «Apple Development», sube la CSR, descarga el .cer y añádelo aquí con «Importar». Para el perfil, registra el dispositivo con el UDID del portapapeles."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli «Apple Development», carica la CSR, scarica il .cer e aggiungilo qui con «Importa». Per il profilo, registra il dispositivo con l'UDID negli appunti."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Orada “Apple Development”ı seçin, CSR'yi yükleyin, .cer dosyasını indirip burada “İçe Aktar” ile ekleyin. Profil için cihazı panodaki UDID ile kaydedin."
-          }
-        }
-      }
-    },
     "Downloads": {
       "localizations": {
         "en": {
@@ -5883,6 +5509,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kendi CSR'n"
+          }
+        }
+      }
+    },
+    "Eigene Domain auf 127.0.0.1 mit gültigem Zertifikat (.p12).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your own domain pointing to 127.0.0.1 with a valid certificate (.p12)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre domaine pointant vers 127.0.0.1 avec un certificat valide (.p12)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu dominio apuntando a 127.0.0.1 con un certificado válido (.p12)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tuo dominio su 127.0.0.1 con un certificato valido (.p12)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "127.0.0.1'e yönlenen kendi alan adınız ve geçerli sertifika (.p12)."
           }
         }
       }
@@ -5989,40 +5649,6 @@
         }
       }
     },
-    "Ein eigener HTTPS-Endpunkt, der ein Manifest erzeugt. Platzhalter: {ipa} (lokale Adresse der IPA), {bundleid}, {version}, {name}. Die IPA selbst lädt iOS vom Gerät; der Dienst erfährt nur die Metadaten.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your own HTTPS endpoint that generates a manifest. Placeholders: {ipa} (local IPA address), {bundleid}, {version}, {name}. iOS loads the IPA itself from the device; the service only learns the metadata."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre propre point de terminaison HTTPS qui génère un manifeste. Variables : {ipa} (adresse locale de l'IPA), {bundleid}, {version}, {name}. iOS charge l'IPA depuis l'appareil ; le service ne voit que les métadonnées."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un endpoint HTTPS propio que genera un manifiesto. Marcadores: {ipa} (dirección local de la IPA), {bundleid}, {version}, {name}. iOS carga la IPA desde el dispositivo; el servicio solo conoce los metadatos."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un endpoint HTTPS proprio che genera un manifest. Segnaposto: {ipa} (indirizzo locale dell'IPA), {bundleid}, {version}, {name}. iOS carica l'IPA dal dispositivo; il servizio conosce solo i metadati."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manifest oluşturan kendi HTTPS uç noktanız. Yer tutucular: {ipa} (IPA'nın yerel adresi), {bundleid}, {version}, {name}. iOS IPA'yı cihazdan yükler; hizmet yalnızca meta verileri görür."
-          }
-        }
-      }
-    },
     "Eine Datei mit diesem Namen existiert bereits.": {
       "localizations": {
         "en": {
@@ -6091,108 +5717,6 @@
         }
       }
     },
-    "Eine andere App möchte Quill eine Pairing-Datei geben. Sie gibt Quill denselben Zugriff auf dieses iPhone wie ein vertrauter Rechner und ersetzt eine vorhandene Kopplung. Nur annehmen, wenn du das gerade selbst ausgelöst hast.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Another app wants to give Quill a pairing file. It grants Quill the same access to this iPhone as a trusted computer and replaces any existing pairing. Only accept if you just triggered this yourself."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une autre app veut transmettre un fichier de jumelage à Quill. Il donne à Quill le même accès à cet iPhone qu'un ordinateur de confiance et remplace le jumelage existant. N'acceptez que si vous venez de le déclencher vous-même."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otra app quiere darle a Quill un archivo de emparejamiento. Da a Quill el mismo acceso a este iPhone que un ordenador de confianza y sustituye el emparejamiento existente. Acéptalo solo si lo acabas de iniciar tú."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un'altra app vuole fornire a Quill un file di abbinamento. Dà a Quill lo stesso accesso a questo iPhone di un computer autorizzato e sostituisce l'abbinamento esistente. Accetta solo se l'hai appena avviato tu."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Başka bir uygulama Quill'e bir eşleme dosyası vermek istiyor. Bu, Quill'e bu iPhone'a güvenilen bir bilgisayarla aynı erişimi verir ve mevcut eşlemenin yerini alır. Yalnızca bunu az önce kendiniz başlattıysanız kabul edin."
-          }
-        }
-      }
-    },
-    "Eine frühere CSR wartet noch. Eine neue ersetzt deren Schlüssel; die alte .cer passt dann nicht mehr.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "An earlier CSR is still waiting. A new one replaces its key; the old .cer will no longer match."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une CSR précédente est encore en attente. Une nouvelle remplace sa clé ; l'ancien .cer ne correspondra plus."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una CSR anterior sigue pendiente. Una nueva sustituye su clave; el .cer antiguo dejará de coincidir."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una CSR precedente è ancora in attesa. Una nuova ne sostituisce la chiave; il vecchio .cer non corrisponderà più."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Önceki bir CSR hâlâ bekliyor. Yenisi anahtarını değiştirir; eski .cer artık eşleşmez."
-          }
-        }
-      }
-    },
-    "Eine neue Kopplung ersetzt die alte erst, wenn sie erfolgreich war.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A new pairing only replaces the old one once it succeeds."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un nouveau jumelage ne remplace l'ancien qu'une fois réussi."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un nuevo emparejamiento solo sustituye al anterior si se completa."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un nuovo abbinamento sostituisce il precedente solo se riesce."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeni eşleme, eskisinin yerini yalnızca başarılı olursa alır."
-          }
-        }
-      }
-    },
     "Eingebunden: %@": {
       "localizations": {
         "en": {
@@ -6223,74 +5747,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eklendi: %@"
-          }
-        }
-      }
-    },
-    "Einmalig, ohne Computer. Braucht den Entwicklermodus.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One time, no computer. Requires Developer Mode."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une seule fois, sans ordinateur. Nécessite le mode développeur."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una sola vez, sin ordenador. Requiere el modo de desarrollador."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una sola volta, senza computer. Richiede la modalità sviluppatore."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tek seferlik, bilgisayarsız. Geliştirici Modu gerekir."
-          }
-        }
-      }
-    },
-    "Einmalig, ohne Computer. Liefert auch die UDID.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One time, no computer. Also provides the UDID."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une seule fois, sans ordinateur. Fournit aussi l'UDID."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una sola vez, sin ordenador. También proporciona el UDID."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una sola volta, senza computer. Fornisce anche l'UDID."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tek seferlik, bilgisayarsız. UDID'yi de sağlar."
           }
         }
       }
@@ -6499,36 +5955,36 @@
         }
       }
     },
-    "Einstellungen → Datenschutz & Sicherheit → Entwicklermodus → „Pair with Quill“ tippen.": {
+    "Einstellungen → Datenschutz & Sicherheit → Entwicklermodus → „Pair with Quill“": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settings → Privacy & Security → Developer Mode → tap “Pair with Quill”."
+            "value": "Settings → Privacy & Security → Developer Mode → “Pair with Quill”"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réglages → Confidentialité et sécurité → Mode développeur → touchez « Pair with Quill »."
+            "value": "Réglages → Confidentialité et sécurité → Mode développeur → « Pair with Quill »"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajustes → Privacidad y seguridad → Modo de desarrollador → toca «Pair with Quill»."
+            "value": "Ajustes → Privacidad y seguridad → Modo desarrollador → «Pair with Quill»"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impostazioni → Privacy e sicurezza → Modalità sviluppatore → tocca «Pair with Quill»."
+            "value": "Impostazioni → Privacy e sicurezza → Modalità sviluppatore → «Pair with Quill»"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayarlar → Gizlilik ve Güvenlik → Geliştirici Modu → “Pair with Quill”e dokunun."
+            "value": "Ayarlar → Gizlilik ve Güvenlik → Geliştirici Modu → “Pair with Quill”"
           }
         }
       }
@@ -6981,6 +6437,74 @@
         }
       }
     },
+    "Ersetzt die noch offene CSR.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replaces the pending CSR."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplace la CSR en attente."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sustituye la CSR pendiente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisce la CSR in sospeso."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekleyen CSR'nin yerini alır."
+          }
+        }
+      }
+    },
+    "Erst den Gerätecode eingeben, dann den Quill-Code.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the device passcode first, then the Quill code."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez d'abord le code de l'appareil, puis le code Quill."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce primero el código del dispositivo y luego el de Quill."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci prima il codice del dispositivo, poi quello di Quill."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce aygıt parolasını, sonra Quill kodunu girin."
+          }
+        }
+      }
+    },
     "Erweitert": {
       "localizations": {
         "en": {
@@ -7283,40 +6807,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bitti."
-          }
-        }
-      }
-    },
-    "Fragt Apple beim Anmelden nach einem Bestätigungscode, bricht der Kurzbefehl ab und meldet das. Dann Quill einmal öffnen und anmelden; danach läuft es wieder ohne Code.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If Apple asks for a verification code during sign-in, the shortcut stops and reports it. Open Quill once and sign in; after that it runs without a code again."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si Apple demande un code de validation à la connexion, le raccourci s'arrête et le signale. Ouvrez Quill une fois et connectez-vous ; ensuite il refonctionne sans code."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si Apple pide un código de verificación al iniciar sesión, el atajo se detiene y lo indica. Abre Quill una vez e inicia sesión; después volverá a funcionar sin código."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se Apple chiede un codice di verifica all'accesso, il comando si interrompe e lo segnala. Apri Quill una volta ed effettua l'accesso; dopo funzionerà di nuovo senza codice."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple oturum açarken doğrulama kodu isterse kestirme durur ve bunu bildirir. Quill'i bir kez açıp oturum açın; sonra yine kodsuz çalışır."
           }
         }
       }
@@ -7695,40 +7185,6 @@
         }
       }
     },
-    "Gilt auch für „IPA wählen und installieren“ und „Von URL laden“. Ohne eigene App-IDs teilen Erweiterungen das Profil der Haupt-App; das spart App-IDs, manche Erweiterungen laufen dann aber nicht.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Also applies to “Choose and Install IPA” and “Load from URL”. Without their own app IDs, extensions share the main app's profile; that saves app IDs, but some extensions won't work."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "S'applique aussi à « Choisir et installer une IPA » et « Charger depuis une URL ». Sans identifiant propre, les extensions partagent le profil de l'app principale ; cela économise des identifiants, mais certaines extensions ne fonctionneront pas."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "También se aplica a «Elegir e instalar IPA» y «Cargar desde URL». Sin ID propias, las extensiones comparten el perfil de la app principal; ahorra ID de app, pero algunas extensiones no funcionarán."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vale anche per «Scegli e installa IPA» e «Carica da URL». Senza ID propri, le estensioni condividono il profilo dell'app principale; si risparmiano ID app, ma alcune estensioni non funzioneranno."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“IPA Seç ve Yükle” ile “URL'den Yükle” için de geçerlidir. Kendi kimlikleri olmadan uzantılar ana uygulamanın profilini paylaşır; bu kimlik tasarrufu sağlar ama bazı uzantılar çalışmaz."
-          }
-        }
-      }
-    },
     "GitHub hat die Release-Daten nicht geliefert. Später erneut versuchen.": {
       "localizations": {
         "en": {
@@ -7963,6 +7419,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Onaltılık görünüm"
+          }
+        }
+      }
+    },
+    "Hilft bei der Apple-Anmeldung. Sieht deine IP-Adresse, nicht dein Passwort.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helps with Apple sign-in. Sees your IP address, not your password."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide à la connexion Apple. Voit votre adresse IP, pas votre mot de passe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda a iniciar sesión en Apple. Ve tu IP, no tu contraseña."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiuta con l'accesso Apple. Vede il tuo IP, non la password."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple girişine yardımcı olur. IP adresinizi görür, parolanızı görmez."
           }
         }
       }
@@ -8341,40 +7831,6 @@
         }
       }
     },
-    "Import von .p12, .mobileprovision, .cer oder .zip, etwa von einem UDID-Registrierungsdienst. Eine Apple-Anmeldung ist dafür nicht nötig.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import a .p12, .mobileprovision, .cer or .zip, e.g. from a UDID registration service. No Apple sign-in is needed for this."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importez un .p12, .mobileprovision, .cer ou .zip, p. ex. d'un service d'enregistrement d'UDID. Aucune connexion Apple n'est requise."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importa un .p12, .mobileprovision, .cer o .zip, p. ej. de un servicio de registro de UDID. No hace falta iniciar sesión en Apple."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importa un .p12, .mobileprovision, .cer o .zip, ad es. da un servizio di registrazione UDID. Non serve l'accesso Apple."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ör. bir UDID kayıt hizmetinden .p12, .mobileprovision, .cer veya .zip içe aktarın. Bunun için Apple oturumu gerekmez."
-          }
-        }
-      }
-    },
     "Importiere %@ …": {
       "localizations": {
         "en": {
@@ -8613,36 +8069,36 @@
         }
       }
     },
-    "In WireGuard „Quill-Loopback“ einschalten und hierher zurückkehren.": {
+    "In WireGuard einschalten, dann zurück zu Quill.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on “Quill-Loopback” in WireGuard and come back here."
+            "value": "Turn it on in WireGuard, then return to Quill."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez « Quill-Loopback » dans WireGuard et revenez ici."
+            "value": "Activez-le dans WireGuard, puis revenez à Quill."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activa «Quill-Loopback» en WireGuard y vuelve aquí."
+            "value": "Actívalo en WireGuard y vuelve a Quill."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attiva «Quill-Loopback» in WireGuard e torna qui."
+            "value": "Attivalo in WireGuard, poi torna a Quill."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "WireGuard'da “Quill-Loopback”i açıp buraya dönün."
+            "value": "WireGuard'da açın, sonra Quill'e dönün."
           }
         }
       }
@@ -9225,6 +8681,40 @@
         }
       }
     },
+    "Kein eigener Tunnel. „Tunnel über WireGuard“ nutzen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No built-in tunnel. Use “Tunnel via WireGuard”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de tunnel intégré. Utilisez « Tunnel via WireGuard »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin túnel propio. Usa «Túnel con WireGuard»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun tunnel integrato. Usa «Tunnel con WireGuard»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerleşik tünel yok. “WireGuard ile tünel”i kullanın."
+          }
+        }
+      }
+    },
     "Kein gültiges Profil für „%@“ und dieses iPhone. Profil importieren oder Bundle-ID anpassen.": {
       "localizations": {
         "en": {
@@ -9561,6 +9051,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ekip bulunamadı."
+          }
+        }
+      }
+    },
+    "Keine VPN-Berechtigung. „Tunnel über WireGuard“ nutzen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No VPN permission. Use “Tunnel via WireGuard”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas d'autorisation VPN. Utilisez « Tunnel via WireGuard »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin permiso de VPN. Usa «Túnel con WireGuard»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun permesso VPN. Usa «Tunnel con WireGuard»."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPN izni yok. “WireGuard ile tünel”i kullanın."
           }
         }
       }
@@ -10075,46 +9599,6 @@
         }
       }
     },
-    "Kostenlose Accounts bekommen nur wenige neue App-IDs pro Woche. Jede App und jede ihrer Erweiterungen braucht eine. Apple zählt jede neu angelegte App-ID sieben Tage lang, auch nach dem Löschen. Die freie Anzahl steigt deshalb erst nach einer Woche wieder.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free accounts get only a few new app IDs per week. Every app and each of its extensions needs one. Apple counts every newly created app ID for seven days, even after deleting it, so the free count only rises again after a week."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les comptes gratuits n'obtiennent que quelques nouveaux identifiants d'app par semaine. Chaque app et chacune de ses extensions en demande un. Apple compte chaque identifiant créé pendant sept jours, même après suppression ; le nombre disponible ne remonte donc qu'après une semaine."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las cuentas gratuitas solo reciben unas pocas ID de app nuevas por semana. Cada app y cada una de sus extensiones necesita una. Apple cuenta cada ID creada durante siete días, incluso tras borrarla, así que el número libre solo sube pasada una semana."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gli account gratuiti ricevono solo pochi nuovi ID app a settimana. Ogni app e ogni sua estensione ne richiede uno. Apple conta ogni ID creato per sette giorni, anche dopo l'eliminazione, quindi il numero disponibile risale solo dopo una settimana."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ücretsiz hesaplar haftada yalnızca birkaç yeni uygulama kimliği alır. Her uygulama ve her uzantısı bir tane gerektirir. Apple, yeni oluşturulan her kimliği silinse bile yedi gün sayar; bu yüzden boş sayı ancak bir hafta sonra yükselir."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kostenlose Accounts bekommen nur wenige neue App-IDs pro Woche. Jede App und jede ihrer Erweiterungen braucht eine. Apple zählt jede neu angelegte App-ID sieben Tage lang, auch nach dem Löschen. Die freie Anzahl steigt deshalb erst nach einer Woche wieder."
-          }
-        }
-      }
-    },
     "Kryptografie für zsign. Apache-Lizenz 2.0. Swift-Paket: krzyzanowskim/OpenSSL.": {
       "localizations": {
         "en": {
@@ -10183,36 +9667,36 @@
         }
       }
     },
-    "Kurzbefehle → Automation → „+“ → „Tageszeit“, z. B. 4:00 Uhr, täglich. „Sofort ausführen“ wählen und „Bei Ausführung benachrichtigen“ ausschalten.": {
+    "Kurzbefehle → Automation → „Tageszeit“ → „Sofort ausführen“": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shortcuts → Automation → “+” → “Time of Day”, e.g. 4:00 AM, daily. Choose “Run Immediately” and turn off “Notify When Run”."
+            "value": "Shortcuts → Automation → “Time of Day” → “Run Immediately”"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Raccourcis → Automatisation → « + » → « Heure de la journée », p. ex. 4:00, chaque jour. Choisissez « Exécuter immédiatement » et désactivez « Notifier lors de l'exécution »."
+            "value": "Raccourcis → Automatisation → « Moment de la journée » → « Exécuter immédiatement »"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atajos → Automatización → «+» → «Hora del día», p. ej. 4:00, a diario. Elige «Ejecutar inmediatamente» y desactiva «Notificar al ejecutarse»."
+            "value": "Atajos → Automatización → «Hora del día» → «Ejecutar inmediatamente»"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comandi rapidi → Automazione → «+» → «Ora del giorno», ad es. 4:00, ogni giorno. Scegli «Esegui immediatamente» e disattiva «Notifica all'esecuzione»."
+            "value": "Comandi rapidi → Automazione → «Ora del giorno» → «Esegui subito»"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kestirmeler → Otomasyon → “+” → “Günün Saati”, ör. 04:00, her gün. “Hemen Çalıştır”ı seçin ve “Çalıştırıldığında Bildir”i kapatın."
+            "value": "Kestirmeler → Otomasyon → “Günün Saati” → “Hemen Çalıştır”"
           }
         }
       }
@@ -10387,36 +9871,36 @@
         }
       }
     },
-    "Leere Felder behalten den Originalwert. Mit Zertifikat muss die Bundle-ID zur App-ID des Profils passen, sofern dieses kein Wildcard-Profil ist.": {
+    "Leere Felder behalten den Originalwert.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empty fields keep the original value. With a certificate, the bundle ID must match the profile's app ID unless it is a wildcard profile."
+            "value": "Empty fields keep the original value."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les champs vides conservent la valeur d'origine. Avec un certificat, le bundle ID doit correspondre à l'identifiant du profil, sauf profil joker."
+            "value": "Les champs vides gardent la valeur d'origine."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los campos vacíos mantienen el valor original. Con certificado, la ID de paquete debe coincidir con la ID de app del perfil, salvo que sea un perfil comodín."
+            "value": "Los campos vacíos conservan el valor original."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I campi vuoti mantengono il valore originale. Con un certificato, il bundle ID deve corrispondere all'ID app del profilo, a meno che sia un profilo wildcard."
+            "value": "I campi vuoti mantengono il valore originale."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Boş alanlar orijinal değeri korur. Sertifikayla, profil joker değilse paket kimliği profilin uygulama kimliğiyle eşleşmelidir."
+            "value": "Boş alanlar özgün değeri korur."
           }
         }
       }
@@ -10451,40 +9935,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "İmzalı uygulama kaydediliyor…"
-          }
-        }
-      }
-    },
-    "Liefert bei der Apple-Anmeldung Gerätekenndaten, die eine App nicht selbst erzeugen kann (Protokoll „v3“, wie iloader und SideStore). Der Server sieht deine IP-Adresse, nicht dein Passwort. Ein eigener Server ist möglich.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provides device data for Apple sign-in that an app can't generate itself (protocol “v3”, like iloader and SideStore). The server sees your IP address, not your password. You can use your own server."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fournit pour la connexion Apple des données d'appareil qu'une app ne peut pas générer elle-même (protocole « v3 », comme iloader et SideStore). Le serveur voit votre adresse IP, pas votre mot de passe. Un serveur personnel est possible."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Proporciona para el inicio de sesión de Apple datos del dispositivo que una app no puede generar (protocolo «v3», como iloader y SideStore). El servidor ve tu dirección IP, no tu contraseña. Puedes usar tu propio servidor."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fornisce per l'accesso Apple dati del dispositivo che un'app non può generare da sola (protocollo «v3», come iloader e SideStore). Il server vede il tuo indirizzo IP, non la password. Puoi usare un server tuo."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple oturumu için bir uygulamanın kendisinin üretemeyeceği cihaz verilerini sağlar (iloader ve SideStore gibi “v3” protokolü). Sunucu parolanızı değil IP adresinizi görür. Kendi sunucunuzu kullanabilirsiniz."
           }
         }
       }
@@ -10590,74 +10040,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "LiveContainer açılamadı. Yüklü mü?"
-          }
-        }
-      }
-    },
-    "LiveContainer startet Apps in einer Art Container. So zählt nur LiveContainer selbst zu den drei Apps eines kostenlosen Accounts.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer runs apps inside a kind of container, so only LiveContainer itself counts toward a free account's three apps."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer exécute les apps dans une sorte de conteneur ; seul LiveContainer compte parmi les trois apps d'un compte gratuit."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer ejecuta apps dentro de una especie de contenedor, así solo LiveContainer cuenta entre las tres apps de una cuenta gratuita."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer esegue le app in una sorta di contenitore, così solo LiveContainer conta tra le tre app di un account gratuito."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer uygulamaları bir tür kapsayıcıda çalıştırır; böylece ücretsiz hesabın üç uygulamasına yalnızca LiveContainer sayılır."
-          }
-        }
-      }
-    },
-    "LiveContainer startet beliebig viele Apps in einer einzigen installierten App.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer runs any number of apps inside a single installed app."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer exécute autant d'apps que vous voulez dans une seule app installée."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer ejecuta cualquier número de apps dentro de una sola app instalada."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer esegue un numero qualsiasi di app in un'unica app installata."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer, tek bir yüklü uygulama içinde istediğiniz kadar uygulama çalıştırır."
           }
         }
       }
@@ -10832,74 +10214,6 @@
         }
       }
     },
-    "Löscht alle importierten Zertifikate, Profile und einen wartenden CSR-Schlüssel aus Quill. Installierte Apps bleiben, lassen sich damit aber nicht mehr erneuern.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deletes all imported certificates, profiles and any pending CSR key from Quill. Installed apps remain but can no longer be refreshed with them."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprime de Quill tous les certificats et profils importés et toute clé de CSR en attente. Les apps installées restent, mais ne pourront plus être renouvelées avec."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elimina de Quill todos los certificados y perfiles importados y cualquier clave de CSR pendiente. Las apps instaladas se mantienen, pero ya no podrán renovarse con ellos."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elimina da Quill tutti i certificati e profili importati e l'eventuale chiave CSR in attesa. Le app installate restano, ma non potranno più essere rinnovate con essi."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İçe aktarılan tüm sertifikaları, profilleri ve bekleyen CSR anahtarını Quill'den siler. Yüklü uygulamalar kalır ama artık bunlarla yenilenemez."
-          }
-        }
-      }
-    },
-    "Löscht gespeichertes Passwort, den privaten Schlüssel des Account-Zertifikats und den Anisette-Zustand. Beim nächsten Anmelden legt Quill ein neues Zertifikat an; Apps mit dem alten lassen sich dann nicht mehr erneuern.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deletes the saved password, the account certificate's private key and the anisette state. On the next sign-in Quill creates a new certificate; apps using the old one can then no longer be refreshed."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprime le mot de passe enregistré, la clé privée du certificat du compte et l'état anisette. À la prochaine connexion, Quill crée un nouveau certificat ; les apps utilisant l'ancien ne pourront plus être renouvelées."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elimina la contraseña guardada, la clave privada del certificado de la cuenta y el estado anisette. En el próximo inicio de sesión Quill crea un certificado nuevo; las apps con el antiguo ya no podrán renovarse."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elimina la password salvata, la chiave privata del certificato dell'account e lo stato anisette. Al prossimo accesso Quill crea un nuovo certificato; le app con quello vecchio non potranno più essere rinnovate."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kayıtlı parolayı, hesap sertifikasının özel anahtarını ve anisette durumunu siler. Sonraki oturumda Quill yeni bir sertifika oluşturur; eskisini kullanan uygulamalar artık yenilenemez."
-          }
-        }
-      }
-    },
     "Manifest-Dienst": {
       "localizations": {
         "en": {
@@ -10998,40 +10312,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Daha fazla bellek iste"
-          }
-        }
-      }
-    },
-    "Meldet die Automation „Zeitüberschreitung“, statt „Apps erneuern“ die Variante „Quill öffnen und Apps erneuern“ nehmen: iOS gibt Aktionen im Hintergrund nur begrenzt Zeit. Mit „Tage bis zum nächsten Ablauf“ und „Wenn“ lässt sich nur bei Bedarf erneuern.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If the automation reports “Timed out”, use “Open Quill and Refresh Apps” instead of “Refresh Apps”: iOS gives background actions limited time. With “Days Until Next Expiry” and “If” you can refresh only when needed."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si l'automatisation signale « Délai dépassé », utilisez « Ouvrir Quill et renouveler les apps » au lieu de « Renouveler les apps » : iOS limite le temps des actions en arrière-plan. Avec « Jours avant la prochaine expiration » et « Si », renouvelez seulement si nécessaire."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si la automatización indica «Tiempo agotado», usa «Abrir Quill y renovar apps» en vez de «Renovar apps»: iOS limita el tiempo de las acciones en segundo plano. Con «Días hasta la próxima caducidad» y «Si» puedes renovar solo cuando haga falta."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se l'automazione segnala «Tempo scaduto», usa «Apri Quill e rinnova app» invece di «Rinnova app»: iOS concede poco tempo alle azioni in background. Con «Giorni alla prossima scadenza» e «Se» puoi rinnovare solo quando serve."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otomasyon “Zaman aşımı” bildirirse “Uygulamaları Yenile” yerine “Quill'i Aç ve Uygulamaları Yenile”yi kullanın: iOS arka plan eylemlerine sınırlı süre verir. “Sonraki bitişe kalan gün” ve “Eğer” ile yalnızca gerektiğinde yenileyebilirsiniz."
           }
         }
       }
@@ -11168,40 +10448,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple Kimliğiyle oturum aç"
-          }
-        }
-      }
-    },
-    "Mit „merken“ liegt das Passwort im Schlüsselbund dieses iPhones, damit Quill Apps ohne erneute Eingabe erneuern kann. Am besten eine eigene Apple-ID nur für die Entwicklung verwenden.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "With “remember”, the password is kept in this iPhone's keychain so Quill can refresh apps without asking again. Ideally use a separate Apple ID just for development."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avec « mémoriser », le mot de passe est conservé dans le trousseau de cet iPhone pour que Quill renouvelle les apps sans le redemander. Idéalement, utilisez un identifiant Apple dédié au développement."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con «recordar», la contraseña se guarda en el llavero de este iPhone para que Quill renueve apps sin volver a pedirla. Lo ideal es usar un Apple ID solo para desarrollo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con «ricorda», la password resta nel portachiavi di questo iPhone così Quill può rinnovare le app senza chiederla di nuovo. Meglio usare un Apple ID dedicato allo sviluppo."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Hatırla” ile parola bu iPhone'un anahtar zincirinde saklanır; böylece Quill uygulamaları yeniden sormadan yenileyebilir. En iyisi yalnızca geliştirme için ayrı bir Apple Kimliği kullanmaktır."
           }
         }
       }
@@ -11410,6 +10656,40 @@
         }
       }
     },
+    "Neue App-IDs zählen sieben Tage, auch gelöschte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New app IDs count for seven days, even deleted ones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouveaux identifiants comptent sept jours, même supprimés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las ID nuevas cuentan siete días, incluso borradas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I nuovi ID contano sette giorni, anche se eliminati."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni kimlikler, silinse bile yedi gün sayılır."
+          }
+        }
+      }
+    },
     "Neue Datei": {
       "localizations": {
         "en": {
@@ -11542,6 +10822,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeni parola belirle"
+          }
+        }
+      }
+    },
+    "Nicht erreichbar. Tunnel unter Einstellungen → VPN einschalten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not reachable. Turn on the tunnel under Settings → VPN."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injoignable. Activez le tunnel dans Réglages → VPN."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No accesible. Activa el túnel en Ajustes → VPN."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non raggiungibile. Attiva il tunnel in Impostazioni → VPN."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ulaşılamıyor. Ayarlar → VPN'de tüneli açın."
           }
         }
       }
@@ -11920,6 +11234,40 @@
         }
       }
     },
+    "Nur an sicheren Orten speichern.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only save it in a safe place."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À conserver uniquement en lieu sûr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guárdalo solo en un lugar seguro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvalo solo in un luogo sicuro."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca güvenli bir yere kaydedin."
+          }
+        }
+      }
+    },
     "Nur aus der Liste entfernen": {
       "localizations": {
         "en": {
@@ -11988,70 +11336,70 @@
         }
       }
     },
-    "Nur nötig, wenn Quill nicht gekoppelt ist: Installation über itms-services mit eigenem HTTPS-Zertifikat.": {
+    "Nur für fremde VPNs ändern.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only needed if Quill isn't paired: installation via itms-services with your own HTTPS certificate."
+            "value": "Only change this for other VPNs."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uniquement si Quill n'est pas jumelé : installation via itms-services avec votre propre certificat HTTPS."
+            "value": "À modifier uniquement pour d'autres VPN."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo es necesario si Quill no está emparejado: instalación mediante itms-services con tu propio certificado HTTPS."
+            "value": "Cámbialo solo para otras VPN."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Serve solo se Quill non è abbinato: installazione tramite itms-services con un certificato HTTPS proprio."
+            "value": "Modificalo solo per altre VPN."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yalnızca Quill eşlenmemişse gerekir: kendi HTTPS sertifikanızla itms-services üzerinden yükleme."
+            "value": "Yalnızca başka VPN'ler için değiştirin."
           }
         }
       }
     },
-    "Nur nötig, wenn Quill seinen eigenen Tunnel nicht starten kann. Das Profil leitet allein 10.7.0.1 an dieses iPhone zurück, dein übriger Internetverkehr bleibt unberührt. Es funktioniert im WLAN und solange Quill läuft.": {
+    "Nur im WLAN und solange Quill läuft.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only needed if Quill can't start its own tunnel. The profile sends only 10.7.0.1 back to this iPhone; your other internet traffic is untouched. It works on Wi-Fi and while Quill is running."
+            "value": "Only on Wi-Fi and while Quill is running."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nécessaire uniquement si Quill ne peut pas démarrer son propre tunnel. Le profil ne renvoie que 10.7.0.1 vers cet iPhone ; le reste du trafic n'est pas touché. Fonctionne en Wi-Fi et tant que Quill est ouvert."
+            "value": "Uniquement en Wi-Fi et tant que Quill est ouvert."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo hace falta si Quill no puede iniciar su propio túnel. El perfil solo devuelve 10.7.0.1 a este iPhone; el resto de tu tráfico no cambia. Funciona con wifi y mientras Quill esté abierto."
+            "value": "Solo con wifi y mientras Quill esté abierto."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Serve solo se Quill non può avviare il proprio tunnel. Il profilo rimanda solo 10.7.0.1 a questo iPhone; il resto del traffico resta invariato. Funziona in Wi-Fi e finché Quill è in esecuzione."
+            "value": "Solo in Wi-Fi e finché Quill è aperto."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yalnızca Quill kendi tünelini başlatamıyorsa gerekir. Profil yalnızca 10.7.0.1'i bu iPhone'a geri yönlendirir; diğer internet trafiğinize dokunmaz. Wi-Fi'de ve Quill çalışırken işler."
+            "value": "Yalnızca Wi-Fi'de ve Quill açıkken."
           }
         }
       }
@@ -12124,40 +11472,6 @@
         }
       }
     },
-    "Oder unten unter „Eigene Zertifikate“ ein Zertifikat importieren.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Or import a certificate below under “Own Certificates”."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ou importez un certificat ci-dessous sous « Certificats personnels »."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O importa un certificado abajo en «Certificados propios»."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oppure importa un certificato qui sotto in «Certificati personali»."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya da aşağıda “Kendi sertifikaların” altından bir sertifika içe aktarın."
-          }
-        }
-      }
-    },
     "Ohne Face ID oder Gerätecode wird nicht exportiert.": {
       "localizations": {
         "en": {
@@ -12192,36 +11506,36 @@
         }
       }
     },
-    "Ohne neues Passwort behält die Datei das Passwort, mit dem sie importiert wurde. Für LiveContainer ein Passwort setzen und dort beim Import eingeben.": {
+    "Ohne neues Passwort gilt das alte.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Without a new password, the file keeps the password it was imported with. For LiveContainer, set a password and enter it there when importing."
+            "value": "Without a new password, the old one stays."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sans nouveau mot de passe, le fichier garde celui de son importation. Pour LiveContainer, définissez un mot de passe et saisissez-le lors de l'importation."
+            "value": "Sans nouveau mot de passe, l'ancien reste valable."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin contraseña nueva, el archivo mantiene la contraseña con la que se importó. Para LiveContainer, establece una contraseña e introdúcela al importar."
+            "value": "Sin contraseña nueva, sigue la anterior."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senza nuova password, il file mantiene quella con cui è stato importato. Per LiveContainer imposta una password e inseriscila durante l'importazione."
+            "value": "Senza nuova password resta quella vecchia."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yeni parola olmadan dosya içe aktarıldığı parolayı korur. LiveContainer için bir parola belirleyin ve içe aktarırken orada girin."
+            "value": "Yeni parola yoksa eskisi geçerli kalır."
           }
         }
       }
@@ -12501,6 +11815,40 @@
         }
       }
     },
+    "Passwort und Zertifikat werden gelöscht. Bisherige Apps lassen sich nicht mehr erneuern.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The password and certificate are deleted. Existing apps can no longer be refreshed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mot de passe et le certificat sont supprimés. Les apps existantes ne pourront plus être renouvelées."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borran la contraseña y el certificado. Las apps actuales ya no se podrán renovar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password e certificato vengono eliminati. Le app esistenti non si potranno più rinnovare."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parola ve sertifika silinir. Mevcut uygulamalar artık yenilenemez."
+          }
+        }
+      }
+    },
     "Passwort zum Erneuern merken": {
       "localizations": {
         "en": {
@@ -12565,6 +11913,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yenileme için parolayı hatırla (Apple Kimliği oturumu)"
+          }
+        }
+      }
+    },
+    "Platzhalter: {ipa}, {bundleid}, {version}, {name}": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placeholders: {ipa}, {bundleid}, {version}, {name}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variables : {ipa}, {bundleid}, {version}, {name}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcadores: {ipa}, {bundleid}, {version}, {name}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segnaposto: {ipa}, {bundleid}, {version}, {name}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yer tutucular: {ipa}, {bundleid}, {version}, {name}"
           }
         }
       }
@@ -12637,70 +12019,70 @@
         }
       }
     },
-    "Profil teilen": {
+    "Profil in WireGuard öffnen oder in Dateien sichern.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share profile"
+            "value": "Open the profile in WireGuard or save it to Files."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partager le profil"
+            "value": "Ouvrez le profil dans WireGuard ou enregistrez-le dans Fichiers."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compartir perfil"
+            "value": "Abre el perfil en WireGuard o guárdalo en Archivos."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Condividi profilo"
+            "value": "Apri il profilo in WireGuard o salvalo in File."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profili paylaş"
+            "value": "Profili WireGuard'da açın veya Dosyalar'a kaydedin."
           }
         }
       }
     },
-    "Profil teilen und WireGuard wählen. Alternativ in Dateien sichern und in WireGuard über „+“ importieren.": {
+    "Profil sichern oder öffnen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share the profile and choose WireGuard. Or save it to Files and import it in WireGuard with “+”."
+            "value": "Save or open profile"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partagez le profil et choisissez WireGuard. Ou enregistrez-le dans Fichiers et importez-le dans WireGuard avec « + »."
+            "value": "Enregistrer ou ouvrir le profil"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comparte el perfil y elige WireGuard. O guárdalo en Archivos e impórtalo en WireGuard con «+»."
+            "value": "Guardar o abrir el perfil"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Condividi il profilo e scegli WireGuard. Oppure salvalo in File e importalo in WireGuard con «+»."
+            "value": "Salva o apri il profilo"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profili paylaşıp WireGuard'ı seçin. Ya da Dosyalar'a kaydedip WireGuard'da “+” ile içe aktarın."
+            "value": "Profili kaydet veya aç"
           }
         }
       }
@@ -13045,40 +12427,6 @@
         }
       }
     },
-    "Quelle: offizielles Release auf github.com/LiveContainer/LiveContainer. Erweiterungen bleiben erhalten, weil Multitasking sie braucht; mit einem kostenlosen Account kostet das zusätzliche App-IDs.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Source: official release on github.com/LiveContainer/LiveContainer. Extensions are kept because multitasking needs them; with a free account this costs extra app IDs."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Source : version officielle sur github.com/LiveContainer/LiveContainer. Les extensions sont conservées car le multitâche en a besoin ; avec un compte gratuit, cela coûte des identifiants d'app supplémentaires."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuente: versión oficial en github.com/LiveContainer/LiveContainer. Las extensiones se mantienen porque la multitarea las necesita; con una cuenta gratuita esto cuesta ID de app adicionales."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fonte: release ufficiale su github.com/LiveContainer/LiveContainer. Le estensioni vengono mantenute perché servono al multitasking; con un account gratuito ciò costa ID app aggiuntivi."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kaynak: github.com/LiveContainer/LiveContainer üzerindeki resmî sürüm. Çoklu görev gerektirdiği için uzantılar korunur; ücretsiz hesapta bu ek uygulama kimliğine mal olur."
-          }
-        }
-      }
-    },
     "Quellen": {
       "localizations": {
         "en": {
@@ -13113,76 +12461,8 @@
         }
       }
     },
-    "Quellen sind JSON-Adressen im AltStore-Quellenformat. Nur Quellen hinzufügen, deren Apps du nutzen darfst.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sources are JSON addresses in AltStore source format. Only add sources whose apps you're allowed to use."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les sources sont des adresses JSON au format de source AltStore. N'ajoutez que des sources dont vous avez le droit d'utiliser les apps."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las fuentes son direcciones JSON en formato de fuente de AltStore. Añade solo fuentes cuyas apps puedas usar."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le sorgenti sono indirizzi JSON nel formato AltStore. Aggiungi solo sorgenti di cui puoi usare le app."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kaynaklar AltStore kaynak biçiminde JSON adresleridir. Yalnızca uygulamalarını kullanma hakkınız olan kaynakları ekleyin."
-          }
-        }
-      }
-    },
     "Quill": {
       "shouldTranslate": false
-    },
-    "Quill Tunnel fehlt in dieser Installation. Unter „Gerät“ → „Tunnel über WireGuard“ einrichten.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill Tunnel is missing from this installation. Set up “Tunnel via WireGuard” under “Device”."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill Tunnel manque dans cette installation. Configurez « Tunnel via WireGuard » sous « Appareil »."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falta Quill Tunnel en esta instalación. Configura «Túnel con WireGuard» en «Dispositivo»."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In questa installazione manca Quill Tunnel. Configura «Tunnel con WireGuard» in «Dispositivo»."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu kurulumda Quill Tunnel eksik. “Aygıt” altında “WireGuard ile tünel”i ayarlayın."
-          }
-        }
-      }
     },
     "Quill Tunnel hat sich nicht verbunden.": {
       "localizations": {
@@ -13252,40 +12532,6 @@
         }
       }
     },
-    "Quill Tunnel ließ sich nicht starten, meist fehlt die VPN-Berechtigung. Unter „Gerät“ → „Tunnel über WireGuard“ einrichten.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill Tunnel couldn't start, usually because the VPN permission is missing. Set up “Tunnel via WireGuard” under “Device”."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de démarrer Quill Tunnel, le plus souvent faute d'autorisation VPN. Configurez « Tunnel via WireGuard » sous « Appareil »."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo iniciar Quill Tunnel, normalmente porque falta el permiso de VPN. Configura «Túnel con WireGuard» en «Dispositivo»."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile avviare Quill Tunnel, di solito manca il permesso VPN. Configura «Tunnel con WireGuard» in «Dispositivo»."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill Tunnel başlatılamadı; genellikle VPN izni eksiktir. “Aygıt” altında “WireGuard ile tünel”i ayarlayın."
-          }
-        }
-      }
-    },
     "Quill Tunnel starten": {
       "localizations": {
         "en": {
@@ -13316,108 +12562,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quill Tunnel'ı başlat"
-          }
-        }
-      }
-    },
-    "Quill erstellt Zertifikat und Profil automatisch. Kostenlose Apple-ID: 7 Tage Laufzeit, höchstens drei Apps. Bezahlter Account: ein Jahr.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill creates the certificate and profile automatically. Free Apple ID: 7 days, at most three apps. Paid account: one year."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill crée automatiquement le certificat et le profil. Identifiant Apple gratuit : 7 jours, trois apps au maximum. Compte payant : un an."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill crea automáticamente el certificado y el perfil. Apple ID gratuito: 7 días, tres apps como máximo. Cuenta de pago: un año."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill crea automaticamente certificato e profilo. Apple ID gratuito: 7 giorni, al massimo tre app. Account a pagamento: un anno."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill sertifikayı ve profili otomatik oluşturur. Ücretsiz Apple Kimliği: 7 gün, en fazla üç uygulama. Ücretli hesap: bir yıl."
-          }
-        }
-      }
-    },
-    "Quill erzeugt einen privaten RSA-2048-Schlüssel, der im Schlüsselbund dieses iPhones bleibt, und eine CSR-Datei für Apple.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill generates a private RSA-2048 key that stays in this iPhone's keychain, and a CSR file for Apple."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill génère une clé privée RSA-2048 qui reste dans le trousseau de cet iPhone, ainsi qu'un fichier CSR pour Apple."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill genera una clave privada RSA-2048 que se queda en el llavero de este iPhone y un archivo CSR para Apple."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill genera una chiave privata RSA-2048 che resta nel portachiavi di questo iPhone e un file CSR per Apple."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill, bu iPhone'un anahtar zincirinde kalan bir RSA-2048 özel anahtarı ve Apple için bir CSR dosyası oluşturur."
-          }
-        }
-      }
-    },
-    "Quill folgt der Sprache des iPhones. Eine eigene Sprache nur für Quill lässt sich in den iOS-Einstellungen unter Quill → Sprache wählen.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill follows the iPhone's language. To use a different language just for Quill, choose it in iOS Settings under Quill → Language."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill suit la langue de l'iPhone. Pour une langue propre à Quill, choisissez-la dans les Réglages d'iOS sous Quill → Langue."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill sigue el idioma del iPhone. Para usar otro idioma solo en Quill, elígelo en Ajustes de iOS, en Quill → Idioma."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill segue la lingua dell'iPhone. Per una lingua diversa solo per Quill, sceglila nelle Impostazioni di iOS in Quill → Lingua."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill, iPhone'un dilini kullanır. Yalnızca Quill için başka bir dil seçmek isterseniz iOS Ayarlar'da Quill → Dil bölümünden seçin."
           }
         }
       }
@@ -13592,6 +12736,40 @@
         }
       }
     },
+    "Quill kann danach keine Apps mehr installieren.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill can't install apps after that."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill ne pourra plus installer d'apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill ya no podrá instalar apps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill non potrà più installare app."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill bundan sonra uygulama yükleyemez."
+          }
+        }
+      }
+    },
     "Quill kennt die UDID dieses iPhones noch nicht. Zuerst unter „Koppeln ohne Computer“ koppeln.": {
       "localizations": {
         "en": {
@@ -13660,108 +12838,6 @@
         }
       }
     },
-    "Quill meldet diesen Account ab und vergisst Passwort und Zertifikat. Danach meldest du dich mit dem anderen Account an. Apps, die mit diesem Account signiert sind, lassen sich dann nicht mehr erneuern.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill signs out of this account and forgets its password and certificate. Then sign in with the other account. Apps signed with this account can no longer be refreshed."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill se déconnecte de ce compte et oublie son mot de passe et son certificat. Connectez-vous ensuite avec l'autre compte. Les apps signées avec ce compte ne pourront plus être renouvelées."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill cierra la sesión de esta cuenta y olvida su contraseña y certificado. Después inicia sesión con la otra cuenta. Las apps firmadas con esta cuenta ya no podrán renovarse."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill esce da questo account e ne dimentica password e certificato. Poi accedi con l'altro account. Le app firmate con questo account non potranno più essere rinnovate."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill bu hesaptan çıkar, parolasını ve sertifikasını unutur. Ardından diğer hesapla oturum açın. Bu hesapla imzalanan uygulamalar artık yenilenemez."
-          }
-        }
-      }
-    },
-    "Quill spricht direkt mit Apple. Zusätzlich holt es Gerätekenndaten („Anisette“) vom Server aus den Einstellungen (Standard: ani.iloader.app). Dieser Server sieht deine IP-Adresse, nicht dein Passwort.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill talks directly to Apple. It also fetches device data (“anisette”) from the server set in Settings (default: ani.iloader.app). That server sees your IP address, not your password."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill communique directement avec Apple. Il récupère aussi des données d'appareil (« anisette ») auprès du serveur défini dans les réglages (par défaut : ani.iloader.app). Ce serveur voit votre adresse IP, pas votre mot de passe."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill se comunica directamente con Apple. Además obtiene datos del dispositivo («anisette») del servidor indicado en Ajustes (por defecto: ani.iloader.app). Ese servidor ve tu dirección IP, no tu contraseña."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill comunica direttamente con Apple. Inoltre ottiene dati del dispositivo («anisette») dal server indicato nelle impostazioni (predefinito: ani.iloader.app). Quel server vede il tuo indirizzo IP, non la password."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill doğrudan Apple ile konuşur. Ayrıca Ayarlar'da belirtilen sunucudan cihaz verileri (“anisette”) alır (varsayılan: ani.iloader.app). Bu sunucu parolanızı değil IP adresinizi görür."
-          }
-        }
-      }
-    },
-    "Quill startet danach seinen Tunnel und prüft die Verbindung. Beim ersten Mal fragt iOS, ob Quill ein VPN hinzufügen darf: „Erlauben“.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill then starts its tunnel and checks the connection. The first time, iOS asks whether Quill may add a VPN: tap “Allow”."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill démarre ensuite son tunnel et vérifie la connexion. La première fois, iOS demande si Quill peut ajouter un VPN : touchez « Autoriser »."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Después Quill inicia su túnel y comprueba la conexión. La primera vez, iOS pregunta si Quill puede añadir una VPN: toca «Permitir»."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill avvia poi il suo tunnel e verifica la connessione. La prima volta iOS chiede se Quill può aggiungere una VPN: tocca «Consenti»."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill ardından tünelini başlatır ve bağlantıyı denetler. İlk seferde iOS, Quill'in VPN ekleyip ekleyemeyeceğini sorar: “İzin Ver”e dokunun."
-          }
-        }
-      }
-    },
     "Quill öffnen und Apps erneuern": {
       "localizations": {
         "en": {
@@ -13792,40 +12868,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quill'i Aç ve Uygulamaları Yenile"
-          }
-        }
-      }
-    },
-    "Quill öffnet LiveContainer und übergibt das Zertifikat, mit dem LiveContainer signiert wurde. LiveContainer braucht es, um Apps ohne JIT zu signieren. Danach in LiveContainer unter Einstellungen „JIT-Less Mode Diagnose“ den Test starten.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill opens LiveContainer and hands over the certificate LiveContainer was signed with. LiveContainer needs it to sign apps without JIT. Then run the test under Settings → “JIT-Less Mode Diagnose” in LiveContainer."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill ouvre LiveContainer et lui transmet le certificat avec lequel LiveContainer a été signé. LiveContainer en a besoin pour signer des apps sans JIT. Lancez ensuite le test dans LiveContainer sous Réglages → « JIT-Less Mode Diagnose »."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill abre LiveContainer y le pasa el certificado con el que se firmó LiveContainer. LiveContainer lo necesita para firmar apps sin JIT. Después, ejecuta la prueba en LiveContainer en Ajustes → «JIT-Less Mode Diagnose»."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill apre LiveContainer e gli passa il certificato con cui LiveContainer è stato firmato. LiveContainer ne ha bisogno per firmare app senza JIT. Poi avvia il test in LiveContainer in Impostazioni → «JIT-Less Mode Diagnose»."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill, LiveContainer'ı açar ve LiveContainer'ın imzalandığı sertifikayı aktarır. LiveContainer, uygulamaları JIT olmadan imzalamak için buna ihtiyaç duyar. Ardından LiveContainer'da Ayarlar → “JIT-Less Mode Diagnose” altında testi başlatın."
           }
         }
       }
@@ -14200,6 +13242,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaydetme başarısız"
+          }
+        }
+      }
+    },
+    "Sie gibt Quill Zugriff auf dieses iPhone. Nur annehmen, wenn du das selbst ausgelöst hast.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It gives Quill access to this iPhone. Only accept if you started this yourself."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il donne à Quill l'accès à cet iPhone. N'acceptez que si vous l'avez demandé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da a Quill acceso a este iPhone. Acepta solo si lo has iniciado tú."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dà a Quill accesso a questo iPhone. Accetta solo se l'hai avviato tu."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quill'e bu iPhone'a erişim verir. Yalnızca siz başlattıysanız kabul edin."
           }
         }
       }
@@ -15088,40 +14164,6 @@
         }
       }
     },
-    "Tippen: Quill startet seinen Tunnel und verbindet sich.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap: Quill starts its tunnel and connects."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchez : Quill démarre son tunnel et se connecte."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca: Quill inicia su túnel y se conecta."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tocca: Quill avvia il suo tunnel e si connette."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dokunun: Quill tünelini başlatır ve bağlanır."
-          }
-        }
-      }
-    },
     "Tunnel starten": {
       "localizations": {
         "en": {
@@ -15699,6 +14741,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "İmzasız"
+          }
+        }
+      }
+    },
+    "VPN erlauben, falls iOS fragt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow the VPN if iOS asks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez le VPN si iOS le demande."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite la VPN si iOS lo pide."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti la VPN se iOS lo chiede."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS sorarsa VPN'e izin verin."
           }
         }
       }
@@ -16389,40 +15465,6 @@
         }
       }
     },
-    "Wer diese Datei und ihr Passwort hat, kann in deinem Namen signieren. Nur an sichere Orte speichern.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anyone with this file and its password can sign in your name. Only save it somewhere safe."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quiconque possède ce fichier et son mot de passe peut signer en votre nom. Enregistrez-le uniquement en lieu sûr."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quien tenga este archivo y su contraseña puede firmar en tu nombre. Guárdalo solo en un lugar seguro."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chi ha questo file e la sua password può firmare a tuo nome. Salvalo solo in un luogo sicuro."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu dosyaya ve parolasına sahip olan herkes sizin adınıza imzalayabilir. Yalnızca güvenli bir yere kaydedin."
-          }
-        }
-      }
-    },
     "Widerruf bei Apple prüfen": {
       "localizations": {
         "en": {
@@ -17038,40 +16080,6 @@
         }
       }
     },
-    "Zuerst den Gerätecode des iPhones eingeben (Entsperrcode), danach den 6-stelligen Quill-Code aus dem schwebenden Fenster.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "First enter your iPhone passcode, then the 6-digit Quill code from the floating window."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saisissez d'abord le code de l'iPhone, puis le code Quill à 6 chiffres de la fenêtre flottante."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Introduce primero el código del iPhone y después el código de Quill de 6 dígitos de la ventana flotante."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inserisci prima il codice dell'iPhone, poi il codice Quill a 6 cifre della finestra mobile."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Önce iPhone parolanızı, ardından yüzen penceredeki 6 haneli Quill kodunu girin."
-          }
-        }
-      }
-    },
     "Zum Erneuern bitte mit der Apple-ID anmelden.": {
       "localizations": {
         "en": {
@@ -17386,74 +16394,6 @@
     },
     "https://…?url={ipa}": {
       "shouldTranslate": false
-    },
-    "iOS installiert Apps nur über ein Manifest, das per HTTPS mit einem vertrauenswürdigen Zertifikat ausgeliefert wird. Ohne Einrichtung lässt sich eine signierte IPA jederzeit über „Teilen“ exportieren, etwa per AirDrop an den Mac.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS only installs apps via a manifest served over HTTPS with a trusted certificate. Without setup, you can always export a signed IPA via “Share”, e.g. by AirDrop to a Mac."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS n'installe des apps que via un manifeste servi en HTTPS avec un certificat de confiance. Sans configuration, vous pouvez toujours exporter une IPA signée via « Partager », p. ex. par AirDrop vers un Mac."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS solo instala apps mediante un manifiesto servido por HTTPS con un certificado de confianza. Sin configurar nada, siempre puedes exportar una IPA firmada con «Compartir», p. ej. por AirDrop a un Mac."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS installa le app solo tramite un manifest servito via HTTPS con un certificato attendibile. Senza configurazione puoi sempre esportare un'IPA firmata con «Condividi», ad es. via AirDrop su un Mac."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS uygulamaları yalnızca güvenilir sertifikayla HTTPS üzerinden sunulan bir manifest aracılığıyla yükler. Ayar yapmadan da imzalı bir IPA'yı “Paylaş” ile, ör. AirDrop ile Mac'e, her zaman dışa aktarabilirsiniz."
-          }
-        }
-      }
-    },
-    "iOS startet Quill nicht zuverlässig von selbst. Eine tägliche Automation in der Kurzbefehle-App erneuert die Apps dagegen zuverlässig, solange das iPhone im WLAN ist. Den Tunnel startet Quill selbst.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS doesn't start Quill reliably on its own. A daily automation in the Shortcuts app refreshes your apps reliably as long as the iPhone is on Wi-Fi. Quill starts the tunnel itself."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS ne lance pas Quill de façon fiable. Une automatisation quotidienne dans l'app Raccourcis renouvelle les apps de façon fiable tant que l'iPhone est en Wi-Fi. Quill démarre le tunnel lui-même."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS no inicia Quill de forma fiable por sí solo. Una automatización diaria en Atajos renueva las apps de forma fiable mientras el iPhone tenga wifi. Quill inicia el túnel por sí mismo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS non avvia Quill da solo in modo affidabile. Un'automazione quotidiana in Comandi rapidi rinnova le app in modo affidabile finché l'iPhone è in Wi-Fi. Quill avvia da solo il tunnel."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS, Quill'i kendiliğinden güvenilir biçimde başlatmaz. Kestirmeler'deki günlük bir otomasyon, iPhone Wi-Fi'de olduğu sürece uygulamaları güvenilir biçimde yeniler. Tüneli Quill kendisi başlatır."
-          }
-        }
-      }
     },
     "iPhone verbunden": {
       "localizations": {
@@ -17854,40 +16794,6 @@
         }
       }
     },
-    "Öffnet den Ordner „Dateien“ im Browser eines Geräts im selben WLAN. Der Browser fragt nach dem Passwort, der Benutzername ist egal. Die Verbindung ist unverschlüsselt: nur in vertrauenswürdigen Netzen einschalten und Quill geöffnet lassen.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opens the “Files” folder in the browser of a device on the same Wi-Fi. The browser asks for the password; any user name works. The connection is not encrypted: only turn it on in networks you trust and keep Quill open."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvre le dossier « Fichiers » dans le navigateur d'un appareil sur le même Wi-Fi. Le navigateur demande le mot de passe ; le nom d'utilisateur est libre. La connexion n'est pas chiffrée : à activer uniquement sur des réseaux de confiance, en gardant Quill ouvert."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre la carpeta «Archivos» en el navegador de un dispositivo de la misma wifi. El navegador pide la contraseña; el usuario da igual. La conexión no está cifrada: actívala solo en redes de confianza y deja Quill abierto."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apre la cartella «File» nel browser di un dispositivo sulla stessa rete Wi-Fi. Il browser chiede la password; il nome utente è indifferente. La connessione non è cifrata: attivala solo in reti affidabili e tieni Quill aperto."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Dosyalar” klasörünü aynı Wi-Fi'deki bir aygıtın tarayıcısında açar. Tarayıcı parolayı sorar; kullanıcı adı önemsizdir. Bağlantı şifreli değildir: yalnızca güvendiğiniz ağlarda açın ve Quill'i açık tutun."
-          }
-        }
-      }
-    },
     "Über": {
       "localizations": {
         "en": {
@@ -17918,40 +16824,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hakkında"
-          }
-        }
-      }
-    },
-    "Über seinen Tunnel erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill reaches this iPhone's device services at 10.7.0.1 through its tunnel and finds the port itself. Only change this if another VPN uses a different address."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill atteint les services de cet iPhone à 10.7.0.1 via son tunnel et trouve le port lui-même. À modifier uniquement si un autre VPN utilise une autre adresse."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill accede a los servicios de este iPhone en 10.7.0.1 por su túnel y encuentra el puerto por sí mismo. Cámbialo solo si otra VPN usa otra dirección."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill raggiunge i servizi di questo iPhone a 10.7.0.1 tramite il suo tunnel e trova da solo la porta. Modificalo solo se un'altra VPN usa un altro indirizzo."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quill, tüneli üzerinden bu iPhone'un hizmetlerine 10.7.0.1 adresinde ulaşır ve bağlantı noktasını kendisi bulur. Yalnızca başka bir VPN farklı bir adres kullanıyorsa değiştirin."
           }
         }
       }
@@ -18200,40 +17072,6 @@
         }
       }
     },
-    "„%@“ wird bei Apple gelöscht. Apps, die damit signiert sind, lassen sich danach nicht mehr erneuern.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” will be deleted at Apple. Apps signed with it can no longer be refreshed."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« %@ » sera supprimé chez Apple. Les apps signées avec ne pourront plus être renouvelées."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«%@» se eliminará en Apple. Las apps firmadas con ella ya no podrán renovarse."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«%@» verrà eliminato presso Apple. Le app firmate con esso non potranno più essere rinnovate."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” Apple'da silinecek. Bununla imzalanan uygulamalar artık yenilenemez."
-          }
-        }
-      }
-    },
     "„%@“ wurde in die Apps importiert.": {
       "localizations": {
         "en": {
@@ -18298,6 +17136,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” imzalandı."
+          }
+        }
+      }
+    },
+    "„Apple Development“ wählen, CSR hochladen, .cer hier importieren.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose “Apple Development”, upload the CSR, import the .cer here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez « Apple Development », envoyez la CSR, importez le .cer ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige «Apple Development», sube la CSR e importa aquí el .cer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli «Apple Development», carica la CSR, importa qui il .cer."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Apple Development”ı seçin, CSR'yi yükleyin, .cer'i burada içe aktarın."
           }
         }
       }

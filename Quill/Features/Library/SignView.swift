@@ -155,10 +155,6 @@ struct SignView: View {
             }
         } header: {
             Text("Signieren mit")
-        } footer: {
-            if useAccount && account.isReady {
-                Text("Beim Apple-Account hängt Quill die Team-ID an die Bundle-ID an, damit sie zu deinem Account gehört.")
-            }
         }
     }
 
@@ -191,7 +187,7 @@ struct SignView: View {
         } header: {
             Text("App")
         } footer: {
-            Text("Leere Felder behalten den Originalwert. Mit Zertifikat muss die Bundle-ID zur App-ID des Profils passen, sofern dieses kein Wildcard-Profil ist.")
+            Text("Leere Felder behalten den Originalwert.")
         }
     }
 
@@ -219,8 +215,6 @@ struct SignView: View {
             Button("Bibliothek hinzufügen", systemImage: "plus") { picker = .libraries; showPicker = true }
         } header: {
             Text("Zusätzliche Bibliotheken")
-        } footer: {
-            Text(".dylib-Dateien oder .framework-Ordner werden nach Frameworks/ kopiert, mitsigniert und beim Start geladen.")
         }
     }
 

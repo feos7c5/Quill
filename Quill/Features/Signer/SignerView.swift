@@ -71,14 +71,12 @@ struct SignerView: View {
                 .keyboardType(.URL)
             Button("Laden") { signFromURL() }
             Button("Abbrechen", role: .cancel) {}
-        } message: {
-            Text("Die IPA wird geladen, signiert und installiert.")
         }
         .alert("Alle Zertifikate und Profile löschen?", isPresented: $confirmReset) {
             Button("Abbrechen", role: .cancel) {}
             Button("Alles löschen", role: .destructive) { reset() }
         } message: {
-            Text("Löscht alle importierten Zertifikate, Profile und einen wartenden CSR-Schlüssel aus Quill. Installierte Apps bleiben, lassen sich damit aber nicht mehr erneuern.")
+            Text("Damit signierte Apps lassen sich nicht mehr erneuern.")
         }
         .messageAlert(message: $errorText)
     }
@@ -101,9 +99,11 @@ struct SignerView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(isReady ? "Bereit" : "Einrichtung nötig")
                         .font(.headline)
-                    Text(statusDetail)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    if device.state == .checking {
+                        Text("Verbindung wird geprüft …")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             } icon: {
                 Image(systemName: isReady ? "checkmark.seal.fill" : "exclamationmark.circle.fill")
@@ -116,18 +116,18 @@ struct SignerView: View {
                           title: "Mit Apple-ID anmelden",
                           detail: signerName == nil && account.state == .signingIn
                               ? String(localized: "Anmeldung läuft …")
-                              : signerName ?? String(localized: "Oder unten unter „Eigene Zertifikate“ ein Zertifikat importieren.")) {
+                              : signerName) {
                     sheet = .login
                 }
                 setupStep(done: device.isPaired,
                           title: "Gerät koppeln",
-                          detail: String(localized: "Einmalig, ohne Computer. Liefert auch die UDID.")) {
+                          detail: nil) {
                     sheet = .pairing
                 }
                 if device.isPaired {
                     setupStep(done: device.isReady,
                               title: "Verbindung herstellen",
-                              detail: unreachableReason ?? String(localized: "Tippen: Quill startet seinen Tunnel und verbindet sich.")) {
+                              detail: unreachableReason) {
                         Task { await device.refresh() }
                     }
                 }
@@ -146,7 +146,7 @@ struct SignerView: View {
     }
 
     /// Ein Schritt der Einrichtung: erledigt mit Häkchen, offen als antippbare Zeile.
-    private func setupStep(done: Bool, busy: Bool = false, title: LocalizedStringKey, detail: String,
+    private func setupStep(done: Bool, busy: Bool = false, title: LocalizedStringKey, detail: String?,
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
@@ -164,9 +164,11 @@ struct SignerView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .foregroundStyle(done ? .secondary : .primary)
-                    Text(detail)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    if let detail {
+                        Text(detail)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Spacer(minLength: 0)
                 if !done && !busy {
@@ -179,12 +181,6 @@ struct SignerView: View {
         }
         .buttonStyle(.plain)
         .disabled(done || busy)
-    }
-
-    private var statusDetail: String {
-        if isReady { return String(localized: "Apps können signiert und installiert werden.") }
-        if device.state == .checking { return String(localized: "Verbindung wird geprüft …") }
-        return String(localized: "Diese Schritte einmal erledigen:")
     }
 
     // MARK: - Signieren
@@ -221,8 +217,6 @@ struct SignerView: View {
             PipelineProgressView()
         } header: {
             Text("Signieren")
-        } footer: {
-            Text("LiveContainer startet beliebig viele Apps in einer einzigen installierten App.")
         }
     }
 
@@ -257,8 +251,6 @@ struct SignerView: View {
             }
         } header: {
             Text("Apple-Account")
-        } footer: {
-            Text("Quill erstellt Zertifikat und Profil automatisch. Kostenlose Apple-ID: 7 Tage Laufzeit, höchstens drei Apps. Bezahlter Account: ein Jahr.")
         }
     }
 
@@ -297,8 +289,6 @@ struct SignerView: View {
             }
         } header: {
             Text("Gerät")
-        } footer: {
-            Text("Die Kopplung braucht den Entwicklermodus. Danach installiert Quill Apps direkt.")
         }
     }
 
@@ -344,8 +334,6 @@ struct SignerView: View {
             .disabled(identities.isEmpty && profiles.isEmpty && IdentityStore.pendingCSRDate == nil)
         } header: {
             Text("Eigene Zertifikate")
-        } footer: {
-            Text("Import von .p12, .mobileprovision, .cer oder .zip, etwa von einem UDID-Registrierungsdienst. Eine Apple-Anmeldung ist dafür nicht nötig.")
         }
     }
 

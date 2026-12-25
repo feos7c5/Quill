@@ -109,7 +109,7 @@ struct RootView: View {
             }
             Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text("Eine andere App möchte Quill eine Pairing-Datei geben. Sie gibt Quill denselben Zugriff auf dieses iPhone wie ein vertrauter Rechner und ersetzt eine vorhandene Kopplung. Nur annehmen, wenn du das gerade selbst ausgelöst hast.")
+            Text("Sie gibt Quill Zugriff auf dieses iPhone. Nur annehmen, wenn du das selbst ausgelöst hast.")
         }
         .alert("Fehler", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK", role: .cancel) {}

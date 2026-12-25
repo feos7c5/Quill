@@ -11,14 +11,14 @@ struct LoopbackView: View {
         Form {
             Section {
                 StepRow(number: 1, text: "WireGuard aus dem App Store laden.")
-                StepRow(number: 2, text: "Profil teilen und WireGuard wählen. Alternativ in Dateien sichern und in WireGuard über „+“ importieren.")
-                StepRow(number: 3, text: "In WireGuard „Quill-Loopback“ einschalten und hierher zurückkehren.")
+                StepRow(number: 2, text: "Profil in WireGuard öffnen oder in Dateien sichern.")
+                StepRow(number: 3, text: "In WireGuard einschalten, dann zurück zu Quill.")
             } footer: {
-                Text("Nur nötig, wenn Quill seinen eigenen Tunnel nicht starten kann. Das Profil leitet allein 10.7.0.1 an dieses iPhone zurück, dein übriger Internetverkehr bleibt unberührt. Es funktioniert im WLAN und solange Quill läuft.")
+                Text("Nur im WLAN und solange Quill läuft.")
             }
             Section {
                 Link(destination: Self.appStore) { Label("WireGuard laden", systemImage: "arrow.down.app") }
-                ShareLink(item: Self.profile) { Label("Profil teilen", systemImage: "square.and.arrow.up") }
+                ShareLink(item: Self.profile) { Label("Profil sichern oder öffnen", systemImage: "square.and.arrow.up") }
                 Button("Verbindung prüfen", systemImage: "network") { Task { await device.refresh() } }
                     .disabled(device.state == .checking)
             } footer: {

@@ -28,8 +28,6 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("Sprache")
-            } footer: {
-                Text("Quill folgt der Sprache des iPhones. Eine eigene Sprache nur für Quill lässt sich in den iOS-Einstellungen unter Quill → Sprache wählen.")
             }
 
             Section {
@@ -51,7 +49,7 @@ struct SettingsView: View {
             } header: {
                 Text("Gerätekanal")
             } footer: {
-                Text("Über seinen Tunnel erreicht Quill die Gerätedienste dieses iPhones unter 10.7.0.1. Den Port sucht Quill selbst. Nur ändern, wenn ein anderes VPN eine andere Adresse nutzt.")
+                Text("Nur für fremde VPNs ändern.")
             }
 
             Section {
@@ -62,7 +60,7 @@ struct SettingsView: View {
             } header: {
                 Text("Anisette-Server")
             } footer: {
-                Text("Liefert bei der Apple-Anmeldung Gerätekenndaten, die eine App nicht selbst erzeugen kann (Protokoll „v3“, wie iloader und SideStore). Der Server sieht deine IP-Adresse, nicht dein Passwort. Ein eigener Server ist möglich.")
+                Text("Hilft bei der Apple-Anmeldung. Sieht deine IP-Adresse, nicht dein Passwort.")
             }
 
             Section {
@@ -71,8 +69,6 @@ struct SettingsView: View {
                 } label: {
                     Label("Installation ohne Kopplung", systemImage: "arrow.down.app")
                 }
-            } footer: {
-                Text("Nur nötig, wenn Quill nicht gekoppelt ist: Installation über itms-services mit eigenem HTTPS-Zertifikat.")
             }
 
             Section {
@@ -92,7 +88,7 @@ struct SettingsView: View {
             } header: {
                 Text("WLAN-Übertragung")
             } footer: {
-                Text("Öffnet den Ordner „Dateien“ im Browser eines Geräts im selben WLAN. Der Browser fragt nach dem Passwort, der Benutzername ist egal. Die Verbindung ist unverschlüsselt: nur in vertrauenswürdigen Netzen einschalten und Quill geöffnet lassen.")
+                Text("Benutzername beliebig. Nur in vertrauenswürdigen WLANs nutzen.")
             }
 
             Section {
@@ -106,8 +102,6 @@ struct SettingsView: View {
                 Toggle("Apple-Account: Erweiterungen mit eigener App-ID", isOn: $defaults.registerExtensions)
             } header: {
                 Text("Standard beim Signieren")
-            } footer: {
-                Text("Gilt auch für „IPA wählen und installieren“ und „Von URL laden“. Ohne eigene App-IDs teilen Erweiterungen das Profil der Haupt-App; das spart App-IDs, manche Erweiterungen laufen dann aber nicht.")
             }
 
             Section("Downloads") {
@@ -172,8 +166,6 @@ struct InstallSettingsView: View {
                         Text(mode.label).tag(mode.rawValue)
                     }
                 }
-            } footer: {
-                Text("iOS installiert Apps nur über ein Manifest, das per HTTPS mit einem vertrauenswürdigen Zertifikat ausgeliefert wird. Ohne Einrichtung lässt sich eine signierte IPA jederzeit über „Teilen“ exportieren, etwa per AirDrop an den Mac.")
             }
 
             if modeRaw == InstallMode.localTLS.rawValue {
@@ -193,7 +185,7 @@ struct InstallSettingsView: View {
                 } header: {
                     Text("Lokaler HTTPS-Server")
                 } footer: {
-                    Text("Benötigt eine eigene Domain, deren DNS-Eintrag auf 127.0.0.1 zeigt, und dafür ein öffentlich gültiges Zertifikat (z. B. Let's Encrypt per DNS-Challenge) als .p12. Manifest und IPA verlassen das Gerät nicht.")
+                    Text("Eigene Domain auf 127.0.0.1 mit gültigem Zertifikat (.p12).")
                 }
             } else {
                 Section {
@@ -204,7 +196,7 @@ struct InstallSettingsView: View {
                 } header: {
                     Text("Adresse des Manifest-Dienstes")
                 } footer: {
-                    Text("Ein eigener HTTPS-Endpunkt, der ein Manifest erzeugt. Platzhalter: {ipa} (lokale Adresse der IPA), {bundleid}, {version}, {name}. Die IPA selbst lädt iOS vom Gerät; der Dienst erfährt nur die Metadaten.")
+                    Text("Platzhalter: {ipa}, {bundleid}, {version}, {name}")
                 }
             }
         }

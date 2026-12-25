@@ -24,8 +24,6 @@ struct LiveContainerView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("LiveContainer startet Apps in einer Art Container. So zählt nur LiveContainer selbst zu den drei Apps eines kostenlosen Accounts.")
-                        .font(.callout)
                     LabeledContent("Installiert", value: current.map { "v\($0.version), noch \($0.daysLeft) Tage" } ?? "nein")
                     LabeledContent("Aktuell") {
                         if let latest = service.latest {
@@ -55,8 +53,6 @@ struct LiveContainerView: View {
                     .disabled(working || pipeline.isRunning)
                 } header: {
                     Text("1. Laden und installieren")
-                } footer: {
-                    Text("Quelle: offizielles Release auf github.com/LiveContainer/LiveContainer. Erweiterungen bleiben erhalten, weil Multitasking sie braucht; mit einem kostenlosen Account kostet das zusätzliche App-IDs.")
                 }
 
                 Section {
@@ -76,8 +72,6 @@ struct LiveContainerView: View {
                     }
                 } header: {
                     Text("2. Zertifikat übergeben")
-                } footer: {
-                    Text("Quill öffnet LiveContainer und übergibt das Zertifikat, mit dem LiveContainer signiert wurde. LiveContainer braucht es, um Apps ohne JIT zu signieren. Danach in LiveContainer unter Einstellungen „JIT-Less Mode Diagnose“ den Test starten.")
                 }
 
                 if let errorText {

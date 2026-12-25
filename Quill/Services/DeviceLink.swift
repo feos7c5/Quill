@@ -102,7 +102,7 @@ final class DeviceLink {
             return
         }
         let reason = failure?.localizedDescription ?? loopbackProblem ?? tunnelProblem
-            ?? String(localized: "Das iPhone ist nicht erreichbar. Unter Einstellungen → VPN „Quill Tunnel“ einschalten und erneut versuchen.")
+            ?? String(localized: "Nicht erreichbar. Tunnel unter Einstellungen → VPN einschalten.")
         AppLog.write("Device unreachable, tried \(tried.sorted().joined(separator: ", ")): \(reason)")
         state = .unreachable(reason)
     }

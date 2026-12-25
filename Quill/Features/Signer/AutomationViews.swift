@@ -8,13 +8,9 @@ struct AutomationGuideView: View {
 
     var body: some View {
         List {
-            Section {
-                Text("iOS startet Quill nicht zuverlässig von selbst. Eine tägliche Automation in der Kurzbefehle-App erneuert die Apps dagegen zuverlässig, solange das iPhone im WLAN ist. Den Tunnel startet Quill selbst.")
-            }
-
             Section("Einrichten (einmal)") {
-                StepRow(number: 1, text: "Kurzbefehle → Automation → „+“ → „Tageszeit“, z. B. 4:00 Uhr, täglich. „Sofort ausführen“ wählen und „Bei Ausführung benachrichtigen“ ausschalten.")
-                StepRow(number: 2, text: "Aktion „Apps erneuern“ (Quill). „Nur bald ablaufende“ eingeschaltet lassen.")
+                StepRow(number: 1, text: "Kurzbefehle → Automation → „Tageszeit“ → „Sofort ausführen“")
+                StepRow(number: 2, text: "Aktion „Apps erneuern“ wählen.")
                 Button("Kurzbefehle öffnen", systemImage: "square.2.layers.3d") {
                     openURL(URL(string: "shortcuts://")!)
                 }
@@ -26,8 +22,6 @@ struct AutomationGuideView: View {
                 Label("Die ursprüngliche IPA bleibt in der Bibliothek", systemImage: "square.grid.2x2")
             } header: {
                 Text("Voraussetzungen")
-            } footer: {
-                Text("Fragt Apple beim Anmelden nach einem Bestätigungscode, bricht der Kurzbefehl ab und meldet das. Dann Quill einmal öffnen und anmelden; danach läuft es wieder ohne Code.")
             }
 
             Section {
@@ -38,7 +32,7 @@ struct AutomationGuideView: View {
             } header: {
                 Text("Aktionen von Quill")
             } footer: {
-                Text("Meldet die Automation „Zeitüberschreitung“, statt „Apps erneuern“ die Variante „Quill öffnen und Apps erneuern“ nehmen: iOS gibt Aktionen im Hintergrund nur begrenzt Zeit. Mit „Tage bis zum nächsten Ablauf“ und „Wenn“ lässt sich nur bei Bedarf erneuern.")
+                Text("Bei Zeitüberschreitung „Quill öffnen und Apps erneuern“ nehmen.")
             }
 
             if let next = installed.first {

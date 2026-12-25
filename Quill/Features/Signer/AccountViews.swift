@@ -47,8 +47,6 @@ struct LoginView: View {
                 SecureField("Passwort", text: $password)
                     .textContentType(.password)
                 Toggle("Passwort zum Erneuern merken", isOn: $remember)
-            } footer: {
-                Text("Mit „merken“ liegt das Passwort im Schlüsselbund dieses iPhones, damit Quill Apps ohne erneute Eingabe erneuern kann. Am besten eine eigene Apple-ID nur für die Entwicklung verwenden.")
             }
 
             if let error = account.lastError {
@@ -68,8 +66,6 @@ struct LoginView: View {
                     }
                 }
                 .disabled(email.trimmed.isEmpty || password.isEmpty || account.state == .signingIn)
-            } footer: {
-                Text("Quill spricht direkt mit Apple. Zusätzlich holt es Gerätekenndaten („Anisette“) vom Server aus den Einstellungen (Standard: ani.iloader.app). Dieser Server sieht deine IP-Adresse, nicht dein Passwort.")
             }
         }
     }
@@ -223,7 +219,7 @@ struct AccountDetailView: View {
             } header: {
                 Text("App-IDs")
             } footer: {
-                Text("Kostenlose Accounts bekommen nur wenige neue App-IDs pro Woche. Jede App und jede ihrer Erweiterungen braucht eine. Apple zählt jede neu angelegte App-ID sieben Tage lang, auch nach dem Löschen. Die freie Anzahl steigt deshalb erst nach einer Woche wieder.")
+                Text("Neue App-IDs zählen sieben Tage, auch gelöschte.")
             }
 
             Section {
@@ -250,8 +246,6 @@ struct AccountDetailView: View {
                 }
             } header: {
                 Text("Entwicklungszertifikate bei Apple")
-            } footer: {
-                Text("Apple erlaubt nur wenige gleichzeitig. Ein Widerruf macht alle damit signierten Apps sofort unbrauchbar, auch auf anderen Geräten und in AltStore/SideStore.")
             }
 
             Section {
@@ -279,7 +273,7 @@ struct AccountDetailView: View {
             Button("Löschen", role: .destructive) { delete(entry) }
                 .tint(.red)
         } message: { entry in
-            Text("„\(entry.name)“ wird bei Apple gelöscht. Apps, die damit signiert sind, lassen sich danach nicht mehr erneuern.")
+            Text("Damit signierte Apps lassen sich nicht mehr erneuern.")
         }
         .alert("Apple-Account wechseln?", isPresented: $confirmSwitch) {
             Button("Abbrechen", role: .cancel) {}
@@ -291,13 +285,13 @@ struct AccountDetailView: View {
                 }
             }
         } message: {
-            Text("Quill meldet diesen Account ab und vergisst Passwort und Zertifikat. Danach meldest du dich mit dem anderen Account an. Apps, die mit diesem Account signiert sind, lassen sich dann nicht mehr erneuern.")
+            Text("Passwort und Zertifikat werden gelöscht. Bisherige Apps lassen sich nicht mehr erneuern.")
         }
         .alert("Alles vergessen?", isPresented: $confirmSignOut) {
             Button("Abbrechen", role: .cancel) {}
             Button("Abmelden und vergessen", role: .destructive) { Task { await account.signOut(forget: true) } }
         } message: {
-            Text("Löscht gespeichertes Passwort, den privaten Schlüssel des Account-Zertifikats und den Anisette-Zustand. Beim nächsten Anmelden legt Quill ein neues Zertifikat an; Apps mit dem alten lassen sich dann nicht mehr erneuern.")
+            Text("Passwort und Zertifikat werden gelöscht. Bisherige Apps lassen sich nicht mehr erneuern.")
         }
         .alert("Fehler", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
             Button("OK", role: .cancel) {}

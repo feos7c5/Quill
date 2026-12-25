@@ -154,8 +154,6 @@ struct IdentityDetailView: View {
                 }
             } header: {
                 Text("Passende Profile")
-            } footer: {
-                Text("Beim Signieren wählt Quill automatisch das gültige Profil, das zur Bundle-ID und zu diesem iPhone passt; eine exakte App-ID vor einer Wildcard.")
             }
         }
         .navigationTitle("Zertifikat")
@@ -260,8 +258,6 @@ struct IdentityImportView: View {
                         }
                     } header: {
                         Text("Passwort nötig")
-                    } footer: {
-                        Text("Das Passwort liegt danach im Schlüsselbund dieses iPhones.")
                     }
                 }
                 Section("Ergebnis") {
@@ -362,7 +358,7 @@ struct ExportIdentityView: View {
                     }
                     Toggle("Passende Profile mitnehmen (.zip)", isOn: $includeProfiles)
                 } footer: {
-                    Text("Ohne neues Passwort behält die Datei das Passwort, mit dem sie importiert wurde. Für LiveContainer ein Passwort setzen und dort beim Import eingeben.")
+                    Text("Ohne neues Passwort gilt das alte.")
                 }
                 if let errorText {
                     Section { Label(errorText, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
@@ -377,7 +373,7 @@ struct ExportIdentityView: View {
                             .disabled(identity == nil)
                     }
                 } footer: {
-                    Text("Wer diese Datei und ihr Passwort hat, kann in deinem Namen signieren. Nur an sichere Orte speichern.")
+                    Text("Nur an sicheren Orten speichern.")
                 }
             }
             .navigationTitle("Zertifikat exportieren")
@@ -435,8 +431,6 @@ struct CSRView: View {
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                } footer: {
-                    Text("Quill erzeugt einen privaten RSA-2048-Schlüssel, der im Schlüsselbund dieses iPhones bleibt, und eine CSR-Datei für Apple.")
                 }
                 if let errorText {
                     Section { Label(errorText, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
@@ -450,7 +444,7 @@ struct CSRView: View {
                             if let udid = device.udid { UIPasteboard.general.string = udid }
                             openURL(URL(string: "https://developer.apple.com/account/resources/certificates/add")!)
                         }
-                        Text("Dort „Apple Development“ wählen, die CSR hochladen, die .cer laden und hier über „Importieren“ hinzufügen. Für das Profil das Gerät mit der UDID aus der Zwischenablage registrieren.")
+                        Text("„Apple Development“ wählen, CSR hochladen, .cer hier importieren.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -460,7 +454,7 @@ struct CSRView: View {
                             .disabled(name.trimmed.isEmpty)
                     } footer: {
                         if IdentityStore.pendingCSRDate != nil {
-                            Text("Eine frühere CSR wartet noch. Eine neue ersetzt deren Schlüssel; die alte .cer passt dann nicht mehr.")
+                            Text("Ersetzt die noch offene CSR.")
                                 .foregroundStyle(.orange)
                         }
                     }

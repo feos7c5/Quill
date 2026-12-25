@@ -46,13 +46,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine andere App nutzt den Loopback. SideStore, iLoader X oder a-Shell schließen und erneut versuchen."
+            "value": "Loopback belegt. SideStore, iLoader X oder a-Shell schließen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Another app is using the loopback. Close SideStore, iLoader X or a-Shell and try again."
+            "value": "Loopback in use. Close SideStore, iLoader X or a-Shell."
           }
         },
         "fr": {

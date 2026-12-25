@@ -52,8 +52,6 @@ struct SourcesView: View {
                 }
             } header: {
                 Text("Quellen")
-            } footer: {
-                Text("Quellen sind JSON-Adressen im AltStore-Quellenformat. Nur Quellen hinzufügen, deren Apps du nutzen darfst.")
             }
         }
         .navigationTitle("Quellen")

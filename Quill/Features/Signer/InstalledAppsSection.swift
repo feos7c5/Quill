@@ -56,10 +56,6 @@ struct InstalledAppsSection: View {
             }
         } header: {
             Text("Installierte Apps")
-        } footer: {
-            if !apps.isEmpty {
-                Text("Beim Erneuern bleiben die Daten der App erhalten. Quill erinnert einen Tag vor Ablauf.")
-            }
         }
         .alert("App entfernen?", isPresented: $confirmRemove, presenting: removing) { app in
             Button("Abbrechen", role: .cancel) {}

@@ -17,8 +17,6 @@ struct PairingView: View {
                         Label("Quill ist bereits gekoppelt.", systemImage: "checkmark.seal.fill")
                             .foregroundStyle(.green)
                         Button("Kopplung entfernen", role: .destructive) { confirmUnpair = true }
-                    } footer: {
-                        Text("Eine neue Kopplung ersetzt die alte erst, wenn sie erfolgreich war.")
                     }
                 }
 
@@ -35,16 +33,14 @@ struct PairingView: View {
                         Button("Als schwebendes Fenster zeigen", systemImage: "pip.enter") {
                             CodePictureInPicture.shared.start()
                         }
-                    } footer: {
-                        Text("Beim Wechsel in die Einstellungen schwebt dieses Fenster mit dem Code über allen Apps, wie ein Video im Bild-im-Bild.")
                     }
                 }
 
                 Section("So geht’s") {
                     StepRow(number: 1, text: "„Kopplung starten“ tippen.")
-                    StepRow(number: 2, text: "Einstellungen → Datenschutz & Sicherheit → Entwicklermodus → „Pair with Quill“ tippen.")
-                    StepRow(number: 3, text: "Zuerst den Gerätecode des iPhones eingeben (Entsperrcode), danach den 6-stelligen Quill-Code aus dem schwebenden Fenster.")
-                    StepRow(number: 4, text: "Quill startet danach seinen Tunnel und prüft die Verbindung. Beim ersten Mal fragt iOS, ob Quill ein VPN hinzufügen darf: „Erlauben“.")
+                    StepRow(number: 2, text: "Einstellungen → Datenschutz & Sicherheit → Entwicklermodus → „Pair with Quill“")
+                    StepRow(number: 3, text: "Erst den Gerätecode eingeben, dann den Quill-Code.")
+                    StepRow(number: 4, text: "VPN erlauben, falls iOS fragt.")
                 }
 
                 Section {
@@ -70,8 +66,6 @@ struct PairingView: View {
                     ShareLink(item: LogBundle(), preview: SharePreview("Quill-logs.txt")) {
                         Label("Protokolle teilen", systemImage: "square.and.arrow.up")
                     }
-                } footer: {
-                    Text("Braucht iOS 27, eingeschalteten Entwicklermodus, WLAN und Zugriff auf das lokale Netzwerk. Die Pairing-Datei bleibt geschützt in Quill und gibt denselben Zugriff wie ein vertrauter Rechner.")
                 }
             }
             .navigationTitle("Koppeln")
@@ -96,7 +90,7 @@ struct PairingView: View {
                 Button("Abbrechen", role: .cancel) {}
                 Button("Entfernen", role: .destructive) { device.unpair() }
             } message: {
-                Text("Danach kann Quill nicht mehr installieren, bis neu gekoppelt ist. In den Entwicklermodus-Einstellungen bleibt Quill als Rechner stehen und lässt sich dort entfernen.")
+                Text("Quill kann danach keine Apps mehr installieren.")
             }
         }
     }

@@ -35,7 +35,7 @@ struct QuillApp: App {
 }
 
 enum AppTab: Hashable {
-    case signer, library, files, sources, settings
+    case signer, library, sources, settings
 }
 
 struct RootView: View {
@@ -46,6 +46,7 @@ struct RootView: View {
     @AppStorage("downloads.autoImport") private var autoImport = true
 
     @State private var selection: AppTab = .signer
+    @State private var sourcesPath: [SourcesPage] = []
     @State private var errorMessage: String?
     @State private var identityImport: IdentifiedBatch?
     @State private var pendingPairing: Data?
@@ -63,13 +64,7 @@ struct RootView: View {
                 .tabItem { Label("Apps", systemImage: "square.grid.2x2") }
                 .tag(AppTab.library)
 
-            NavigationStack {
-                FileBrowserView(directory: Paths.documents, title: String(localized: "Dateien"))
-            }
-            .tabItem { Label("Dateien", systemImage: "folder") }
-            .tag(AppTab.files)
-
-            NavigationStack { SourcesView() }
+            NavigationStack(path: $sourcesPath) { SourcesView() }
                 .tabItem { Label("Quellen", systemImage: "arrow.down.circle") }
                 .tag(AppTab.sources)
 
@@ -164,7 +159,8 @@ struct RootView: View {
                !url.standardizedFileURL.path.hasPrefix(Paths.documents.standardizedFileURL.path) {
                 try FileManager.default.copyItem(at: url, to: destination)
             }
-            selection = .files
+            sourcesPath = [.files]
+            selection = .sources
         } catch {
             errorMessage = error.localizedDescription
         }

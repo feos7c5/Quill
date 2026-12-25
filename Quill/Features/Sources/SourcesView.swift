@@ -1,6 +1,11 @@
 import SwiftUI
 import SwiftData
 
+/// Seite im Tab „Quellen“, die sich auch von außen öffnen lässt (z. B. nach „Öffnen mit“).
+enum SourcesPage: Hashable {
+    case files
+}
+
 struct SourcesView: View {
     @Environment(\.modelContext) private var context
     @Environment(DownloadManager.self) private var downloads
@@ -25,6 +30,9 @@ struct SourcesView: View {
                     } label: {
                         Label("Downloads", systemImage: "arrow.down.circle")
                     }
+                }
+                NavigationLink(value: SourcesPage.files) {
+                    Label("Dateien", systemImage: "folder")
                 }
                 Button("Von URL laden", systemImage: "link") {
                     input = ""
@@ -55,6 +63,11 @@ struct SourcesView: View {
             }
         }
         .navigationTitle("Quellen")
+        .navigationDestination(for: SourcesPage.self) { page in
+            switch page {
+            case .files: FileBrowserView(directory: Paths.documents, title: String(localized: "Dateien"))
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Quelle hinzufügen", systemImage: "plus") {

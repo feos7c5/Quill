@@ -157,6 +157,8 @@ struct AccountTeam: Decodable, Sendable, Hashable, Identifiable {
 struct AccountStatus: Decodable, Sendable {
     let loggedIn: Bool
     let email: String?
+    /// Gesetzt bei Zugang mit API-Schlüssel statt Apple-ID.
+    let keyId: String?
     let name: String?
     let team: AccountTeam?
     let teams: [AccountTeam]?

@@ -119,7 +119,7 @@ impl CertificateIdentity {
     ) -> Result<Self, Report> {
         let pr = Self::retrieve_private_key(apple_email, storage).await?;
 
-        let found = Self::find_matching(&pr, machine_name, developer_session, team).await;
+        let found = Self::find_matching(&pr, developer_session, team).await;
         if let Ok(Some((cert, x509_cert))) = found {
             info!("Found matching certificate");
             return Ok(Self {
@@ -248,7 +248,6 @@ impl CertificateIdentity {
 
     async fn find_matching(
         private_key: &RsaPrivateKey,
-        machine_name: &str,
         developer_session: &mut DeveloperSession,
         team: &DeveloperTeam,
     ) -> Result<Option<(DevelopmentCertificate, Certificate)>, Report> {
@@ -261,11 +260,8 @@ impl CertificateIdentity {
             .list_ios_certs(team)
             .await?
             .iter()
-            .filter(|c| {
-                c.cert_content.is_some()
-                    && c.machine_name.as_deref().unwrap_or("") == machine_name
-                    && c.machine_id.is_some()
-            })
+            // Quill patch: the public key alone decides; the API knows no machine names.
+            .filter(|c| c.cert_content.is_some())
         {
             let x509_cert =
                 Certificate::from_der(cert.cert_content.as_ref().ok_or_report()?.as_ref())?;

@@ -69,6 +69,13 @@ struct LoginView: View {
             } footer: {
                 if account.state == .signingIn { Text("Kann bis zu zwei Minuten dauern.") }
             }
+
+            Section {
+                NavigationLink("Mit API-Schlüssel anmelden") { APIKeyView() }
+                    .disabled(account.state == .signingIn)
+            } footer: {
+                Text("Für bezahlte Entwicklerkonten.")
+            }
         }
     }
 
@@ -113,10 +120,97 @@ struct LoginView: View {
     private var signedInSection: some View {
         Group {
             Section {
-                Label("Angemeldet als \(account.status?.name ?? account.email ?? "")", systemImage: "checkmark.seal.fill")
+                Label("Angemeldet als \(account.displayName ?? "")", systemImage: "checkmark.seal.fill")
                     .foregroundStyle(.green)
             }
             TeamPicker()
+        }
+    }
+}
+
+/// Anmeldung mit einem App-Store-Connect-API-Schlüssel.
+private struct APIKeyView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppleAccountService.self) private var account
+
+    @State private var privateKey = ""
+    @State private var keyID = ""
+    @State private var issuerID = ""
+    @State private var showImporter = false
+    /// Fehler einer früheren Anmeldung mit der Apple-ID gehören nicht hierher.
+    @State private var tried = false
+    @State private var errorText: String?
+
+    var body: some View {
+        Form {
+            Section {
+                Link(destination: URL(string: "https://appstoreconnect.apple.com/access/integrations/api")!) {
+                    Label("Schlüssel bei Apple erstellen", systemImage: "safari")
+                }
+                Button { showImporter = true } label: {
+                    LabeledContent {
+                        if !privateKey.isEmpty { Image(systemName: "checkmark").foregroundStyle(.green) }
+                    } label: {
+                        Label("Schlüsseldatei wählen", systemImage: "key")
+                    }
+                }
+            } footer: {
+                Text("Teamschlüssel mit der Rolle „Admin“.")
+            }
+
+            Section {
+                TextField("Issuer-ID", text: $issuerID)
+                TextField("Schlüssel-ID", text: $keyID)
+            }
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+
+            if tried, let error = account.lastError {
+                Section {
+                    Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                }
+            }
+
+            Section {
+                Button(action: signIn) {
+                    if account.state == .signingIn {
+                        HStack { ProgressView(); Text("Anmelden …") }
+                    } else {
+                        Text("Anmelden").frame(maxWidth: .infinity)
+                    }
+                }
+                .disabled(privateKey.isEmpty || keyID.trimmed.isEmpty || issuerID.trimmed.isEmpty || account.state == .signingIn)
+            }
+        }
+        .navigationTitle("API-Schlüssel")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            guard privateKey.isEmpty, let saved = account.savedAPIKey else { return }
+            (privateKey, keyID, issuerID) = (saved.privateKey, saved.keyID, saved.issuerID)
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.data]) { result in
+            do { try load(result.get()) } catch { errorText = error.localizedDescription }
+        }
+        .messageAlert(message: $errorText)
+    }
+
+    private func load(_ url: URL) throws {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let text = try? String(contentsOf: url, encoding: .utf8), text.contains("PRIVATE KEY") else {
+            throw AppError("Das ist keine Schlüsseldatei von Apple (AuthKey_….p8).")
+        }
+        privateKey = text
+        if let id = APIKeyFile.keyID(fileName: url.lastPathComponent) { keyID = id }
+    }
+
+    private func signIn() {
+        let key = APIKey(keyID: keyID.trimmed, issuerID: issuerID.trimmed, privateKey: privateKey,
+                         account: account.savedAPIKey?.account ?? account.email ?? keyID.trimmed)
+        tried = true
+        Task {
+            await account.signIn(with: key)
+            if account.isSignedIn { dismiss() }
         }
     }
 }
@@ -177,7 +271,11 @@ struct AccountDetailView: View {
     var body: some View {
         List {
             Section {
-                LabeledContent("Apple-ID", value: account.email ?? "–")
+                if let keyID = account.status?.keyId {
+                    LabeledContent("API-Schlüssel", value: keyID)
+                } else {
+                    LabeledContent("Apple-ID", value: account.email ?? "–")
+                }
                 if let name = account.status?.name {
                     LabeledContent("Name", value: name)
                 }

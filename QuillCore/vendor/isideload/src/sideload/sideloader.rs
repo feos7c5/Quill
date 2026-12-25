@@ -106,6 +106,16 @@ impl<C: MaxCertsCallback, E: ExtensionsBehaviorCallback> Sideloader<C, E> {
         let mut app = Application::new(app_path)?;
         let special = app.get_special_app();
 
+        // Quill patch: these apps share data through an app group, which an API key cannot assign.
+        if self.dev_session.uses_api_key()
+            && matches!(
+                special,
+                Some(SpecialApp::SideStoreLc | SpecialApp::SideStore | SpecialApp::AltStore | SpecialApp::StikStore)
+            )
+        {
+            bail!("This app needs an app group");
+        }
+
         let main_bundle_id = app.main_bundle_id()?;
         let main_app_name = app.main_app_name()?;
         let main_app_id_str = format!("{}.{}", main_bundle_id, team.team_id);
@@ -164,16 +174,17 @@ impl<C: MaxCertsCallback, E: ExtensionsBehaviorCallback> Sideloader<C, E> {
                 .assign_app_group(&team, &app_group, app_id, None)
                 .await?;
 
+            // Quill patch: not every account or API key may set it; the app works without.
             if increased_memory_limit {
-                self.dev_session
-                    .add_increased_memory_limit(&team, app_id)
-                    .await?;
+                if let Err(e) = self.dev_session.enable_capability(&team, app_id, "INCREASED_MEMORY_LIMIT").await {
+                    tracing::warn!("Increased memory limit not available for {}: {:?}", app_id.identifier, e);
+                }
             }
 
             // Quill patch: apps with a packet tunnel need Network Extensions on every app ID.
             // Free accounts cannot get it; signing continues without the tunnel then.
             if has_packet_tunnel {
-                if let Err(e) = self.dev_session.add_network_extensions(&team, app_id).await {
+                if let Err(e) = self.dev_session.enable_capability(&team, app_id, "NETWORK_EXTENSIONS").await {
                     tracing::warn!("Network Extensions not available for {}: {:?}", app_id.identifier, e);
                 }
             }

@@ -34,6 +34,7 @@ char *sc_loopback_stop(void);
 // Apple-Account
 char *sc_account_login(const char *email, const char *password, const char *anisette_url,
                        sc_two_factor_cb two_factor, void *context);
+char *sc_account_login_key(const char *key_json);
 char *sc_account_two_factor_respond(const char *response_json);
 char *sc_account_status(void);
 char *sc_account_select_team(const char *team_id);

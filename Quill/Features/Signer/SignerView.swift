@@ -67,7 +67,7 @@ struct SignerView: View {
 
     private var signerName: String? {
         if account.isReady, let team = account.team {
-            let who = account.status?.name ?? account.email ?? String(localized: "Apple-ID")
+            let who = account.displayName ?? String(localized: "Apple-ID")
             return "\(who) · \(team.isFree ? String(localized: "7 Tage") : String(localized: "1 Jahr"))"
         }
         return identities.first { !$0.isExpired }?.name

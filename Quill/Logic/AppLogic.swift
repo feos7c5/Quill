@@ -31,6 +31,15 @@ enum ErrorDetail {
     }
 }
 
+/// Apple nennt die Schlüssel-ID nur im Dateinamen: `AuthKey_ABC1234567.p8`, nach erneutem Laden auch `… 2.p8`.
+enum APIKeyFile {
+    static func keyID(fileName: String) -> String? {
+        guard fileName.hasPrefix("AuthKey_") else { return nil }
+        let id = fileName.dropFirst("AuthKey_".count).prefix { $0.isASCII && ($0.isLetter || $0.isNumber) }
+        return id.count == 10 ? String(id) : nil
+    }
+}
+
 /// Zugangsschutz der WLAN-Übertragung (HTTP Basic: Benutzername beliebig, Passwort = Code).
 enum TransferAccess {
     static func newCode() -> String {

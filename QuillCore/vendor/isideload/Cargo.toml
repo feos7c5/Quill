@@ -153,6 +153,9 @@ default-features = false
 [dependencies.reqwest-middleware]
 version = "0.5.1"
 
+[dependencies.ring]
+version = "0.17.14"
+
 [dependencies.rootcause]
 version = "0.12.0"
 

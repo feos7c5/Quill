@@ -53,4 +53,10 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(TransferAccess.newCode().count, 8)
         XCTAssertNotEqual(TransferAccess.newCode(), TransferAccess.newCode())
     }
+
+    func testKeyIDComesFromTheFileName() {
+        XCTAssertEqual(APIKeyFile.keyID(fileName: "AuthKey_ABC1234567.p8"), "ABC1234567")
+        XCTAssertEqual(APIKeyFile.keyID(fileName: "AuthKey_ABC1234567 2.p8"), "ABC1234567")
+        XCTAssertNil(APIKeyFile.keyID(fileName: "key.p8"))
+    }
 }

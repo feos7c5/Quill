@@ -35,6 +35,9 @@ final class AppleAccountService {
     static let anisetteKey = "account.anisetteURL"
     static let defaultAnisette = "https://ani.iloader.app"
     private static let passwordKey = "account-password"
+    private static let apiKeyKey = "account.apiKey"
+    /// "1": Quill meldet sich mit dem API-Schlüssel an, nicht mit der Apple-ID. Die letzte Anmeldung entscheidet.
+    private static let usesAPIKeyKey = "account.usesAPIKey"
 
     private(set) var state: State = .signedOut
     /// Bittet die Signieren-Ansicht, die Anmeldung zu öffnen (z. B. nach „Account wechseln“).
@@ -43,6 +46,8 @@ final class AppleAccountService {
     private(set) var lastError: String?
 
     var email: String? { status?.email ?? Self.savedEmail }
+    /// Wer angemeldet ist, für die Anzeige: Name, Team beim API-Schlüssel oder Apple-ID.
+    var displayName: String? { status?.name ?? (status?.keyId != nil ? team?.displayName : email) }
 
     /// E-Mail und „merken“ liegen auch im Schlüsselbund: Der übersteht eine Neuinstallation der IPA,
     /// UserDefaults nicht. Sonst müsste man sich nach jedem Update neu anmelden.
@@ -57,7 +62,6 @@ final class AppleAccountService {
     var isSignedIn: Bool { state == .signedIn && status?.loggedIn == true }
     /// Angemeldet und Team gewählt: bereit zum Signieren.
     var isReady: Bool { isSignedIn && team != nil }
-    var canRestore: Bool { Self.savedRemember && Keychain.get(Self.passwordKey) != nil }
 
     private var anisetteURL: String {
         let value = (UserDefaults.standard.string(forKey: Self.anisetteKey) ?? "").trimmed
@@ -105,6 +109,7 @@ final class AppleAccountService {
                 Keychain.delete(Self.passwordKey)
                 Keychain.delete(Self.rememberKey)
             }
+            Keychain.delete(Self.usesAPIKeyKey)
             // Anisette-Zustand und Account-Schlüssel sichern: Nach einer Neuinstallation erkennt
             // Apple dasselbe „Gerät“ wieder und verlangt keinen neuen Bestätigungscode.
             CoreVault.backup()
@@ -118,9 +123,35 @@ final class AppleAccountService {
         }
     }
 
-    /// Meldet mit gespeichertem Passwort an, z. B. beim App-Start oder vor einem Refresh.
+    /// Der gespeicherte API-Schlüssel, auch wenn gerade die Apple-ID benutzt wird: Apple gibt ihn nur einmal heraus.
+    var savedAPIKey: APIKey? {
+        Keychain.get(Self.apiKeyKey).flatMap { try? JSONDecoder().decode(APIKey.self, from: Data($0.utf8)) }
+    }
+
+    /// Zugang mit App-Store-Connect-API-Schlüssel: ohne Passwort, Bestätigungscode und Anisette.
+    func signIn(with key: APIKey) async {
+        lastError = nil
+        state = .signingIn
+        do {
+            let json = String(decoding: try JSONEncoder().encode(key), as: UTF8.self)
+            status = try await Core.run(AccountStatus.self) { json.withCString { sc_account_login_key($0) } }
+            Keychain.set(json, for: Self.apiKeyKey)
+            Keychain.set("1", for: Self.usesAPIKeyKey)
+            state = .signedIn
+        } catch {
+            lastError = error.localizedDescription
+            state = .signedOut
+        }
+    }
+
+    /// Meldet mit gespeichertem Zugang an, z. B. beim App-Start oder vor einem Refresh.
     func restoreIfPossible(interactive: Bool = true) async {
-        guard !isSignedIn, state != .signingIn, canRestore,
+        guard !isSignedIn, state != .signingIn else { return }
+        if Keychain.get(Self.usesAPIKeyKey) != nil, let key = savedAPIKey {
+            await signIn(with: key)
+            return
+        }
+        guard Self.savedRemember,
               let email = Self.savedEmail,
               let password = Keychain.get(Self.passwordKey) else { return }
         await signIn(email: email, password: password, remember: true, interactive: interactive)
@@ -168,6 +199,8 @@ final class AppleAccountService {
             Keychain.delete(Self.passwordKey)
             Keychain.delete(Self.emailKey)
             Keychain.delete(Self.rememberKey)
+            Keychain.delete(Self.apiKeyKey)
+            Keychain.delete(Self.usesAPIKeyKey)
             CoreVault.clear()
             // Das gemerkte Zertifikat für das UDID-Profil gehört zum Account.
             Keychain.delete("udid.signer.p12")
@@ -230,6 +263,20 @@ final class AppleAccountService {
         let result = try await Core.run(ExportedP12.self) { password.withCString { sc_account_export_p12($0) } }
         guard let data = Data(base64Encoded: result.p12) else { throw AppError("Ungültige .p12 vom Kern.") }
         return (data, result.serial)
+    }
+}
+
+/// App-Store-Connect-API-Schlüssel; die Feldnamen erwartet der Kern.
+struct APIKey: Codable, Sendable {
+    var keyID: String
+    var issuerID: String
+    /// Inhalt der Datei `AuthKey_….p8`.
+    var privateKey: String
+    /// Unter diesem Namen liegt der Schlüssel des Zertifikats. Er bleibt fest, sonst entstünde ein zweites.
+    var account: String
+
+    enum CodingKeys: String, CodingKey {
+        case keyID = "key_id", issuerID = "issuer_id", privateKey = "private_key", account
     }
 }
 

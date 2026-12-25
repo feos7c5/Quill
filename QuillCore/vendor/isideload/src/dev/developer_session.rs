@@ -24,13 +24,26 @@ pub use super::certificates::*;
 pub use super::device_type::DeveloperDeviceType;
 pub use super::devices::*;
 pub use super::teams::*;
+use super::connect::ConnectApi;
+
+/// Quill patch: a session signs in either with an Apple ID (as Xcode) or with an App Store Connect API key.
+#[derive(Clone)]
+enum Access {
+    Xcode(XcodeAccess),
+    ApiKey(ConnectApi),
+}
 
 #[derive(Clone)]
-pub struct DeveloperSession {
+struct XcodeAccess {
     token: AppToken,
     adsid: String,
     client: Arc<GrandSlam>,
     anisette_generator: AnisetteDataGenerator,
+}
+
+#[derive(Clone)]
+pub struct DeveloperSession {
+    access: Access,
 }
 
 impl DeveloperSession {
@@ -41,10 +54,35 @@ impl DeveloperSession {
         anisette_generator: AnisetteDataGenerator,
     ) -> Self {
         DeveloperSession {
-            token,
-            adsid,
-            client,
-            anisette_generator,
+            access: Access::Xcode(XcodeAccess {
+                token,
+                adsid,
+                client,
+                anisette_generator,
+            }),
+        }
+    }
+
+    pub fn from_api_key(api: ConnectApi) -> Self {
+        DeveloperSession {
+            access: Access::ApiKey(api),
+        }
+    }
+
+    pub fn uses_api_key(&self) -> bool {
+        matches!(self.access, Access::ApiKey(_))
+    }
+
+    /// Enables a capability such as `NETWORK_EXTENSIONS` on an app ID.
+    pub async fn enable_capability(
+        &mut self,
+        team: &DeveloperTeam,
+        app_id: &AppId,
+        capability: &str,
+    ) -> Result<(), Report> {
+        match &mut self.access {
+            Access::Xcode(xcode) => xcode.enable_capability(team, app_id, capability).await,
+            Access::ApiKey(api) => api.enable_capability(&app_id.app_id_id, capability).await,
         }
     }
 
@@ -67,32 +105,20 @@ impl DeveloperSession {
         ))
     }
 
-    pub async fn get_headers(&mut self) -> Result<HeaderMap, Report> {
-        let mut headers = self
-            .anisette_generator
-            .get_anisette_data(self.client.clone())
-            .await?
-            .get_header_map()?;
-
-        headers.insert(
-            "X-Apple-GS-Token",
-            HeaderValue::from_str(&self.token.token)?,
-        );
-        headers.insert("X-Apple-I-Identity-Id", HeaderValue::from_str(&self.adsid)?);
-
-        Ok(headers)
-    }
-
-    pub fn get_grandslam_client(&self) -> Arc<GrandSlam> {
-        self.client.clone()
-    }
-
     async fn send_dev_request_internal(
         &mut self,
         url: &str,
         body: impl Into<Option<Dictionary>>,
     ) -> Result<(Dictionary, Option<SideloadError>), Report> {
         let body = body.into().unwrap_or_else(Dictionary::new);
+
+        let xcode = match &mut self.access {
+            Access::Xcode(xcode) => xcode,
+            Access::ApiKey(api) => {
+                let action = url.rsplit('/').next().and_then(|n| n.split('.').next()).unwrap_or(url);
+                return Ok((api.call(action, &body).await?, None));
+            }
+        };
 
         let base = plist!(dict {
             "clientId": "XABBG36SBA",
@@ -103,12 +129,13 @@ impl DeveloperSession {
 
         let body = base.into_iter().chain(body.into_iter()).collect();
 
-        let text = self
+        let text = xcode
             .client
             .post(url)?
             .body(plist_to_xml_string(&body))
             .headers(
-                self.get_headers()
+                xcode
+                    .get_headers()
                     .await
                     .context("Failed to get anisette headers")?,
             )
@@ -184,5 +211,67 @@ impl DeveloperSession {
         }
 
         Ok(dict)
+    }
+}
+
+impl XcodeAccess {
+    async fn get_headers(&mut self) -> Result<HeaderMap, Report> {
+        let mut headers = self
+            .anisette_generator
+            .get_anisette_data(self.client.clone())
+            .await?
+            .get_header_map()?;
+
+        headers.insert(
+            "X-Apple-GS-Token",
+            HeaderValue::from_str(&self.token.token)?,
+        );
+        headers.insert("X-Apple-I-Identity-Id", HeaderValue::from_str(&self.adsid)?);
+
+        Ok(headers)
+    }
+
+    async fn enable_capability(
+        &mut self,
+        team: &DeveloperTeam,
+        app_id: &AppId,
+        capability: &str,
+    ) -> Result<(), Report> {
+        let mut headers = self.get_headers().await.context("Failed to get anisette headers")?;
+        let json = HeaderValue::from_static("application/vnd.api+json");
+        headers.insert("Content-Type", json.clone());
+        headers.insert("Accept", json);
+
+        let body = serde_json::json!({ "data": {
+            "type": "bundleIds",
+            "id": app_id.app_id_id,
+            "attributes": {
+                "hasExclusiveManagedCapabilities": false,
+                "teamId": team.team_id,
+                "bundleType": "bundle",
+                "identifier": app_id.identifier,
+                "seedId": team.team_id,
+                "name": app_id.name,
+            },
+            "relationships": { "bundleIdCapabilities": { "data": [{
+                "type": "bundleIdCapabilities",
+                "attributes": { "settings": [], "enabled": true },
+                "relationships": { "capability": { "data": { "id": capability, "type": "capabilities" } } },
+            }] } },
+        } });
+        self.client
+            .patch(&format!(
+                "https://developerservices2.apple.com/services/v1/bundleIds/{}",
+                app_id.app_id_id
+            ))?
+            .headers(headers)
+            .body(body.to_string())
+            .send()
+            .await
+            .context(format!("Failed to request {capability}"))?
+            .error_for_status()
+            .context(format!("Failed to enable {capability}"))?;
+
+        Ok(())
     }
 }

@@ -41,6 +41,46 @@
         }
       }
     },
+    "Accept Apple's new agreement at developer.apple.com first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuerst Apples neuen Vertrag auf developer.apple.com annehmen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept Apple's new agreement at developer.apple.com first."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceptez d’abord le nouveau contrat d’Apple sur developer.apple.com."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acepta primero el nuevo acuerdo de Apple en developer.apple.com."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accetta prima il nuovo contratto di Apple su developer.apple.com."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce developer.apple.com’da Apple’ın yeni sözleşmesini kabul edin."
+          }
+        }
+      }
+    },
     "Another app is using the loopback. Close SideStore, iLoader X or a-Shell and try again.": {
       "localizations": {
         "de": {
@@ -77,6 +117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başka bir uygulama loopback'i kullanıyor. SideStore, iLoader X veya a-Shell'i kapatıp yeniden deneyin."
+          }
+        }
+      }
+    },
+    "Apple did not accept the API key. Check the key ID and issuer ID.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple hat den API-Schlüssel nicht angenommen. Schlüssel-ID und Issuer-ID prüfen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple did not accept the API key. Check the key ID and issuer ID."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple a refusé la clé API. Vérifiez l’ID de clé et l’Issuer ID."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple no aceptó la clave API. Revisa el ID de clave y el Issuer ID."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple non ha accettato la chiave API. Controlla ID chiave e Issuer ID."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple API anahtarını kabul etmedi. Anahtar kimliğini ve Issuer ID’yi denetleyin."
           }
         }
       }
@@ -1321,6 +1401,46 @@
         }
       }
     },
+    "The API key needs the Admin role.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der API-Schlüssel braucht die Rolle „Admin“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The API key needs the Admin role."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé API doit avoir le rôle « Admin »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave API necesita el rol «Admin»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La chiave API richiede il ruolo “Admin”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API anahtarının “Admin” rolü olmalı."
+          }
+        }
+      }
+    },
     "The Apple ID or password is incorrect.": {
       "localizations": {
         "de": {
@@ -2521,6 +2641,46 @@
         }
       }
     },
+    "This app needs an app group. Sign in with your Apple ID for it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App braucht eine App-Gruppe. Dafür mit der Apple-ID anmelden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app needs an app group. Sign in with your Apple ID for it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette app nécessite un groupe d’apps. Connectez-vous avec votre identifiant Apple."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta app necesita un grupo de apps. Inicia sesión con tu Apple ID."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa app richiede un gruppo di app. Accedi con l’ID Apple."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu uygulama bir uygulama grubu gerektiriyor. Apple kimliğinizle giriş yapın."
+          }
+        }
+      }
+    },
     "This certificate does not belong to the generated CSR.": {
       "localizations": {
         "de": {
@@ -2557,6 +2717,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "This certificate does not belong to the generated CSR."
+          }
+        }
+      }
+    },
+    "This file is not a valid API key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist kein gültiger API-Schlüssel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is not a valid API key."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier n’est pas une clé API valide."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo no es una clave API válida."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file non è una chiave API valida."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya geçerli bir API anahtarı değil."
           }
         }
       }

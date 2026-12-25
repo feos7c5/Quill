@@ -351,6 +351,22 @@ pub unsafe extern "C" fn sc_account_login(
     respond(result)
 }
 
+/// Zugang mit App-Store-Connect-API-Schlüssel:
+/// `{"key_id", "issuer_id", "private_key", "account"}`. Antwortet wie [`sc_account_status`].
+///
+/// # Safety
+/// `key_json` muss eine gültige Zeichenkette sein.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sc_account_login_key(key_json: *const c_char) -> *mut c_char {
+    let result = guard(|| {
+        let key: account::ApiKey = serde_json::from_str(&unsafe { read_str(key_json, "API key") }?)
+            .map_err(|e| CoreError::with("This file is not a valid API key.", e))?;
+        let dir = data_dir().ok_or(CoreError::new("The core is not initialized."))?;
+        block(account::login_with_key(dir, key))
+    });
+    respond(result)
+}
+
 /// Antwort auf eine 2FA-Anfrage, als JSON:
 /// `{"code":"123456"}`, `{"sms":1}`, `{"devices":true}`, `{"resend":true}` oder `{"abort":true}`.
 ///
@@ -362,7 +378,7 @@ pub unsafe extern "C" fn sc_account_two_factor_respond(response: *const c_char) 
     respond(result)
 }
 
-/// Stand der Anmeldung: `{"logged_in", "email", "name", "team", "teams"}`.
+/// Stand der Anmeldung: `{"logged_in", "email", "key_id", "name", "team", "teams"}`.
 #[unsafe(no_mangle)]
 pub extern "C" fn sc_account_status() -> *mut c_char {
     respond(block(account::status()))

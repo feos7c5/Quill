@@ -13,6 +13,7 @@ use isideload::anisette::remote_v3::{DEFAULT_ANISETTE_V3_URL, RemoteV3AnisettePr
 use isideload::auth::apple_account::{AppleAccount, TwoFactorCallbackParams, TwoFactorCallbackResponse};
 use isideload::dev::app_ids::AppIdsApi;
 use isideload::dev::certificates::CertificatesApi;
+use isideload::dev::connect::{CONNECT_URL, ConnectApi};
 use isideload::dev::developer_session::DeveloperSession;
 use isideload::dev::devices::DevicesApi;
 use isideload::dev::teams::{DeveloperTeam, TeamsApi};
@@ -40,7 +41,10 @@ const TWO_FACTOR_WAIT: Duration = Duration::from_secs(600);
 pub type TwoFactorCallback = extern "C" fn(context: *mut c_void, params_json: *const c_char);
 
 struct Account {
+    /// Apple-ID, mit API-Schlüssel dessen gemerkter Name; darunter liegt der private Schlüssel des Zertifikats.
     email: String,
+    /// Gesetzt, wenn der Zugang über einen App-Store-Connect-API-Schlüssel läuft.
+    key_id: Option<String>,
     name: Option<String>,
     session: DeveloperSession,
     teams: Vec<DeveloperTeam>,
@@ -81,6 +85,18 @@ const CANCELLED: &str = "Sign-in was cancelled.";
 fn message(report: impl std::fmt::Display) -> CoreError {
     let text = report.to_string();
     let lower = text.to_lowercase();
+    if lower.contains("developer error 401") {
+        return CoreError::with("Apple did not accept the API key. Check the key ID and issuer ID.", text);
+    }
+    if lower.contains("required_agreements") {
+        return CoreError::with("Accept Apple's new agreement at developer.apple.com first.", text);
+    }
+    if lower.contains("developer error 403") {
+        return CoreError::with("The API key needs the Admin role.", text);
+    }
+    if lower.contains("needs an app group") {
+        return CoreError::new("This app needs an app group. Sign in with your Apple ID for it.");
+    }
     if lower.contains("-22406") || lower.contains("incorrect") && lower.contains("password") {
         return CoreError::new("The Apple ID or password is incorrect.");
     }
@@ -131,13 +147,41 @@ pub async fn login(
     };
 
     let name = apple.get_name().ok().map(|(first, last)| format!("{first} {last}").trim().to_string());
-    let mut session = DeveloperSession::from_account(&mut apple).await.map_err(message)?;
-    let teams = session.list_teams().await.map_err(message)?;
-    let team = if teams.len() == 1 { teams.first().cloned() } else { None };
+    let session = DeveloperSession::from_account(&mut apple).await.map_err(message)?;
+    open(Account { email, key_id: None, name, session, teams: Vec::new(), team: None, data_dir }).await
+}
 
+/// Lädt die Teams und macht den Zugang zum aktuellen Account.
+async fn open(mut new: Account) -> CoreResult<Value> {
+    new.teams = new.session.list_teams().await.map_err(message)?;
+    if let [team] = new.teams.as_slice() {
+        new.team = Some(team.clone());
+    }
     let mut guard = account().lock().await;
-    *guard = Some(Account { email, name, session, teams, team, data_dir });
+    *guard = Some(new);
     Ok(status_of(guard.as_ref()))
+}
+
+/// Zugang mit einem App-Store-Connect-API-Schlüssel statt der Apple-ID.
+#[derive(Deserialize)]
+pub struct ApiKey {
+    key_id: String,
+    issuer_id: String,
+    /// Inhalt der Datei `AuthKey_….p8`.
+    private_key: String,
+    /// Name, unter dem der Zertifikatsschlüssel liegt: die Apple-ID, falls schon eine benutzt wurde.
+    account: String,
+}
+
+pub async fn login_with_key(data_dir: PathBuf, key: ApiKey) -> CoreResult<Value> {
+    open_with_key(data_dir, key, CONNECT_URL).await
+}
+
+async fn open_with_key(data_dir: PathBuf, key: ApiKey, url: &str) -> CoreResult<Value> {
+    let api = ConnectApi::new(url, &key.key_id, &key.issuer_id, &key.private_key)
+        .map_err(|e| CoreError::with("This file is not a valid API key.", e))?;
+    let session = DeveloperSession::from_api_key(api);
+    open(Account { email: key.account, key_id: Some(key.key_id), name: None, session, teams: Vec::new(), team: None, data_dir }).await
 }
 
 /// Meldet sich einmal bei Apple an; der Bestätigungscode kommt über `callback`.
@@ -244,7 +288,8 @@ fn status_of(account: Option<&Account>) -> Value {
         None => json!({ "logged_in": false }),
         Some(a) => json!({
             "logged_in": true,
-            "email": a.email,
+            "email": a.key_id.is_none().then_some(&a.email),
+            "key_id": a.key_id,
             "name": a.name,
             "team": a.team.as_ref().map(team_json),
             "teams": a.teams.iter().map(team_json).collect::<Vec<_>>(),

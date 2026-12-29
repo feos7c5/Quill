@@ -21,6 +21,17 @@ enum DeletedApps {
     }
 }
 
+/// Was als Nächstes fehlt, bevor Quill installieren kann. `nil`: alles bereit.
+enum SetupStep {
+    case signIn, pair, connect
+
+    static func next(canSign: Bool, isPaired: Bool, isConnected: Bool) -> SetupStep? {
+        if !canSign { return .signIn }
+        if !isPaired { return .pair }
+        return isConnected ? nil : .connect
+    }
+}
+
 /// Stand der signierten Fassung einer App in der Bibliothek.
 enum SigningState {
     case unsigned

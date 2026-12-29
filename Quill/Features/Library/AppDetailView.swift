@@ -22,92 +22,6 @@ struct AppIconView: View {
     }
 }
 
-struct LibraryView: View {
-    @Environment(\.modelContext) private var context
-    @Query(sort: \LibraryApp.addedAt, order: .reverse) private var apps: [LibraryApp]
-
-    @State private var searchText = ""
-    @State private var showImporter = false
-    @State private var isImporting = false
-    @State private var errorText: String?
-
-    private var visible: [LibraryApp] {
-        apps.filter { app in
-            searchText.isEmpty
-                || app.displayName.localizedCaseInsensitiveContains(searchText)
-                || app.bundleID.localizedCaseInsensitiveContains(searchText)
-        }
-    }
-
-    var body: some View {
-        List {
-            ForEach(visible) { app in
-                NavigationLink {
-                    AppDetailView(app: app)
-                } label: {
-                    HStack(spacing: 12) {
-                        AppIconView(url: app.iconURL)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(app.displayName).font(.headline).lineLimit(1)
-                            Text(app.bundleID).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                            Text("Version \(app.version) · \(app.size.fileSizeText)")
-                                .font(.caption2)
-                                .foregroundStyle(.tertiary)
-                        }
-                        Spacer(minLength: 8)
-                        if app.signingState != .unsigned {
-                            SigningStateLabel(state: app.signingState).labelStyle(.iconOnly)
-                        }
-                    }
-                }
-                .swipeActions(edge: .trailing) {
-                    Button("Löschen", systemImage: "trash", role: .destructive) {
-                        AppLibrary.delete(app, context: context)
-                    }
-                    .tint(.red)
-                }
-            }
-        }
-        .overlay {
-            if isImporting {
-                ProgressView("Importiere …").padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-            } else if visible.isEmpty {
-                ContentUnavailableView("Keine Apps", systemImage: "square.grid.2x2",
-                                       description: Text("Eine IPA über + importieren."))
-            }
-        }
-        .navigationTitle("Apps")
-        .searchable(text: $searchText, prompt: "Name oder Bundle-ID")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("IPA importieren", systemImage: "plus") { showImporter = true }
-            }
-        }
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
-            if case .success(let urls) = result { importIPAs(urls) }
-        }
-        .alert("Import fehlgeschlagen", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorText ?? "")
-        }
-    }
-
-    private func importIPAs(_ urls: [URL]) {
-        isImporting = true
-        Task {
-            for url in urls {
-                do {
-                    try await AppLibrary.importIPA(from: url, context: context)
-                } catch {
-                    errorText = "\(url.lastPathComponent): \(error.localizedDescription)"
-                }
-            }
-            isImporting = false
-        }
-    }
-}
-
 /// Ob die signierte Fassung noch zu IPA und Angaben passt.
 struct SigningStateLabel: View {
     let state: SigningState
@@ -182,18 +96,18 @@ struct AppDetailView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(InstallService.self) private var installer
-    @Environment(DeviceLink.self) private var device
+    @Environment(SigningPipeline.self) private var pipeline
+    @Environment(RefreshService.self) private var refresher
+    @Query private var allInstalled: [InstalledApp]
 
-    @State private var showSignSheet = false
-    @State private var isInstalling = false
-    @State private var installProgress = 0.0
-    @State private var installStatus = String(localized: "Installiere …")
-    @State private var didInstall = false
+    @State private var showOptions = false
     @State private var libraries: [String]?
     @State private var isLoadingLibraries = false
     @State private var confirmDelete = false
+    @State private var removing: InstalledApp?
     @State private var errorText: String?
+
+    private var installed: InstalledApp? { allInstalled.first { $0.sourceAppID == app.id } }
 
     var body: some View {
         List {
@@ -210,29 +124,11 @@ struct AppDetailView: View {
             }
 
             Section {
-                Button(app.signingState == .unsigned ? "Signieren" : "Neu signieren", systemImage: "signature") {
-                    showSignSheet = true
-                }
-                if app.signedAt != nil {
-                    if isInstalling {
-                        ProgressView(value: installProgress) { Text(installStatus).font(.subheadline) }
-                    } else {
-                        Button("Installieren", systemImage: "arrow.down.app") { install() }
-                    }
-                    if didInstall {
-                        Label("Installiert.", systemImage: "checkmark.circle.fill")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                if app.signedAt != nil {
-                    ShareLink(item: app.signedURL, preview: SharePreview(app.exportFileName(signed: true))) {
-                        Label("Signierte IPA teilen", systemImage: "square.and.arrow.up")
-                    }
-                }
-                ShareLink(item: app.ipaURL, preview: SharePreview(app.exportFileName(signed: false))) {
-                    Label("Original teilen", systemImage: "square.and.arrow.up")
-                }
+                Button(actionTitle, systemImage: installed == nil ? "arrow.down.app" : "arrow.clockwise", action: signAndInstall)
+                    .disabled(pipeline.isRunning)
+                if pipeline.sourceID == app.id { PipelineProgressView() }
+                Button("Signieroptionen", systemImage: "slider.horizontal.3") { showOptions = true }
+                    .disabled(pipeline.isRunning)
             }
 
             AppBaseDataSection(app: app)
@@ -267,14 +163,27 @@ struct AppDetailView: View {
             }
 
             Section {
-                Button("Aus Apps löschen", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                if app.signedAt != nil {
+                    ShareLink(item: app.signedURL, preview: SharePreview(app.exportFileName(signed: true))) {
+                        Label("Signierte IPA teilen", systemImage: "square.and.arrow.up")
+                    }
+                }
+                ShareLink(item: app.ipaURL, preview: SharePreview(app.exportFileName(signed: false))) {
+                    Label("Original teilen", systemImage: "square.and.arrow.up")
+                }
+                if let installed {
+                    Button("Vom iPhone löschen", systemImage: "trash", role: .destructive) { removing = installed }
+                        .tint(.red)
+                } else {
+                    Button("Aus Apps löschen", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                        .tint(.red)
+                }
             }
         }
         .navigationTitle(app.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showSignSheet) {
-            SignView(app: app)
-        }
+        .sheet(isPresented: $showOptions) { SignView(app: app) }
+        .removeAppAlert($removing, errorText: $errorText)
         .alert("„\(app.name)“ löschen?", isPresented: $confirmDelete) {
             Button("Abbrechen", role: .cancel) {}
             Button("Löschen", role: .destructive) {
@@ -288,36 +197,25 @@ struct AppDetailView: View {
                 }
             }
         }
-        .alert("Hinweis", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorText ?? "")
-        }
+        .messageAlert(message: $errorText)
     }
 
-    /// Über den Gerätekanal, wenn gekoppelt; sonst über itms-services (Einstellungen → Installation).
-    private func install() {
-        isInstalling = true
-        didInstall = false
-        installProgress = 0
-        installStatus = String(localized: "Verbinde …")
+    private var actionTitle: LocalizedStringKey {
+        if installed == nil { return "Installieren" }
+        return app.signingState == .changed ? "Neu signieren" : "Erneuern"
+    }
+
+    private func signAndInstall() {
         Task {
-            defer { isInstalling = false }
-            do {
-                if device.isPaired {
-                    try await device.install(app.signedURL) { fraction, message in
-                        Task { @MainActor in
-                            installProgress = fraction
-                            if !message.isEmpty { installStatus = message }
-                        }
-                    }
-                    didInstall = true
-                } else {
-                    let info = try IPAInspector.inspect(app.signedURL)
-                    try installer.install(ipaURL: app.signedURL, bundleID: info.bundleID, version: info.version, title: info.name)
+            if let installed, app.signingState != .changed {
+                await refresher.refresh(installed, pipeline: pipeline, context: context)
+                errorText = refresher.lastError
+            } else {
+                do {
+                    try await pipeline.install(app, context: context)
+                } catch {
+                    errorText = error.localizedDescription
                 }
-            } catch {
-                errorText = error.localizedDescription
             }
         }
     }

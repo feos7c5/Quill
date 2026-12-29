@@ -35,7 +35,7 @@ struct QuillApp: App {
 }
 
 enum AppTab: Hashable {
-    case signer, library, sources, settings
+    case apps, sources, settings
 }
 
 struct RootView: View {
@@ -45,7 +45,7 @@ struct RootView: View {
     @Environment(DeviceLink.self) private var device
     @AppStorage("downloads.autoImport") private var autoImport = true
 
-    @State private var selection: AppTab = .signer
+    @State private var selection: AppTab = .apps
     @State private var sourcesPath: [SourcesPage] = []
     @State private var errorMessage: String?
     @State private var identityImport: IdentifiedBatch?
@@ -56,13 +56,9 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            NavigationStack { SignerView() }
-                .tabItem { Label("Signieren", systemImage: "signature") }
-                .tag(AppTab.signer)
-
-            NavigationStack { LibraryView() }
+            NavigationStack { AppsView() }
                 .tabItem { Label("Apps", systemImage: "square.grid.2x2") }
-                .tag(AppTab.library)
+                .tag(AppTab.apps)
 
             NavigationStack(path: $sourcesPath) { SourcesView() }
                 .tabItem { Label("Quellen", systemImage: "arrow.down.circle") }
@@ -116,7 +112,7 @@ struct RootView: View {
     /// Dateien über „Öffnen mit“/AirDrop und `quill://pairing?data=<Base64>`.
     private func handleIncoming(_ url: URL) {
         if url.scheme == "quill", url.host == "refresh-all" || url.host == "refresh" {
-            selection = .signer
+            selection = .apps
             startRefresh(bundleID: URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "bundle" })?.value)
             return
@@ -128,7 +124,7 @@ struct RootView: View {
                 errorMessage = String(localized: "Unbekannter Link.")
                 return
             }
-            selection = .signer
+            selection = .apps
             pendingPairing = data
             askPairing = true
             return
@@ -136,11 +132,11 @@ struct RootView: View {
         guard url.isFileURL else { return }
         switch url.pathExtension.lowercased() {
         case "ipa":
-            selection = .library
+            selection = .apps
             importIPA(url)
         case "p12", "pfx", "mobileprovision", "cer":
             do {
-                selection = .signer
+                selection = .apps
                 identityImport = IdentifiedBatch(batch: try IdentityStore.collect([url]))
             } catch {
                 errorMessage = error.localizedDescription

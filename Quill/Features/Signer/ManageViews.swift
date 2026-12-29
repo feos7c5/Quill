@@ -2,6 +2,60 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Konto, iPhone und Zertifikate: alles, was man nach der Einrichtung selten braucht.
+struct AccountSheet: View {
+    let signIn: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppleAccountService.self) private var account
+    @Environment(DeviceLink.self) private var device
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    if account.isSignedIn {
+                        NavigationLink { AccountDetailView() } label: {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Apple-Account")
+                                    Text(account.team == nil ? String(localized: "Team wählen") : account.displayName ?? "")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "person.crop.circle")
+                            }
+                        }
+                    } else {
+                        Button("Anmelden", systemImage: "person.crop.circle", action: signIn)
+                    }
+                }
+                Section {
+                    NavigationLink { DeviceView() } label: {
+                        LabeledContent {
+                            Text(device.isReady ? "Verbunden" : "Nicht verbunden")
+                        } label: {
+                            Label("Gerät", systemImage: "iphone")
+                        }
+                    }
+                    NavigationLink { AutomationGuideView() } label: {
+                        Label("Automatisch erneuern", systemImage: "clock.arrow.2.circlepath")
+                    }
+                    NavigationLink { CertificatesView() } label: {
+                        Label("Eigene Zertifikate", systemImage: "checkmark.seal")
+                    }
+                }
+            }
+            .navigationTitle("Konto")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+            }
+        }
+    }
+}
+
 /// Kopplung, Verbindung und UDID dieses iPhones.
 struct DeviceView: View {
     @Environment(DeviceLink.self) private var device

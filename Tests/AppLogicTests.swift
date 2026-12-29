@@ -25,6 +25,13 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(DeletedApps.find(known: ["a"], onDevice: ["x"], own: nil), [])
     }
 
+    func testSetupShowsOnlyTheNextStep() {
+        XCTAssertEqual(SetupStep.next(canSign: false, isPaired: false, isConnected: false), .signIn)
+        XCTAssertEqual(SetupStep.next(canSign: true, isPaired: false, isConnected: false), .pair)
+        XCTAssertEqual(SetupStep.next(canSign: true, isPaired: true, isConnected: false), .connect)
+        XCTAssertNil(SetupStep.next(canSign: true, isPaired: true, isConnected: true))
+    }
+
     func testSigningStateNoticesChanges() {
         let signed = Date(timeIntervalSince1970: 100), now = Date(timeIntervalSince1970: 200)
         func state(signedAt: Date? = signed, expires: Double = 300, changed: Double? = nil, same: Bool = true) -> SigningState {

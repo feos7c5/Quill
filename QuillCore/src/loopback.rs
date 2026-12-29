@@ -40,7 +40,10 @@ pub fn start() -> CoreResult<()> {
         return Ok(());
     }
     let socket = UdpSocket::bind(ADDRESS)
-        .map_err(|e| CoreError::with("Another app is using the loopback. Close SideStore, iLoader X or a-Shell and try again.", e))?;
+        .map_err(|e| {
+            tracing::warn!("Loopback port not available: {e}");
+            CoreError::new("Another app is using the loopback. Close SideStore, iLoader X or a-Shell and try again.")
+        })?;
     *server = Some(spawn(socket)?);
     Ok(())
 }

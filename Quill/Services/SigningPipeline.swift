@@ -28,6 +28,8 @@ final class SigningPipeline {
     private(set) var status = ""
     private(set) var log: [String] = []
     private(set) var failed = false
+    /// App in der Bibliothek, um die es gerade oder zuletzt ging.
+    private(set) var sourceID: UUID?
 
     @ObservationIgnored private let device: DeviceLink
     @ObservationIgnored private let account: AppleAccountService
@@ -54,7 +56,9 @@ final class SigningPipeline {
         isRunning = true
         failed = false
         progress = 0
+        status = ""
         log = []
+        sourceID = input.source.id
         defer { isRunning = false }
         do {
             return try await perform(input, context: context)
@@ -184,22 +188,41 @@ final class SigningPipeline {
               let source = try context.fetch(FetchDescriptor<LibraryApp>(predicate: #Predicate { $0.id == sourceID })).first else {
             throw AppError("Die ursprüngliche IPA von „\(app.name)“ ist nicht mehr in der Bibliothek. Bitte erneut importieren und signieren.")
         }
+        try await run(SigningInput(source: source, options: app.options, method: method(for: app, context: context, interactive: interactive)),
+                      context: context)
+    }
+
+    /// Signiert mit den aktuellen Angaben und installiert: eine schon installierte App wie zuletzt, sonst mit dem bevorzugten Weg.
+    func install(_ source: LibraryApp, context: ModelContext) async throws {
+        let id: UUID? = source.id
         let method: SigningMethod
+        if let installed = try context.fetch(FetchDescriptor<InstalledApp>(predicate: #Predicate { $0.sourceAppID == id })).first {
+            method = try await self.method(for: installed, context: context, interactive: true)
+        } else {
+            await account.restoreIfPossible()
+            guard let preferred = defaultMethod(context: context) else {
+                throw AppError("Noch kein Zertifikat vorhanden. Zuerst mit der Apple-ID anmelden oder ein Zertifikat (.p12) mit Profil importieren.")
+            }
+            method = preferred
+        }
+        try await run(SigningInput(source: source, options: source.options, method: method), context: context)
+    }
+
+    private func method(for app: InstalledApp, context: ModelContext, interactive: Bool) async throws -> SigningMethod {
         switch app.method {
         case .account:
             await account.restoreIfPossible(interactive: interactive)
             guard account.isReady else {
                 throw AppError(verbatim: account.lastError ?? String(localized: "Zum Erneuern bitte mit der Apple-ID anmelden."), stopsBatch: true)
             }
-            method = .account
+            return .account
         case .identity:
             guard let identityID = app.identityID,
                   let identity = try context.fetch(FetchDescriptor<SigningIdentity>(predicate: #Predicate { $0.id == identityID })).first else {
                 throw AppError("Das Zertifikat, mit dem „\(app.name)“ signiert wurde, ist nicht mehr vorhanden.")
             }
-            method = .identity(identity, profile: nil)
+            return .identity(identity, profile: nil)
         }
-        try await run(SigningInput(source: source, options: app.options, method: method), context: context)
     }
 
     // MARK: - Hilfen

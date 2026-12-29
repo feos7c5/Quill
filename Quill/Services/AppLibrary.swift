@@ -87,51 +87,100 @@ enum IPAInspector {
 }
 
 enum AppLibrary {
-    /// Kopiert (oder verschiebt) eine IPA in die Bibliothek und legt den Datensatz an.
+    /// Übernimmt eine IPA in die Bibliothek. Gibt es die App schon, ersetzt sie deren IPA; Angaben und Zusätze bleiben.
     @MainActor
     @discardableResult
-    static func importIPA(from source: URL, signed: Bool = false, certificateName: String? = nil,
-                          move: Bool = false, context: ModelContext) async throws -> LibraryApp {
-        let id = UUID()
-        let directory = Paths.library.appendingPathComponent(id.uuidString, isDirectory: true)
+    static func importIPA(from source: URL, move: Bool = false, context: ModelContext) async throws -> LibraryApp {
+        let work = try Paths.workDirectory("import")
+        defer { try? FileManager.default.removeItem(at: work) }
+        let ipa = work.appendingPathComponent("app.ipa")
 
         let info = try await Task.detached(priority: .userInitiated) { () -> IPAInfo in
-            let fm = FileManager.default
             let scoped = source.startAccessingSecurityScopedResource()
             defer { if scoped { source.stopAccessingSecurityScopedResource() } }
-
-            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
-            let destination = directory.appendingPathComponent("app.ipa")
-            do {
-                if move {
-                    try fm.moveItem(at: source, to: destination)
-                } else {
-                    try fm.copyItem(at: source, to: destination)
-                }
-                let info = try IPAInspector.inspect(destination)
-                if let icon = info.iconPNG {
-                    try? icon.write(to: directory.appendingPathComponent("icon.png"))
-                }
-                return info
-            } catch {
-                try? fm.removeItem(at: directory)
-                throw error
+            if move {
+                try FileManager.default.moveItem(at: source, to: ipa)
+            } else {
+                try FileManager.default.copyItem(at: source, to: ipa)
             }
+            var info = try IPAInspector.inspect(ipa)
+            if info.name == "app" { info.name = source.deletingPathExtension().lastPathComponent }
+            return info
         }.value
 
-        let app = LibraryApp(
-            id: id,
-            name: info.name,
-            bundleID: info.bundleID,
-            version: info.version,
-            minimumOS: info.minimumOS,
-            size: info.size,
-            isSigned: signed,
-            certificateName: certificateName
-        )
-        context.insert(app)
+        let bundleID = info.bundleID
+        let existing = try context.fetch(FetchDescriptor<LibraryApp>(
+            predicate: #Predicate { $0.bundleID == bundleID }, sortBy: [SortDescriptor(\.addedAt, order: .reverse)]
+        )).first
+        let app = existing ?? LibraryApp(id: UUID(), info: info)
+        let target = app.ipaURL
+        if existing != nil {
+            let isSame = await Task.detached { FileManager.default.contentsEqual(atPath: ipa.path, andPath: target.path) }.value
+            if isSame { return app }
+        }
+
+        try FileManager.default.createDirectory(at: app.directory, withIntermediateDirectories: true)
+        try? FileManager.default.removeItem(at: target)
+        try FileManager.default.moveItem(at: ipa, to: target)
+        let icon = app.directory.appendingPathComponent("icon.png")
+        try? FileManager.default.removeItem(at: icon)
+        try? info.iconPNG?.write(to: icon)
+
+        app.name = info.name
+        app.version = info.version
+        app.minimumOS = info.minimumOS
+        app.size = info.size
+        app.addedAt = .now
+        app.filesChangedAt = .now
+        if existing == nil { context.insert(app) }
         try context.save()
         return app
+    }
+
+    /// Legt die signierte Fassung zur App. `startedAt`: Was sich während des Signierens änderte, gilt als neuer.
+    @MainActor
+    static func storeSigned(_ ipa: URL, for app: LibraryApp, options: SignOptions, certificateName: String,
+                            until: Date, startedAt: Date, context: ModelContext) throws {
+        try? FileManager.default.removeItem(at: app.signedURL)
+        try FileManager.default.moveItem(at: ipa, to: app.signedURL)
+        if app.optionsData == nil { app.options = options }
+        app.signedOptionsData = try JSONEncoder().encode(options)
+        app.certificateName = certificateName
+        app.signedAt = startedAt
+        app.signedUntil = until
+        try context.save()
+    }
+
+    /// Bis Dezember 2026 war jede signierte Fassung ein eigener Eintrag. Legt sie zu ihrer App;
+    /// ohne passende App bleibt sie als gewöhnlicher Eintrag erhalten.
+    @MainActor
+    static func mergeSignedCopies(context: ModelContext) {
+        let apps = (try? context.fetch(FetchDescriptor<LibraryApp>(sortBy: [SortDescriptor(\.addedAt)]))) ?? []
+        let copies = apps.filter(\.isSigned)
+        guard !copies.isEmpty else { return }
+        let originals = apps.filter { !$0.isSigned }
+        let installed = (try? context.fetch(FetchDescriptor<InstalledApp>())) ?? []
+        for copy in copies {
+            let entry = installed.first { $0.bundleID == copy.bundleID }
+            let source = originals.first { app in
+                entry.map { $0.sourceAppID == app.id } ?? (app.bundleID == copy.bundleID)
+            }
+            copy.isSigned = false
+            guard let source else {
+                copy.certificateName = nil
+                continue
+            }
+            try? FileManager.default.removeItem(at: source.signedURL)
+            guard (try? FileManager.default.moveItem(at: copy.ipaURL, to: source.signedURL)) != nil else { continue }
+            source.optionsData = entry?.optionsData
+            source.signedOptionsData = entry?.optionsData
+            source.certificateName = copy.certificateName
+            source.signedAt = copy.addedAt
+            source.signedUntil = entry?.expirationDate
+            try? FileManager.default.removeItem(at: copy.directory)
+            context.delete(copy)
+        }
+        try? context.save()
     }
 
     @MainActor

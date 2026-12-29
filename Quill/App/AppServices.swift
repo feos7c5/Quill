@@ -30,6 +30,7 @@ final class AppServices {
             fatalError("Datenbank konnte nicht geöffnet werden: \(error)")
         }
         pipeline = SigningPipeline(device: device, account: account, ota: installer)
+        AppLibrary.mergeSignedCopies(context: container.mainContext)
     }
 
     var context: ModelContext { container.mainContext }

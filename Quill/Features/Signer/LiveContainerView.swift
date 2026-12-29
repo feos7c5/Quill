@@ -113,13 +113,14 @@ struct LiveContainerView: View {
                 throw AppError("Kein Zertifikat vorhanden. Mit der Apple-ID anmelden oder ein .p12 mit Profil importieren.")
             }
             let source = try await service.download(release, context: context)
-            var options = SignOptions.loadDefaults()
+            var options = source.options
             options.removePlugIns = false
             options.registerExtensions = true
             options.increasedMemoryLimit = increasedMemory && account.isReady
             options.displayName = ""
             options.bundleID = ""
             options.version = ""
+            source.options = options
             try await pipeline.run(SigningInput(source: source, options: options, method: method), context: context)
             certificateURL = nil
         } catch {

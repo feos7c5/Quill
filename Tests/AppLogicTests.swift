@@ -25,6 +25,20 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(DeletedApps.find(known: ["a"], onDevice: ["x"], own: nil), [])
     }
 
+    func testSigningStateNoticesChanges() {
+        let signed = Date(timeIntervalSince1970: 100), now = Date(timeIntervalSince1970: 200)
+        func state(signedAt: Date? = signed, expires: Double = 300, changed: Double? = nil, same: Bool = true) -> SigningState {
+            .of(signedAt: signedAt, expires: Date(timeIntervalSince1970: expires),
+                filesChangedAt: changed.map(Date.init(timeIntervalSince1970:)), sameOptions: same, now: now)
+        }
+        XCTAssertEqual(state(signedAt: nil, same: false), .unsigned)
+        XCTAssertEqual(state(), .current)
+        XCTAssertEqual(state(changed: 50), .current)
+        XCTAssertEqual(state(changed: 150), .changed)
+        XCTAssertEqual(state(same: false), .changed)
+        XCTAssertEqual(state(expires: 150), .expired)
+    }
+
     func testErrorDetailShowsOnlyTheCause() {
         let report = """
 

@@ -21,6 +21,23 @@ enum DeletedApps {
     }
 }
 
+/// Stand der signierten Fassung einer App in der Bibliothek.
+enum SigningState {
+    case unsigned
+    case current
+    /// IPA, Angaben oder Zusätze haben sich seit dem Signieren geändert.
+    case changed
+    case expired
+
+    static func of(signedAt: Date?, expires: Date?, filesChangedAt: Date?, sameOptions: Bool, now: Date = Date()) -> SigningState {
+        guard let signedAt else { return .unsigned }
+        if let filesChangedAt, filesChangedAt > signedAt { return .changed }
+        guard sameOptions else { return .changed }
+        if let expires, expires < now { return .expired }
+        return .current
+    }
+}
+
 enum ErrorDetail {
     /// Kurzfassung für die Anzeige. Fehlerberichte des Kerns enthalten je Ursache eine Zeile mit „●“ und
     /// darunter Quelltextpfade; gezeigt wird nur die eigentliche (letzte) Ursache.

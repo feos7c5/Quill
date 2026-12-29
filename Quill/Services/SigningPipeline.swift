@@ -14,15 +14,7 @@ struct SigningInput {
     var source: LibraryApp
     var options: SignOptions
     var method: SigningMethod
-    var libraries: [URL] = []
-    var iconData: Data?
-    var entitlementsURL: URL?
     var install = true
-}
-
-struct SigningOutcome {
-    let signed: LibraryApp
-    let installed: InstalledApp?
 }
 
 /// Ein Signiervorgang von der unsignierten IPA bis zur installierten App.
@@ -57,7 +49,7 @@ final class SigningPipeline {
     // MARK: - Ablauf
 
     @discardableResult
-    func run(_ input: SigningInput, context: ModelContext) async throws -> SigningOutcome {
+    func run(_ input: SigningInput, context: ModelContext) async throws -> InstalledApp? {
         guard !isRunning else { throw AppError("Es läuft bereits ein Signiervorgang.") }
         isRunning = true
         failed = false
@@ -74,13 +66,16 @@ final class SigningPipeline {
         }
     }
 
-    private func perform(_ input: SigningInput, context: ModelContext) async throws -> SigningOutcome {
+    private func perform(_ input: SigningInput, context: ModelContext) async throws -> InstalledApp? {
+        let startedAt = Date.now
         let logger: SigningService.Log = { [weak self] line in Task { @MainActor in self?.append(line) } }
         let isLiveContainer = input.source.bundleID == Self.liveContainerBundleID
 
         step(0.05, String(localized: "Bereite App vor …"))
         let prepared = try await SigningService.prepare(
-            PrepareRequest(ipaURL: input.source.ipaURL, options: input.options, libraries: input.libraries, iconData: input.iconData),
+            PrepareRequest(ipaURL: input.source.ipaURL, options: input.options,
+                           libraries: input.source.extras(.libraries),
+                           iconData: input.source.extras(.icon).first.flatMap { try? Data(contentsOf: $0) }),
             log: logger
         )
         defer { prepared.cleanup() }
@@ -125,7 +120,7 @@ final class SigningPipeline {
             ) else {
                 throw AppError("Kein gültiges Profil für „\(prepared.bundleID)“ zu diesem Zertifikat gefunden. Passendes .mobileprovision importieren oder die Bundle-ID anpassen.")
             }
-            var entitlements = input.entitlementsURL
+            var entitlements = input.source.extras(.entitlements).first
             if isLiveContainer, entitlements == nil {
                 entitlements = try Self.liveContainerEntitlements(profile: profile)
             }
@@ -139,21 +134,20 @@ final class SigningPipeline {
             bundleID = prepared.bundleID
             certificateName = identity.name
             identityID = identity.id
-            installTarget = signedIPA
+            installTarget = input.source.signedURL // Dorthin wird sie unten abgelegt.
         }
 
         step(0.62, String(localized: "Lege signierte App ab …"))
-        let signed = try await AppLibrary.importIPA(from: signedIPA, signed: true, certificateName: certificateName,
-                                                   move: true, context: context)
-        removeOlderSignedCopies(of: signed, context: context)
+        try AppLibrary.storeSigned(signedIPA, for: input.source, options: input.options, certificateName: certificateName,
+                                   until: expiration, startedAt: startedAt, context: context)
         guard input.install else {
             step(1, String(localized: "Signiert."))
-            return SigningOutcome(signed: signed, installed: nil)
+            return nil
         }
 
         func save() throws -> InstalledApp {
             let installed = try record(
-                name: signed.name, bundleID: bundleID, originalBundleID: input.source.bundleID, version: signed.version,
+                name: prepared.name, bundleID: bundleID, originalBundleID: input.source.bundleID, version: prepared.version,
                 teamID: teamID, method: input.method, identityID: identityID, source: input.source,
                 options: input.options, isLiveContainer: isLiveContainer, expiration: expiration, context: context
             )
@@ -173,14 +167,14 @@ final class SigningPipeline {
             // Ohne Kopplung über itms-services. Klappt, wenn dieses iPhone im Profil registriert ist;
             // beim bezahlten Account erledigt das Quill selbst über die UDID.
             step(0.9, String(localized: "Übergebe an iOS …"))
-            try ota.install(ipaURL: signed.ipaURL, bundleID: bundleID, version: signed.version, title: signed.name)
+            try ota.install(ipaURL: input.source.signedURL, bundleID: bundleID, version: prepared.version, title: prepared.name)
         } else {
             throw AppError("Zum Installieren entweder über „Koppeln ohne Computer“ koppeln oder unter Einstellungen → „Installation ohne Kopplung“ einrichten. Die signierte IPA liegt in der Bibliothek.")
         }
 
         let installed = try save()
         step(1, String(localized: "Installiert."))
-        return SigningOutcome(signed: signed, installed: installed)
+        return installed
     }
 
     /// Signiert eine installierte App neu und installiert sie als Upgrade (Daten bleiben).
@@ -209,16 +203,6 @@ final class SigningPipeline {
     }
 
     // MARK: - Hilfen
-
-    /// Behält pro Bundle-ID nur die neueste signierte IPA; sonst wächst die Bibliothek mit jedem Refresh.
-    private func removeOlderSignedCopies(of newest: LibraryApp, context: ModelContext) {
-        let bundleID = newest.bundleID
-        let newestID = newest.id
-        let older = (try? context.fetch(FetchDescriptor<LibraryApp>(predicate: #Predicate {
-            $0.isSigned && $0.bundleID == bundleID && $0.id != newestID
-        }))) ?? []
-        for app in older { AppLibrary.delete(app, context: context) }
-    }
 
     private func step(_ fraction: Double, _ message: String) {
         progress = max(progress, min(1, fraction))

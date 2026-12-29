@@ -6437,40 +6437,6 @@
         }
       }
     },
-    "Erneut signieren": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign Again"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Signer à nouveau"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volver a firmar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Firma di nuovo"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeniden imzala"
-          }
-        }
-      }
-    },
     "Erneut versuchen": {
       "localizations": {
         "en": {
@@ -7351,6 +7317,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başlatıldı"
+          }
+        }
+      }
+    },
+    "Geändert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifié"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificada"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificata"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değiştirildi"
           }
         }
       }
@@ -9361,40 +9361,6 @@
         }
       }
     },
-    "Keine signierten Apps": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No Signed Apps"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune app signée"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin apps firmadas"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna app firmata"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İmzalı uygulama yok"
-          }
-        }
-      }
-    },
     "Komprimieren": {
       "localizations": {
         "en": {
@@ -10962,6 +10928,40 @@
         }
       }
     },
+    "Neu signieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign Again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signer à nouveau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmar de nuevo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma di nuovo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden imzala"
+          }
+        }
+      }
+    },
     "Neue App-IDs zählen sieben Tage, auch gelöschte.": {
       "localizations": {
         "en": {
@@ -11848,6 +11848,74 @@
     },
     "OpenSSL": {
       "shouldTranslate": false
+    },
+    "Original teilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share Original"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager l’original"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir original"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi originale"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orijinali paylaş"
+          }
+        }
+      }
+    },
+    "Originales Icon verwenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Original Icon"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser l’icône d’origine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar icono original"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa icona originale"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orijinal simgeyi kullan"
+          }
+        }
+      }
     },
     "Packe IPA …": {
       "localizations": {
@@ -13994,36 +14062,36 @@
         }
       }
     },
-    "Signierte Apps erscheinen hier.": {
+    "Signierte IPA teilen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signed apps appear here."
+            "value": "Share Signed IPA"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les apps signées apparaissent ici."
+            "value": "Partager l’IPA signée"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las apps firmadas aparecen aquí."
+            "value": "Compartir IPA firmada"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le app firmate appaiono qui."
+            "value": "Condividi IPA firmata"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İmzalı uygulamalar burada görünür."
+            "value": "İmzalı IPA’yı paylaş"
           }
         }
       }
@@ -16654,6 +16722,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "süresi doldu"
+          }
+        }
+      }
+    },
+    "aus Profil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "du profil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "del perfil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dal profilo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "profilden"
           }
         }
       }

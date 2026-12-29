@@ -228,7 +228,7 @@ struct SignerView: View {
                 throw error
             }
             busyText = nil
-            try await pipeline.run(SigningInput(source: app, options: SignOptions.loadDefaults(), method: method), context: context)
+            try await pipeline.run(SigningInput(source: app, options: app.options, method: method), context: context)
         } catch {
             errorText = error.localizedDescription
         }
@@ -254,7 +254,7 @@ struct SignerView: View {
                 busyText = String(localized: "Importiere …")
                 let app = try await AppLibrary.importIPA(from: ipa, move: true, context: context)
                 busyText = nil
-                try await pipeline.run(SigningInput(source: app, options: SignOptions.loadDefaults(), method: method), context: context)
+                try await pipeline.run(SigningInput(source: app, options: app.options, method: method), context: context)
             } catch {
                 errorText = error.localizedDescription
             }

@@ -106,7 +106,8 @@ final class ProfileRecord {
     }
 }
 
-/// Eine App in der Bibliothek (unsignierte oder signierte IPA).
+/// Eine App in der Bibliothek: die ursprüngliche IPA, die Angaben zum Signieren und die zuletzt signierte Fassung.
+/// Dateien: Application Support/Library/<id>/
 @Model
 final class LibraryApp {
     @Attribute(.unique) var id: UUID
@@ -115,31 +116,100 @@ final class LibraryApp {
     var version: String
     var minimumOS: String
     var size: Int64
-    var isSigned: Bool
+    /// Nur noch für `AppLibrary.mergeSignedCopies`: Früher war die signierte Fassung ein eigener Eintrag.
+    var isSigned: Bool = false
     var certificateName: String?
     var addedAt: Date
+    var optionsData: Data?
+    var signedOptionsData: Data?
+    var signedAt: Date?
+    var signedUntil: Date?
+    /// Letzte Änderung an IPA, Icon, Bibliotheken oder Entitlements.
+    var filesChangedAt: Date?
 
-    init(id: UUID, name: String, bundleID: String, version: String, minimumOS: String,
-         size: Int64, isSigned: Bool, certificateName: String?) {
+    init(id: UUID, info: IPAInfo) {
         self.id = id
-        self.name = name
-        self.bundleID = bundleID
-        self.version = version
-        self.minimumOS = minimumOS
-        self.size = size
-        self.isSigned = isSigned
-        self.certificateName = certificateName
+        self.name = info.name
+        self.bundleID = info.bundleID
+        self.version = info.version
+        self.minimumOS = info.minimumOS
+        self.size = info.size
         self.addedAt = .now
     }
 
-    var directory: URL { Paths.library.appendingPathComponent(id.uuidString, isDirectory: true) }
+    /// Angaben für das nächste Signieren.
+    var options: SignOptions {
+        get { optionsData.flatMap { try? JSONDecoder().decode(SignOptions.self, from: $0) } ?? .loadDefaults() }
+        set { optionsData = try? JSONEncoder().encode(newValue) }
+    }
+
+    var signingState: SigningState {
+        let signed = signedOptionsData.flatMap { try? JSONDecoder().decode(SignOptions.self, from: $0) }
+        return .of(signedAt: signedAt, expires: signedUntil, filesChangedAt: filesChangedAt,
+                   sameOptions: signed.map { $0.signsLike(options) } ?? true)
+    }
+
+    var displayName: String {
+        let name = options.displayName.trimmed
+        return name.isEmpty ? self.name : name
+    }
+
+    // MARK: Dateien
+
+    enum Extra: String {
+        case icon = "Icon", libraries = "Libraries", entitlements = "Entitlements"
+    }
+
+    static func directory(_ id: UUID) -> URL { Paths.library.appendingPathComponent(id.uuidString, isDirectory: true) }
+
+    /// Eigenes Icon, sonst das der IPA.
+    static func iconURL(_ id: UUID) -> URL {
+        extras(.icon, of: id).first ?? directory(id).appendingPathComponent("icon.png")
+    }
+
+    private static func extras(_ kind: Extra, of id: UUID) -> [URL] {
+        let folder = directory(id).appendingPathComponent(kind.rawValue, isDirectory: true)
+        return ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    var directory: URL { Self.directory(id) }
     var ipaURL: URL { directory.appendingPathComponent("app.ipa") }
-    var iconURL: URL { directory.appendingPathComponent("icon.png") }
+    var signedURL: URL { directory.appendingPathComponent("signed.ipa") }
+    var iconURL: URL {
+        _ = filesChangedAt // Ansichten laden neu, sobald sich eine Datei ändert.
+        return Self.iconURL(id)
+    }
+
+    /// Zusätze fürs Signieren. Sie liegen bei der App, damit auch das Erneuern sie verwendet.
+    func extras(_ kind: Extra) -> [URL] {
+        _ = filesChangedAt
+        return Self.extras(kind, of: id)
+    }
+
+    /// Legt einen Zusatz ab; Icon und Entitlements gibt es nur einmal.
+    func add(_ kind: Extra, from url: URL) throws {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        // Erst lesen, dann ersetzen: Bei einem Fehler bleibt der bisherige Zusatz erhalten.
+        let copy = try Paths.workDirectory("extra").appendingPathComponent(url.lastPathComponent)
+        try FileManager.default.copyItem(at: url, to: copy)
+        let folder = directory.appendingPathComponent(kind.rawValue, isDirectory: true)
+        let target = folder.appendingPathComponent(url.lastPathComponent)
+        try? FileManager.default.removeItem(at: kind == .libraries ? target : folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try FileManager.default.moveItem(at: copy, to: target)
+        filesChangedAt = .now
+    }
+
+    func removeExtras(_ urls: [URL]) {
+        for url in urls { try? FileManager.default.removeItem(at: url) }
+        filesChangedAt = .now
+    }
 
     /// Dateiname für Teilen und Export.
-    var exportFileName: String {
-        let safe = name.replacingOccurrences(of: "/", with: "-")
-        return "\(safe)_\(version)\(isSigned ? "_signed" : "").ipa"
+    func exportFileName(signed: Bool) -> String {
+        "\(displayName.replacingOccurrences(of: "/", with: "-"))_\(version)\(signed ? "_signed" : "").ipa"
     }
 }
 
@@ -192,7 +262,7 @@ final class InstalledApp {
     }
     var isExpired: Bool { expirationDate < .now }
     var iconURL: URL? {
-        sourceAppID.map { Paths.library.appendingPathComponent($0.uuidString).appendingPathComponent("icon.png") }
+        sourceAppID.map(LibraryApp.iconURL)
     }
 }
 
@@ -282,6 +352,13 @@ struct SignOptions: Codable, Equatable {
             return SignOptions()
         }
         return options
+    }
+
+    /// Gleiches Ergebnis beim Signieren; was danach geschieht, zählt nicht.
+    func signsLike(_ other: SignOptions) -> Bool {
+        var other = other
+        other.installAfterSigning = installAfterSigning
+        return self == other
     }
 
     func saveAsDefaults() {

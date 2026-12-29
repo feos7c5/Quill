@@ -1,5 +1,6 @@
-import SwiftUI
+import PhotosUI
 import SwiftData
+import SwiftUI
 
 struct AppIconView: View {
     let url: URL
@@ -25,7 +26,6 @@ struct LibraryView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \LibraryApp.addedAt, order: .reverse) private var apps: [LibraryApp]
 
-    @State private var showSigned = false
     @State private var searchText = ""
     @State private var showImporter = false
     @State private var isImporting = false
@@ -33,10 +33,9 @@ struct LibraryView: View {
 
     private var visible: [LibraryApp] {
         apps.filter { app in
-            app.isSigned == showSigned &&
-            (searchText.isEmpty
-             || app.name.localizedCaseInsensitiveContains(searchText)
-             || app.bundleID.localizedCaseInsensitiveContains(searchText))
+            searchText.isEmpty
+                || app.displayName.localizedCaseInsensitiveContains(searchText)
+                || app.bundleID.localizedCaseInsensitiveContains(searchText)
         }
     }
 
@@ -49,11 +48,15 @@ struct LibraryView: View {
                     HStack(spacing: 12) {
                         AppIconView(url: app.iconURL)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(app.name).font(.headline).lineLimit(1)
+                            Text(app.displayName).font(.headline).lineLimit(1)
                             Text(app.bundleID).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             Text("Version \(app.version) · \(app.size.fileSizeText)")
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
+                        }
+                        Spacer(minLength: 8)
+                        if app.signingState != .unsigned {
+                            SigningStateLabel(state: app.signingState).labelStyle(.iconOnly)
                         }
                     }
                 }
@@ -69,24 +72,13 @@ struct LibraryView: View {
             if isImporting {
                 ProgressView("Importiere …").padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
             } else if visible.isEmpty {
-                ContentUnavailableView(
-                    showSigned ? "Keine signierten Apps" : "Keine Apps",
-                    systemImage: "square.grid.2x2",
-                    description: Text(showSigned ? "Signierte Apps erscheinen hier." : "Eine IPA über + importieren.")
-                )
+                ContentUnavailableView("Keine Apps", systemImage: "square.grid.2x2",
+                                       description: Text("Eine IPA über + importieren."))
             }
         }
         .navigationTitle("Apps")
         .searchable(text: $searchText, prompt: "Name oder Bundle-ID")
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                Picker("Status", selection: $showSigned) {
-                    Text("Unsigniert").tag(false)
-                    Text("Signiert").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 240)
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("IPA importieren", systemImage: "plus") { showImporter = true }
             }
@@ -116,6 +108,75 @@ struct LibraryView: View {
     }
 }
 
+/// Ob die signierte Fassung noch zu IPA und Angaben passt.
+struct SigningStateLabel: View {
+    let state: SigningState
+
+    var body: some View {
+        switch state {
+        case .unsigned: Label("Unsigniert", systemImage: "seal").foregroundStyle(.secondary)
+        case .current: Label("Signiert", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
+        case .changed: Label("Geändert", systemImage: "arrow.triangle.2.circlepath").foregroundStyle(.orange)
+        case .expired: Label("Abgelaufen", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+        }
+    }
+}
+
+/// Name, Bundle-ID, Version und Icon, mit denen die App signiert wird.
+struct AppBaseDataSection: View {
+    @Bindable var app: LibraryApp
+
+    @State private var iconItem: PhotosPickerItem?
+    @State private var errorText: String?
+
+    var body: some View {
+        Section {
+            LabeledContent("Name") {
+                TextField(app.name, text: $app.options.displayName).multilineTextAlignment(.trailing)
+            }
+            LabeledContent("Bundle-ID") {
+                TextField(app.bundleID, text: $app.options.bundleID)
+                    .multilineTextAlignment(.trailing)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
+            LabeledContent("Version") {
+                TextField(app.version, text: $app.options.version).multilineTextAlignment(.trailing)
+            }
+            PhotosPicker(selection: $iconItem, matching: .images) {
+                Label("App-Icon ersetzen", systemImage: "photo")
+            }
+            .onChange(of: iconItem) { _, item in
+                guard let item else { return }
+                Task {
+                    do {
+                        guard let data = try await item.loadTransferable(type: Data.self), let image = UIImage(data: data),
+                              let png = image.pngData() else {
+                            throw AppError("Das gewählte Icon ist kein gültiges Bild.")
+                        }
+                        let file = try Paths.workDirectory("icon").appendingPathComponent("icon.png")
+                        try png.write(to: file)
+                        try app.add(.icon, from: file)
+                    } catch {
+                        errorText = error.localizedDescription
+                    }
+                    iconItem = nil
+                }
+            }
+            if !app.extras(.icon).isEmpty {
+                Button("Originales Icon verwenden", systemImage: "arrow.uturn.backward") {
+                    app.removeExtras(app.extras(.icon))
+                }
+            }
+        } header: {
+            Text("App")
+        } footer: {
+            Text("Leere Felder behalten den Originalwert.")
+        }
+        .messageAlert(message: $errorText)
+    }
+}
+
 struct AppDetailView: View {
     @Bindable var app: LibraryApp
 
@@ -140,22 +201,19 @@ struct AppDetailView: View {
                 HStack(spacing: 16) {
                     AppIconView(url: app.iconURL, size: 76)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(app.name).font(.title3.weight(.semibold))
+                        Text(app.displayName).font(.title3.weight(.semibold))
                         Text(app.bundleID).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
-                        Label(app.isSigned ? "Signiert" : "Unsigniert",
-                              systemImage: app.isSigned ? "checkmark.seal.fill" : "seal")
-                            .font(.caption)
-                            .foregroundStyle(app.isSigned ? Color.green : Color.secondary)
+                        SigningStateLabel(state: app.signingState).font(.caption)
                     }
                 }
                 .padding(.vertical, 4)
             }
 
             Section {
-                Button(app.isSigned ? "Erneut signieren" : "Signieren", systemImage: "signature") {
+                Button(app.signingState == .unsigned ? "Signieren" : "Neu signieren", systemImage: "signature") {
                     showSignSheet = true
                 }
-                if app.isSigned {
+                if app.signedAt != nil {
                     if isInstalling {
                         ProgressView(value: installProgress) { Text(installStatus).font(.subheadline) }
                     } else {
@@ -167,19 +225,28 @@ struct AppDetailView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                ShareLink(item: app.ipaURL, preview: SharePreview(app.exportFileName)) {
-                    Label("IPA teilen", systemImage: "square.and.arrow.up")
+                if app.signedAt != nil {
+                    ShareLink(item: app.signedURL, preview: SharePreview(app.exportFileName(signed: true))) {
+                        Label("Signierte IPA teilen", systemImage: "square.and.arrow.up")
+                    }
+                }
+                ShareLink(item: app.ipaURL, preview: SharePreview(app.exportFileName(signed: false))) {
+                    Label("Original teilen", systemImage: "square.and.arrow.up")
                 }
             }
 
+            AppBaseDataSection(app: app)
+
             Section("Details") {
-                LabeledContent("Version", value: app.version)
                 if !app.minimumOS.isEmpty {
                     LabeledContent("Mindestens iOS", value: app.minimumOS)
                 }
                 LabeledContent("Größe", value: app.size.fileSizeText)
                 if let certificateName = app.certificateName {
                     LabeledContent("Zertifikat", value: certificateName)
+                }
+                if let until = app.signedUntil {
+                    LabeledContent("Gültig bis", value: until.formatted(date: .abbreviated, time: .shortened))
                 }
                 LabeledContent("Hinzugefügt", value: app.addedAt.formatted(date: .abbreviated, time: .shortened))
             }
@@ -203,7 +270,7 @@ struct AppDetailView: View {
                 Button("Aus Apps löschen", systemImage: "trash", role: .destructive) { confirmDelete = true }
             }
         }
-        .navigationTitle(app.name)
+        .navigationTitle(app.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showSignSheet) {
             SignView(app: app)
@@ -238,7 +305,7 @@ struct AppDetailView: View {
             defer { isInstalling = false }
             do {
                 if device.isPaired {
-                    try await device.install(app.ipaURL) { fraction, message in
+                    try await device.install(app.signedURL) { fraction, message in
                         Task { @MainActor in
                             installProgress = fraction
                             if !message.isEmpty { installStatus = message }
@@ -246,7 +313,8 @@ struct AppDetailView: View {
                     }
                     didInstall = true
                 } else {
-                    try installer.install(ipaURL: app.ipaURL, bundleID: app.bundleID, version: app.version, title: app.name)
+                    let info = try IPAInspector.inspect(app.signedURL)
+                    try installer.install(ipaURL: app.signedURL, bundleID: info.bundleID, version: info.version, title: info.name)
                 }
             } catch {
                 errorText = error.localizedDescription

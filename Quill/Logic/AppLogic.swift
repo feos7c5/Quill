@@ -32,6 +32,36 @@ enum SetupStep {
     }
 }
 
+/// Was für eine App in LiveContainer ansteht. Ob sie dort noch liegt, erfährt Quill nicht.
+enum LiveContainerStep {
+    case install, update, open
+
+    static func next(sentAt: Date?, filesChangedAt: Date?) -> LiveContainerStep {
+        guard let sentAt else { return .install }
+        if let filesChangedAt, filesChangedAt > sentAt { return .update }
+        return .open
+    }
+}
+
+/// Befehle, die LiveContainer über sein URL-Schema annimmt.
+enum LiveContainerLink {
+    static let app = URL(string: "livecontainer://")!
+
+    /// LiveContainer lädt die IPA von dieser Adresse und installiert sie.
+    static func install(from ipa: URL) -> URL { link("install", "url", ipa.absoluteString) }
+
+    /// LiveContainer legt Apps unter `<Bundle-ID>.app` ab und startet sie über diesen Ordnernamen.
+    static func open(bundleID: String) -> URL { link("livecontainer-launch", "bundle-name", "\(bundleID).app") }
+
+    private static func link(_ command: String, _ name: String, _ value: String) -> URL {
+        var components = URLComponents()
+        components.scheme = "livecontainer"
+        components.host = command
+        components.queryItems = [URLQueryItem(name: name, value: value)]
+        return components.url!
+    }
+}
+
 /// Stand der signierten Fassung einer App in der Bibliothek.
 enum SigningState {
     case unsigned

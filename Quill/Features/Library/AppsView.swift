@@ -9,6 +9,7 @@ struct AppsView: View {
     @Environment(AppleAccountService.self) private var account
     @Environment(SigningPipeline.self) private var pipeline
     @Environment(RefreshService.self) private var refresher
+    @Environment(LiveContainerService.self) private var liveContainer
 
     @Query(sort: \LibraryApp.addedAt, order: .reverse) private var library: [LibraryApp]
     @Query(sort: \InstalledApp.expirationDate) private var installed: [InstalledApp]
@@ -40,7 +41,8 @@ struct AppsView: View {
                 Section { PipelineProgressView() }
             }
             if !visibleInstalled.isEmpty { installedSection }
-            if !visibleNew.isEmpty { newSection }
+            if !visibleGuests.isEmpty { librarySection("In LiveContainer", visibleGuests) }
+            if !visibleNew.isEmpty { librarySection("Noch nicht installiert", visibleNew) }
         }
         .overlay {
             if library.isEmpty && installed.isEmpty && busyText == nil {
@@ -173,10 +175,16 @@ struct AppsView: View {
 
     private var visibleInstalled: [InstalledApp] { installed.filter { matches($0.name, $0.bundleID) } }
 
-    private var visibleNew: [LibraryApp] {
+    /// Apps aus der Bibliothek, die nicht als eigene App installiert sind.
+    private var others: [LibraryApp] {
         let used = Set(installed.compactMap(\.sourceAppID))
         return library.filter { !used.contains($0.id) && matches($0.displayName, $0.bundleID) }
     }
+
+    private var visibleGuests: [LibraryApp] { others.filter(isGuest) }
+    private var visibleNew: [LibraryApp] { others.filter { !isGuest($0) } }
+
+    private func isGuest(_ app: LibraryApp) -> Bool { app.usesLiveContainer && app.liveContainerStep != .install }
 
     private func matches(_ name: String, _ bundleID: String) -> Bool {
         searchText.isEmpty || name.localizedCaseInsensitiveContains(searchText)
@@ -213,11 +221,11 @@ struct AppsView: View {
         }
     }
 
-    private var newSection: some View {
-        Section("Noch nicht installiert") {
-            ForEach(visibleNew) { app in
+    private func librarySection(_ title: LocalizedStringKey, _ apps: [LibraryApp]) -> some View {
+        Section(title) {
+            ForEach(apps) { app in
                 AppRow(name: app.displayName, iconURL: app.iconURL, source: app, detail: String(localized: "Version \(app.version)"),
-                       warns: false, isBusy: isRunning(app), action: AppRow.Action(title: "Installieren") { install(app) })
+                       warns: false, isBusy: isRunning(app), action: AppRow.Action(title: app.usesLiveContainer ? app.liveContainerStep.title : "Installieren") { install(app) })
                     .swipeActions(edge: .trailing) {
                         Button("Löschen", systemImage: "trash", role: .destructive) { AppLibrary.delete(app, context: context) }
                             .tint(.red)
@@ -253,9 +261,18 @@ struct AppsView: View {
     }
 
     private func install(_ app: LibraryApp) {
+        let inLiveContainer = app.usesLiveContainer && !installed.contains { $0.sourceAppID == app.id }
+        if inLiveContainer && !liveContainer.isInstalled {
+            sheet = .liveContainer
+            return
+        }
         Task {
             do {
-                try await pipeline.install(app, context: context)
+                if inLiveContainer {
+                    try await liveContainer.run(app)
+                } else {
+                    try await pipeline.install(app, context: context)
+                }
             } catch {
                 errorText = error.localizedDescription
             }

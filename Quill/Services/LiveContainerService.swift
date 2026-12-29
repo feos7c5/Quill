@@ -18,11 +18,75 @@ final class LiveContainerService {
 
     static let releaseAPI = URL(string: "https://api.github.com/repos/LiveContainer/LiveContainer/releases/latest")!
     static let assetName = "LiveContainer.ipa"
-    static let appURL = URL(string: "livecontainer://")!
 
     private(set) var latest: Release?
     private(set) var isLoading = false
     private(set) var downloadProgress: Double?
+
+    private static let port: UInt16 = 8444
+    @ObservationIgnored private var server: HTTPServer?
+    @ObservationIgnored private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+
+    // MARK: - Apps in LiveContainer
+
+    var isInstalled: Bool { UIApplication.shared.canOpenURL(LiveContainerLink.app) }
+
+    /// Führt den anstehenden Schritt aus: an LiveContainer übergeben oder dort öffnen.
+    func run(_ app: LibraryApp) async throws {
+        if app.liveContainerStep == .open {
+            try await open(LiveContainerLink.open(bundleID: app.bundleID))
+        } else {
+            try await handOver(app)
+        }
+    }
+
+    /// LiveContainer lädt die IPA von einem kleinen Server in Quill, erreichbar nur auf diesem iPhone.
+    /// Dafür läuft Quill im Hintergrund kurz weiter.
+    func handOver(_ app: LibraryApp) async throws {
+        stopServer()
+        // Zufälliger Pfad: Andere Apps auf dem iPhone sollen die IPA nicht erraten können.
+        let path = "/\(UUID().uuidString)/App.ipa"
+        let server = HTTPServer(port: Self.port, loopbackOnly: true, handler: Self.handler(path: path, ipa: app.ipaURL) {
+            Task { @MainActor in
+                app.sentToLiveContainerAt = .now
+                try? app.modelContext?.save()
+            }
+        })
+        try server.start()
+        self.server = server
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "quill.livecontainer") { [weak self] in
+            self?.stopServer()
+        }
+        do {
+            try await open(LiveContainerLink.install(from: URL(string: "http://127.0.0.1:\(Self.port)\(path)")!))
+        } catch {
+            stopServer()
+            throw error
+        }
+    }
+
+    /// Läuft auf der Server-Queue und darf deshalb nicht an den Main-Actor gebunden sein.
+    private nonisolated static func handler(path: String, ipa: URL, onFetch: @escaping () -> Void) -> HTTPServer.Handler {
+        { request in
+            guard request.path == path else { return .text("Not found", status: 404) }
+            if request.method == "GET" { onFetch() }
+            return .file(ipa)
+        }
+    }
+
+    private func open(_ url: URL) async throws {
+        guard await UIApplication.shared.open(url) else {
+            throw AppError("LiveContainer ließ sich nicht öffnen. Ist es installiert?")
+        }
+    }
+
+    private func stopServer() {
+        server?.stop()
+        server = nil
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
+    }
 
     // MARK: - Release
 

@@ -32,6 +32,23 @@ final class AppLogicTests: XCTestCase {
         XCTAssertNil(SetupStep.next(canSign: true, isPaired: true, isConnected: true))
     }
 
+    func testLiveContainerStep() {
+        let sent = Date(timeIntervalSince1970: 100)
+        XCTAssertEqual(LiveContainerStep.next(sentAt: nil, filesChangedAt: sent), .install)
+        XCTAssertEqual(LiveContainerStep.next(sentAt: sent, filesChangedAt: Date(timeIntervalSince1970: 50)), .open)
+        XCTAssertEqual(LiveContainerStep.next(sentAt: sent, filesChangedAt: Date(timeIntervalSince1970: 150)), .update)
+    }
+
+    func testLiveContainerLinksKeepTheirValue() throws {
+        func value(_ url: URL) -> String? { URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value }
+        let ipa = try XCTUnwrap(URL(string: "http://127.0.0.1:8444/ABC-1/App.ipa"))
+        let install = LiveContainerLink.install(from: ipa)
+        XCTAssertEqual(install.host, "install")
+        XCTAssertEqual(value(install), ipa.absoluteString)
+        let open = LiveContainerLink.open(bundleID: "com.example.app")
+        XCTAssertEqual(open.absoluteString, "livecontainer://livecontainer-launch?bundle-name=com.example.app.app")
+    }
+
     func testSigningStateNoticesChanges() {
         let signed = Date(timeIntervalSince1970: 100), now = Date(timeIntervalSince1970: 200)
         func state(signedAt: Date? = signed, expires: Double = 300, changed: Double? = nil, same: Bool = true) -> SigningState {

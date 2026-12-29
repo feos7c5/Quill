@@ -22,6 +22,16 @@ struct AppIconView: View {
     }
 }
 
+extension LiveContainerStep {
+    var title: LocalizedStringKey {
+        switch self {
+        case .install: "Installieren"
+        case .update: "Aktualisieren"
+        case .open: "Öffnen"
+        }
+    }
+}
+
 /// Ob die signierte Fassung noch zu IPA und Angaben passt.
 struct SigningStateLabel: View {
     let state: SigningState
@@ -98,9 +108,11 @@ struct AppDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(SigningPipeline.self) private var pipeline
     @Environment(RefreshService.self) private var refresher
+    @Environment(LiveContainerService.self) private var liveContainer
     @Query private var allInstalled: [InstalledApp]
 
     @State private var showOptions = false
+    @State private var showLiveContainer = false
     @State private var libraries: [String]?
     @State private var isLoadingLibraries = false
     @State private var confirmDelete = false
@@ -117,21 +129,33 @@ struct AppDetailView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(app.displayName).font(.title3.weight(.semibold))
                         Text(app.bundleID).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
-                        SigningStateLabel(state: app.signingState).font(.caption)
+                        if !inLiveContainer { SigningStateLabel(state: app.signingState).font(.caption) }
                     }
                 }
                 .padding(.vertical, 4)
             }
 
-            Section {
-                Button(actionTitle, systemImage: installed == nil ? "arrow.down.app" : "arrow.clockwise", action: signAndInstall)
+            if installed == nil && app.canUseLiveContainer {
+                Section {
+                    Picker("Installieren als", selection: $app.usesLiveContainer) {
+                        Text("Eigene App").tag(false)
+                        Text("In LiveContainer").tag(true)
+                    }
                     .disabled(pipeline.isRunning)
-                if pipeline.sourceID == app.id { PipelineProgressView() }
-                Button("Signieroptionen", systemImage: "slider.horizontal.3") { showOptions = true }
-                    .disabled(pipeline.isRunning)
+                }
             }
 
-            AppBaseDataSection(app: app)
+            if inLiveContainer {
+                Section {
+                    Button(app.liveContainerStep.title, systemImage: "square.stack.3d.up") { useLiveContainer { try await liveContainer.run(app) } }
+                    if app.liveContainerStep == .open {
+                        Button("Erneut übergeben", systemImage: "arrow.clockwise") { useLiveContainer { try await liveContainer.handOver(app) } }
+                    }
+                }
+            } else {
+                signingSection
+                AppBaseDataSection(app: app)
+            }
 
             Section("Details") {
                 if !app.minimumOS.isEmpty {
@@ -183,6 +207,7 @@ struct AppDetailView: View {
         .navigationTitle(app.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showOptions) { SignView(app: app) }
+        .sheet(isPresented: $showLiveContainer) { LiveContainerView() }
         .removeAppAlert($removing, errorText: $errorText)
         .alert("„\(app.name)“ löschen?", isPresented: $confirmDelete) {
             Button("Abbrechen", role: .cancel) {}
@@ -198,6 +223,28 @@ struct AppDetailView: View {
             }
         }
         .messageAlert(message: $errorText)
+    }
+
+    private var inLiveContainer: Bool { installed == nil && app.usesLiveContainer }
+
+    private var signingSection: some View {
+        Section {
+            Button(actionTitle, systemImage: installed == nil ? "arrow.down.app" : "arrow.clockwise", action: signAndInstall)
+                .disabled(pipeline.isRunning)
+            if pipeline.sourceID == app.id { PipelineProgressView() }
+            Button("Signieroptionen", systemImage: "slider.horizontal.3") { showOptions = true }
+                .disabled(pipeline.isRunning)
+        }
+    }
+
+    private func useLiveContainer(_ action: @escaping () async throws -> Void) {
+        guard liveContainer.isInstalled else {
+            showLiveContainer = true
+            return
+        }
+        Task {
+            do { try await action() } catch { errorText = error.localizedDescription }
+        }
     }
 
     private var actionTitle: LocalizedStringKey {

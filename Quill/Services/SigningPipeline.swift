@@ -21,7 +21,7 @@ struct SigningInput {
 @MainActor
 @Observable
 final class SigningPipeline {
-    static let liveContainerBundleID = "com.kdt.livecontainer"
+    nonisolated static let liveContainerBundleID = "com.kdt.livecontainer"
 
     private(set) var isRunning = false
     private(set) var progress: Double = 0

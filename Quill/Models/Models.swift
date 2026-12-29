@@ -126,6 +126,10 @@ final class LibraryApp {
     var signedUntil: Date?
     /// Letzte Änderung an IPA, Icon, Bibliotheken oder Entitlements.
     var filesChangedAt: Date?
+    /// In LiveContainer statt als eigene App installieren.
+    var usesLiveContainer: Bool = false
+    /// Wann LiveContainer die IPA zuletzt abgeholt hat.
+    var sentToLiveContainerAt: Date?
 
     init(id: UUID, info: IPAInfo) {
         self.id = id
@@ -149,7 +153,17 @@ final class LibraryApp {
                    sameOptions: signed.map { $0.signsLike(options) } ?? true)
     }
 
+    var liveContainerStep: LiveContainerStep {
+        .next(sentAt: sentToLiveContainerAt, filesChangedAt: filesChangedAt)
+    }
+
+    /// LiveContainer und Quill selbst laufen nur als eigene App.
+    var canUseLiveContainer: Bool {
+        bundleID != SigningPipeline.liveContainerBundleID && Bundle.main.bundleIdentifier?.hasPrefix(bundleID) != true
+    }
+
     var displayName: String {
+        if usesLiveContainer { return self.name } // LiveContainer bekommt die unveränderte IPA.
         let name = options.displayName.trimmed
         return name.isEmpty ? self.name : name
     }

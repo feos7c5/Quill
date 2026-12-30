@@ -92,8 +92,9 @@ final class RefreshService {
     static func registerBackgroundTask() {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: nil) { task in
             let work = Task { @MainActor in
-                let summary = await AppServices.shared.refreshApps(onlyDue: true, interactive: false)
+                // Zuerst den nächsten Lauf planen: iOS kann diesen abbrechen, und Quill beendet sich, wenn es sich selbst erneuert.
                 scheduleBackgroundRefresh()
+                let summary = await AppServices.shared.refreshApps(onlyDue: true, interactive: false)
                 task.setTaskCompleted(success: summary.failures.isEmpty)
             }
             task.expirationHandler = { work.cancel() }

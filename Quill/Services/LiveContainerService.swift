@@ -126,8 +126,6 @@ final class LiveContainerService {
         }
         return try await AppLibrary.importIPA(from: temporary, move: true, expecting: SigningPipeline.liveContainerBundleID, context: context)
     }
-        return try await AppLibrary.importIPA(from: ipa, move: true, context: context)
-    }
 
     /// Übergabe-Adresse von LiveContainer (wie bei SideStore): `livecontainer://certificate?cert=<Base64>&password=<Passwort>`.
     /// LiveContainer speichert Zertifikat und Passwort dann selbst, ohne Dateiauswahl.

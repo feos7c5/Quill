@@ -31,6 +31,7 @@ final class AppServices {
         }
         pipeline = SigningPipeline(device: device, account: account, ota: installer)
         AppLibrary.mergeSignedCopies(context: container.mainContext)
+        AppLibrary.adoptNewerDuplicates(context: container.mainContext)
     }
 
     var context: ModelContext { container.mainContext }

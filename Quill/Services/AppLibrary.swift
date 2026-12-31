@@ -109,9 +109,12 @@ enum AppLibrary {
         }.value
 
         let bundleID = info.bundleID
-        let existing = try context.fetch(FetchDescriptor<LibraryApp>(
+        let matches = try context.fetch(FetchDescriptor<LibraryApp>(
             predicate: #Predicate { $0.bundleID == bundleID }, sortBy: [SortDescriptor(\.addedAt, order: .reverse)]
-        )).first
+        ))
+        // Bei mehreren Einträgen den der installierten App, damit sie die neue IPA bemerkt.
+        let used = Set(try context.fetch(FetchDescriptor<InstalledApp>()).compactMap(\.sourceAppID))
+        let existing = matches.first { used.contains($0.id) } ?? matches.first
         let app = existing ?? LibraryApp(id: UUID(), info: info)
         let target = app.ipaURL
         if existing != nil {
@@ -181,6 +184,31 @@ enum AppLibrary {
             context.delete(copy)
         }
         try? context.save()
+    }
+
+    /// Früher bekam jede neue IPA einen eigenen Eintrag, und die installierte App hing am alten.
+    /// Übernimmt die neuere IPA in den Eintrag der installierten App.
+    @MainActor
+    static func adoptNewerDuplicates(context: ModelContext) {
+        let apps = (try? context.fetch(FetchDescriptor<LibraryApp>(sortBy: [SortDescriptor(\.addedAt, order: .reverse)]))) ?? []
+        var used = Set(((try? context.fetch(FetchDescriptor<InstalledApp>())) ?? []).compactMap(\.sourceAppID))
+        for app in apps where used.contains(app.id) {
+            guard let newer = apps.first(where: {
+                $0.bundleID == app.bundleID && !used.contains($0.id) && !$0.usesLiveContainer && $0.addedAt > app.addedAt
+            }) else { continue }
+            guard (try? FileManager.default.replaceItemAt(app.ipaURL, withItemAt: newer.ipaURL)) != nil else { continue }
+            let icon = "icon.png"
+            _ = try? FileManager.default.replaceItemAt(app.directory.appendingPathComponent(icon),
+                                                       withItemAt: newer.directory.appendingPathComponent(icon))
+            app.name = newer.name
+            app.version = newer.version
+            app.minimumOS = newer.minimumOS
+            app.size = newer.size
+            app.addedAt = newer.addedAt
+            app.filesChangedAt = .now
+            used.insert(newer.id)
+            delete(newer, context: context)
+        }
     }
 
     @MainActor

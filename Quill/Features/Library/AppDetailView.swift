@@ -5,6 +5,8 @@ import SwiftUI
 struct AppIconView: View {
     let url: URL
     var size: CGFloat = 52
+    /// Das Bild kann sich unter gleicher Adresse ändern; erst dieser Wert lässt SwiftUI es neu laden.
+    var changedAt: Date?
 
     var body: some View {
         Group {
@@ -119,17 +121,33 @@ struct AppDetailView: View {
     @State private var removing: InstalledApp?
     @State private var errorText: String?
 
-    private var installed: InstalledApp? { allInstalled.first { $0.sourceAppID == app.id } }
+    /// Die installierte Fassung; bei mehreren die mit der eingestellten Bundle-ID.
+    private var installed: InstalledApp? {
+        let copies = allInstalled.filter { $0.sourceAppID == app.id }
+        return copies.first { $0.options.bundleID == app.options.bundleID } ?? copies.first
+    }
+
+    /// Eine andere Bundle-ID ergibt eine zusätzliche App.
+    private var installsNewApp: Bool {
+        guard let installed else { return true }
+        return app.optionsData != nil && installed.options.bundleID != app.options.bundleID
+    }
+
+    private var state: SigningState {
+        guard let installed, !installsNewApp else { return app.signingState }
+        if installed.isOutdated(by: app) { return .changed }
+        return installed.isExpired ? .expired : .current
+    }
 
     var body: some View {
         List {
             Section {
                 HStack(spacing: 16) {
-                    AppIconView(url: app.iconURL, size: 76)
+                    AppIconView(url: app.iconURL, size: 76, changedAt: app.filesChangedAt)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(app.displayName).font(.title3.weight(.semibold))
                         Text(app.bundleID).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
-                        if !inLiveContainer { SigningStateLabel(state: app.signingState).font(.caption) }
+                        if !inLiveContainer { SigningStateLabel(state: state).font(.caption) }
                     }
                 }
                 .padding(.vertical, 4)
@@ -229,7 +247,7 @@ struct AppDetailView: View {
 
     private var signingSection: some View {
         Section {
-            Button(actionTitle, systemImage: installed == nil ? "arrow.down.app" : "arrow.clockwise", action: signAndInstall)
+            Button(actionTitle, systemImage: installsNewApp ? "arrow.down.app" : "arrow.clockwise", action: signAndInstall)
                 .disabled(pipeline.isRunning)
             if pipeline.sourceID == app.id { PipelineProgressView() }
             Button("Signieroptionen", systemImage: "slider.horizontal.3") { showOptions = true }
@@ -248,13 +266,13 @@ struct AppDetailView: View {
     }
 
     private var actionTitle: LocalizedStringKey {
-        if installed == nil { return "Installieren" }
-        return app.signingState == .changed ? "Neu signieren" : "Erneuern"
+        if installsNewApp { return "Installieren" }
+        return state == .changed ? "Neu signieren" : "Erneuern"
     }
 
     private func signAndInstall() {
         Task {
-            if let installed, app.signingState != .changed {
+            if let installed, !installsNewApp {
                 await refresher.refresh(installed, pipeline: pipeline, context: context)
                 errorText = refresher.lastError
             } else {

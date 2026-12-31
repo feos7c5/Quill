@@ -196,11 +196,12 @@ struct AppsView: View {
             ForEach(visibleInstalled) { app in
                 let source = library.first { $0.id == app.sourceAppID }
                 AppRow(name: app.name, iconURL: source?.iconURL, source: source,
-                       detail: installedDetail(app, source), warns: source?.signingState == .changed || isDue(app),
+                       detail: installedDetail(app, source), warns: isOutdated(app, source) || isDue(app),
                        isBusy: refresher.refreshing.contains(app.id) || isRunning(source),
                        action: installedAction(app, source))
-                    .swipeActions(edge: .trailing) {
-                        Button("Entfernen", systemImage: "trash", role: .destructive) { removing = app }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        // Ohne `role: .destructive`: Damit blendet iOS die Zeile schon vor der Rückfrage aus.
+                        Button("Entfernen", systemImage: "trash") { removing = app }
                             .tint(.red)
                     }
                     .swipeActions(edge: .leading) {
@@ -226,7 +227,7 @@ struct AppsView: View {
             ForEach(apps) { app in
                 AppRow(name: app.displayName, iconURL: app.iconURL, source: app, detail: String(localized: "Version \(app.version)"),
                        warns: false, isBusy: isRunning(app), action: AppRow.Action(title: app.usesLiveContainer ? app.liveContainerStep.title : "Installieren") { install(app) })
-                    .swipeActions(edge: .trailing) {
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button("Löschen", systemImage: "trash", role: .destructive) { AppLibrary.delete(app, context: context) }
                             .tint(.red)
                     }
@@ -238,19 +239,27 @@ struct AppsView: View {
         pipeline.isRunning && source != nil && pipeline.sourceID == source?.id
     }
 
+    private func isOutdated(_ app: InstalledApp, _ source: LibraryApp?) -> Bool {
+        source.map(app.isOutdated) ?? false
+    }
+
     private func isDue(_ app: InstalledApp) -> Bool {
         app.expirationDate < .now.addingTimeInterval(Double(RefreshService.dueWithinDays) * 86_400)
     }
 
     private func installedDetail(_ app: InstalledApp, _ source: LibraryApp?) -> String {
-        if source?.signingState == .changed { return String(localized: "Geändert") }
+        if let source, isOutdated(app, source) {
+            let next = app.nextOptions(from: source).version.trimmed
+            let version = next.isEmpty ? source.version : next
+            return version == app.version ? String(localized: "Geändert") : String(localized: "Version \(app.version) → \(version)")
+        }
         let rest = app.isExpired ? String(localized: "Abgelaufen") : daysLeftText(app.daysLeft)
         return isDue(app) ? rest : "Version \(app.version) · \(rest)"
     }
 
     /// Nur was gerade nötig ist; sonst bleibt die Zeile ohne Knopf.
     private func installedAction(_ app: InstalledApp, _ source: LibraryApp?) -> AppRow.Action? {
-        if let source, source.signingState == .changed { return AppRow.Action(title: "Neu signieren") { install(source) } }
+        if isOutdated(app, source) { return AppRow.Action(title: "Neu signieren") { refresh(app) } }
         return isDue(app) ? AppRow.Action(title: "Erneuern") { refresh(app) } : nil
     }
 
@@ -348,7 +357,7 @@ private struct AppRow: View {
 
     private var content: some View {
         HStack(spacing: 12) {
-            AppIconView(url: iconURL ?? URL(fileURLWithPath: "/"), size: 46)
+            AppIconView(url: iconURL ?? URL(fileURLWithPath: "/"), size: 46, changedAt: source?.filesChangedAt)
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).lineLimit(1)
                 Text(isBusy ? pipeline.status : detail)

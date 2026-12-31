@@ -153,19 +153,26 @@ final class SigningPipeline {
             let installed = try record(
                 name: prepared.name, bundleID: bundleID, originalBundleID: input.source.bundleID, version: prepared.version,
                 teamID: teamID, method: input.method, identityID: identityID, source: input.source,
-                options: input.options, isLiveContainer: isLiveContainer, expiration: expiration, context: context
+                options: input.options, isLiveContainer: isLiveContainer, signedAt: startedAt, expiration: expiration, context: context
             )
             RefreshService.scheduleReminder(for: installed)
             WidgetPublisher.publish()
             return installed
         }
         // Ersetzt Quill sich selbst, beendet iOS Quill dabei: vorher speichern. Scheitert die Installation,
-        // berichtigt `AppServices.updateOwnEntry()` den Eintrag.
-        if bundleID == Bundle.main.bundleIdentifier { _ = try save() }
+        // gilt er wieder als veraltet; das Ablaufdatum berichtigt `AppServices.updateOwnEntry()`.
+        let own = bundleID == Bundle.main.bundleIdentifier ? try save() : nil
 
         if device.isPaired {
-            try await device.install(installTarget) { [weak self] fraction, message in
-                Task { @MainActor in self?.step(0.65 + 0.35 * fraction, message) }
+            do {
+                try await device.install(installTarget) { [weak self] fraction, message in
+                    Task { @MainActor in self?.step(0.65 + 0.35 * fraction, message) }
+                }
+            } catch {
+                own?.refreshedAt = .distantPast
+                own?.version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? prepared.version
+                try? context.save()
+                throw error
             }
         } else if ota.isConfigured {
             // Ohne Kopplung über itms-services. Klappt, wenn dieses iPhone im Profil registriert ist;
@@ -188,7 +195,7 @@ final class SigningPipeline {
               let source = try context.fetch(FetchDescriptor<LibraryApp>(predicate: #Predicate { $0.id == sourceID })).first else {
             throw AppError("Die ursprüngliche IPA von „\(app.name)“ ist nicht mehr in der Bibliothek. Bitte erneut importieren und signieren.")
         }
-        try await run(SigningInput(source: source, options: app.options, method: method(for: app, context: context, interactive: interactive)),
+        try await run(SigningInput(source: source, options: app.nextOptions(from: source), method: method(for: app, context: context, interactive: interactive)),
                       context: context)
     }
 
@@ -241,7 +248,7 @@ final class SigningPipeline {
 
     private func record(name: String, bundleID: String, originalBundleID: String, version: String, teamID: String,
                         method: SigningMethod, identityID: UUID?, source: LibraryApp, options: SignOptions,
-                        isLiveContainer: Bool, expiration: Date, context: ModelContext) throws -> InstalledApp {
+                        isLiveContainer: Bool, signedAt: Date, expiration: Date, context: ModelContext) throws -> InstalledApp {
         let kind: SigningMethodKind
         switch method {
         case .account: kind = .account
@@ -258,7 +265,6 @@ final class SigningPipeline {
             app.identityID = identityID
             app.sourceAppID = source.id
             app.optionsData = try? JSONEncoder().encode(options)
-            app.refreshedAt = .now
             app.expirationDate = expiration
         } else {
             app = InstalledApp(name: name, bundleID: bundleID, originalBundleID: originalBundleID, version: version,
@@ -266,6 +272,7 @@ final class SigningPipeline {
                                options: options, isLiveContainer: isLiveContainer, expirationDate: expiration)
             context.insert(app)
         }
+        app.refreshedAt = signedAt
         try context.save()
         return app
     }

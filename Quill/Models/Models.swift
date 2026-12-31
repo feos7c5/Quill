@@ -245,6 +245,7 @@ final class InstalledApp {
     var optionsData: Data?
     var isLiveContainer: Bool
     var installedAt: Date
+    /// Beginn des Signierens der installierten Fassung.
     var refreshedAt: Date
     var expirationDate: Date
 
@@ -275,6 +276,19 @@ final class InstalledApp {
         max(0, Calendar.current.dateComponents([.day], from: .now, to: expirationDate).day ?? 0)
     }
     var isExpired: Bool { expirationDate < .now }
+
+    /// Angaben für das nächste Signieren: die aktuellen aus der Bibliothek. Mit anderer Bundle-ID entstünde
+    /// eine zweite App; dann gelten weiter die, mit denen diese hier installiert wurde.
+    func nextOptions(from source: LibraryApp) -> SignOptions {
+        source.optionsData != nil && source.options.bundleID == options.bundleID ? source.options : options
+    }
+
+    /// Weicht die App auf dem iPhone von IPA oder Angaben in der Bibliothek ab?
+    func isOutdated(by source: LibraryApp) -> Bool {
+        SigningState.of(signedAt: refreshedAt, expires: nil, filesChangedAt: source.filesChangedAt,
+                        sameOptions: options.signsLike(nextOptions(from: source))) == .changed
+    }
+
     var iconURL: URL? {
         sourceAppID.map(LibraryApp.iconURL)
     }

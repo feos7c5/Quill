@@ -7,6 +7,8 @@ struct WidgetSnapshot: Codable, Equatable {
         let name: String
         let bundleID: String
         let expiration: Date
+        /// Änderungsdatum des Icons, damit ein neues Icon das Widget aktualisiert.
+        var iconDate: Date?
         var id: String { bundleID }
 
         func daysLeft(at date: Date = .now) -> Int {
@@ -15,12 +17,9 @@ struct WidgetSnapshot: Codable, Equatable {
     }
 
     var apps: [App]
-    var updatedAt: Date
     var deviceReady: Bool
-    var signerReady: Bool
-    var lastError: String?
 
-    static let empty = WidgetSnapshot(apps: [], updatedAt: .distantPast, deviceReady: false, signerReady: false)
+    static let empty = WidgetSnapshot(apps: [], deviceReady: false)
 
     /// App-Group-Kennung aus der Info.plist (`QuillAppGroup`, gesetzt aus der Build-Einstellung `APP_GROUP`).
     static var groupID: String? {

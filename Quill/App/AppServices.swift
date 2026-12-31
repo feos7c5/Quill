@@ -19,8 +19,8 @@ final class AppServices {
     let liveContainer = LiveContainerService()
     let pipeline: SigningPipeline
 
+    /// Räumt zuerst Reste abgebrochener Vorgänge weg, z. B. nachdem Quill sich selbst ersetzt hat.
     private init() {
-        // Reste abgebrochener Vorgänge, z. B. nachdem Quill sich selbst ersetzt hat.
         try? FileManager.default.removeItem(at: Paths.temporary)
         Core.start()
         do {
@@ -30,8 +30,6 @@ final class AppServices {
             fatalError("Datenbank konnte nicht geöffnet werden: \(error)")
         }
         pipeline = SigningPipeline(device: device, account: account, ota: installer)
-        AppLibrary.mergeSignedCopies(context: container.mainContext)
-        AppLibrary.adoptNewerDuplicates(context: container.mainContext)
     }
 
     var context: ModelContext { container.mainContext }
@@ -60,16 +58,16 @@ final class AppServices {
         (try? context.fetch(FetchDescriptor<InstalledApp>(sortBy: [SortDescriptor(\.expirationDate)]))) ?? []
     }
 
-    /// Verbindet sich mit dem iPhone und nimmt Apps aus der Liste, die dort gelöscht wurden.
+    /// Verbindet sich mit dem iPhone und nimmt Apps aus der Liste, die dort gelöscht wurden. Geprüft werden nur
+    /// Einträge, die es vor der Abfrage schon gab; während einer Installation gar keine.
     func syncWithDevice() async {
         updateOwnEntry()
         await device.refresh()
         defer { WidgetPublisher.publish() }
-        // Nur Einträge prüfen, die es vor der Abfrage schon gab; während einer Installation gar nicht.
         let known = Set(installedApps().map(\.bundleID))
         guard device.isReady, !known.isEmpty, !pipeline.isRunning else { return }
         do {
-            let onDevice = Set(try await device.installedApps().map(\.bundleId))
+            let onDevice = Set(try await device.installedApps())
             guard !pipeline.isRunning else { return }
             let deleted = DeletedApps.find(known: known, onDevice: onDevice, own: Bundle.main.bundleIdentifier)
             for app in installedApps() where deleted.contains(app.bundleID) {
@@ -92,21 +90,20 @@ final class AppServices {
         RefreshService.scheduleReminder(for: own)
     }
 
-    /// Erneuert Apps für die Oberfläche, Kurzbefehle, Widget und Hintergrund.
+    /// Erneuert Apps für die Oberfläche, Kurzbefehle, Widget und Hintergrund. Gleicht vorher ab, damit Quill keine
+    /// gelöschte App neu installiert.
     /// - Parameters:
     ///   - onlyDue: nur Apps, die innerhalb von `withinDays` Tagen ablaufen
     ///   - interactive: false = keine 2FA-Dialoge, bei Bedarf sofort abbrechen
     @discardableResult
     func refreshApps(onlyDue: Bool, withinDays: Int = RefreshService.dueWithinDays,
                      interactive: Bool) async -> RefreshSummary {
-        // Zusätzliche Hintergrundzeit, falls der Kurzbefehl Quill nicht in den Vordergrund holt.
         let background = BackgroundTime(name: "Quill-Refresh")
         defer { background.end() }
 
         let limit = Date.now.addingTimeInterval(Double(withinDays) * 86_400)
         func due() -> [InstalledApp] { installedApps().filter { !onlyDue || $0.expirationDate < limit } }
 
-        // Erst abgleichen, damit Quill keine gelöschte App neu installiert.
         if !due().isEmpty { await syncWithDevice() }
         let apps = due()
         guard !apps.isEmpty else {
@@ -140,9 +137,12 @@ final class AppServices {
 final class BackgroundTime {
     private var identifier: UIBackgroundTaskIdentifier = .invalid
 
-    init(name: String) {
+    init(name: String, onExpire: @escaping @MainActor () -> Void = {}) {
         identifier = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
-            MainActor.assumeIsolated { self?.end() }
+            MainActor.assumeIsolated {
+                onExpire()
+                self?.end()
+            }
         }
     }
 

@@ -3,63 +3,65 @@ import QuillCore
 
 /// Dünne Brücke zum Rust-Kern (QuillCore.xcframework).
 ///
-/// Alle Kernfunktionen blockieren; die Methoden hier laufen deshalb auf einem
+/// Alle Kernfunktionen blockieren; `run` und `perform` laufen deshalb auf einem
 /// Hintergrund-Thread. Die Antwort ist immer `{"ok": …, "data"|"error": …}`.
 enum Core {
-    struct Failure: LocalizedError {
-        let message: String
-        var errorDescription: String? { message }
+    typealias Pointer = UnsafeMutablePointer<CChar>
+
+    private struct Response<T: Decodable>: Decodable {
+        let ok: Bool
+        let data: T?
+        let error: String?
+        let detail: String?
+    }
+
+    private struct Ignored: Decodable {
+        init(from decoder: Decoder) throws {}
     }
 
     /// Einmal beim App-Start.
     static func start() {
         CoreVault.restoreIfMissing()
-        _ = try? decodeRaw(Paths.core.path.withCString { sc_init($0) })
+        try? check(Paths.core.path.withCString { sc_init($0) })
     }
 
     /// Führt einen blockierenden Kernaufruf im Hintergrund aus und dekodiert `data`.
-    static func run<T: Decodable & Sendable>(_ type: T.Type = T.self,
-                                             _ call: @escaping @Sendable () -> UnsafeMutablePointer<CChar>?) async throws -> T {
-        try await Task.detached(priority: .userInitiated) {
-            try decode(T.self, call())
-        }.value
+    static func run<T: Decodable & Sendable>(_ type: T.Type = T.self, _ call: @escaping @Sendable () -> Pointer?) async throws -> T {
+        try await Task.detached(priority: .userInitiated) { try now(T.self, call()) }.value
     }
 
     /// Wie `run`, für Aufrufe, deren Ergebnis nicht gebraucht wird.
-    static func perform(_ call: @escaping @Sendable () -> UnsafeMutablePointer<CChar>?) async throws {
-        _ = try await run(Ignored.self, call)
+    static func perform(_ call: @escaping @Sendable () -> Pointer?) async throws {
+        try await Task.detached(priority: .userInitiated) { try check(call()) }.value
     }
 
     /// Synchron, für schnelle Aufrufe ohne Netzwerk (Kopplungsstand, CSR, p12).
-    static func now<T: Decodable>(_ type: T.Type = T.self, _ pointer: UnsafeMutablePointer<CChar>?) throws -> T {
-        try decode(T.self, pointer)
+    static func now<T: Decodable>(_ type: T.Type = T.self, _ pointer: Pointer?) throws -> T {
+        guard let data = try response(T.self, pointer) else { throw AppError("Unlesbare Antwort des Kerns.") }
+        return data
     }
 
-    static func decode<T: Decodable>(_ type: T.Type, _ pointer: UnsafeMutablePointer<CChar>?) throws -> T {
-        let data = try decodeRaw(pointer)
-        do {
-            return try JSONDecoder.core.decode(T.self, from: data)
-        } catch {
-            throw Failure(message: String(localized: "Unerwartete Antwort des Kerns: \(error.localizedDescription)"))
-        }
+    /// Wie `now`, ohne Ergebnis.
+    static func check(_ pointer: Pointer?) throws {
+        _ = try response(Ignored.self, pointer)
     }
 
-    /// Gibt den Zeiger frei und liefert `data` als JSON-Bytes.
-    private static func decodeRaw(_ pointer: UnsafeMutablePointer<CChar>?) throws -> Data {
-        guard let pointer else { throw Failure(message: String(localized: "Der Kern hat nicht geantwortet.")) }
+    /// Dekodiert die Antwort und gibt den Zeiger frei.
+    private static func response<T: Decodable>(_ type: T.Type, _ pointer: Pointer?) throws -> T? {
+        guard let pointer else { throw AppError("Der Kern hat nicht geantwortet.") }
         defer { sc_string_free(pointer) }
-        let text = Data(String(cString: pointer).utf8)
-        guard let object = try JSONSerialization.jsonObject(with: text) as? [String: Any] else {
-            throw Failure(message: String(localized: "Unlesbare Antwort des Kerns."))
+        let response: Response<T>
+        do {
+            response = try JSONDecoder.core.decode(Response<T>.self, from: Data(bytes: pointer, count: strlen(pointer)))
+        } catch {
+            throw AppError("Unerwartete Antwort des Kerns: \(error.localizedDescription)")
         }
-        if object["ok"] as? Bool != true {
-            let message = object["error"] as? String ?? "Unknown error."
-            let detail = object["detail"] as? String
-            AppLog.write("Core error: \(message)\(detail.map { " · \($0)" } ?? "")")
-            throw Failure(message: localized(message, detail: detail))
+        guard response.ok else {
+            let message = response.error ?? "Unknown error."
+            AppLog.write("Core error: \(message)\(response.detail.map { " · \($0)" } ?? "")")
+            throw AppError(verbatim: localized(message, detail: response.detail))
         }
-        let payload = object["data"] ?? NSNull()
-        return try JSONSerialization.data(withJSONObject: payload, options: [.fragmentsAllowed])
+        return response.data
     }
 
     /// Meldungen des Kerns sind feste englische Sätze; die Übersetzung steht in `Core.xcstrings`.
@@ -68,10 +70,6 @@ enum Core {
         let text = Bundle.main.localizedString(forKey: message, value: message, table: "Core")
         guard let detail, !detail.isEmpty else { return text }
         return "\(text) (\(ErrorDetail.brief(detail)))"
-    }
-
-    struct Ignored: Decodable, Sendable {
-        init(from decoder: Decoder) throws {}
     }
 }
 
@@ -82,8 +80,6 @@ extension JSONDecoder {
         return decoder
     }()
 }
-
-// MARK: - Fortschritt
 
 /// Hält einen Swift-Closure für den C-Fortschrittsrückruf am Leben.
 final class CoreProgress: @unchecked Sendable {
@@ -103,8 +99,6 @@ final class CoreProgress: @unchecked Sendable {
     }
 }
 
-// MARK: - Antworttypen
-
 struct PairAdvert: Decodable, Sendable {
     let port: UInt16
     let name: String
@@ -116,7 +110,6 @@ struct PairSnapshot: Decodable, Sendable {
     struct Peer: Decodable, Sendable {
         let udid: String
         let name: String?
-        let model: String?
     }
     let phase: String
     let message: String
@@ -126,32 +119,17 @@ struct PairSnapshot: Decodable, Sendable {
     let running: Bool
 }
 
-struct DeviceInfo: Decodable, Sendable, Equatable {
+struct DeviceInfo: Decodable, Sendable {
     let udid: String?
     let name: String?
-    let model: String?
-    let productVersion: String?
-    let developerMode: Bool?
-}
-
-struct DeviceApp: Decodable, Sendable {
-    let bundleId: String
-    let name: String?
-    let version: String?
-    let signer: String?
 }
 
 struct AccountTeam: Decodable, Sendable, Hashable, Identifiable {
     let id: String
     let name: String?
     let type: String?
-    let status: String?
 
     var displayName: String { name ?? id }
-    /// Kostenlose Teams heißen bei Apple „Personal Team“ / Typ „Individual“ ohne Programm.
-    var isFree: Bool {
-        (type ?? "").localizedCaseInsensitiveContains("free") || (name ?? "").localizedCaseInsensitiveContains("personal")
-    }
 }
 
 struct AccountStatus: Decodable, Sendable {
@@ -165,9 +143,7 @@ struct AccountStatus: Decodable, Sendable {
 }
 
 struct AccountSignResult: Decodable, Sendable {
-    let appPath: String
-    let bundleId: String?
-    let special: String?
+    let bundleId: String
 }
 
 struct AppIDQuota: Decodable, Sendable {
@@ -187,16 +163,9 @@ struct AppleCertificate: Decodable, Sendable, Identifiable {
     let serial: String?
     let name: String?
     let machineName: String?
-    let status: String?
     let isQuill: Bool
     let expires: Double?
-    var id: String { serial ?? UUID().uuidString }
-}
-
-struct ExportedP12: Decodable, Sendable {
-    let p12: String
-    let serial: String
-    let machineId: String
+    var id: String { serial ?? name ?? "" }
 }
 
 struct CSRResult: Decodable, Sendable {
@@ -209,11 +178,9 @@ struct P12Data: Decodable, Sendable {
 }
 
 struct CertificateInfo: Decodable, Sendable {
-    let subject: String
     let commonName: String?
     let teamId: String?
     let organization: String?
     let serial: String
     let notAfter: Double
-    let certificateDer: String
 }

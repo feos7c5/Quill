@@ -20,10 +20,8 @@ use serde_json::{Value, json};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
 
-use crate::{Context, CoreError, CoreResult, read_opt, read_str};
+use crate::{Context, CoreError, CoreResult, read_str};
 
-/// Standardadresse des Remote-Pairing-Dienstes über den Tunnel.
-pub const DEFAULT_ADDRESS: &str = "10.7.0.1:49152";
 const HOST_NAME: &str = "Quill";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
 
@@ -56,11 +54,11 @@ pub struct Target {
 
 impl Target {
     /// # Safety
-    /// `pairing_path` muss eine gültige Zeichenkette sein, `address` darf NULL sein.
+    /// Beide Zeiger müssen gültige Zeichenketten sein.
     pub unsafe fn read(pairing_path: *const c_char, address: *const c_char) -> CoreResult<Self> {
         let path = unsafe { read_str(pairing_path, "pairing file") }?;
         let pairing = std::fs::read(&path).map_err(|_| CoreError::new("No pairing file yet. Pair this iPhone first."))?;
-        let address = unsafe { read_opt(address) }.unwrap_or_else(|| DEFAULT_ADDRESS.into());
+        let address = unsafe { read_str(address, "device address") }?;
         let address = address
             .parse()
             .map_err(|_| CoreError::with("The device address is not valid.", &address))?;
@@ -79,7 +77,9 @@ struct Session {
     handshake: RsdHandshake,
 }
 
+/// Prüft die Kopplung, koppelt aber nie neu: Dafür bräuchte es den Code-Dialog.
 async fn connect(target: &Target) -> CoreResult<Session> {
+    let failed = |e: &dyn std::fmt::Display| CoreError::with("The connection to the iPhone could not be opened.", e);
     let mut pairing = RpPairingFile::from_bytes(&target.pairing)
         .map_err(|e| CoreError::with("The pairing file is not valid.", e))?;
 
@@ -93,7 +93,6 @@ async fn connect(target: &Target) -> CoreResult<Session> {
         .attempt_pair_verify()
         .await
         .map_err(|e| CoreError::with("The iPhone did not respond as expected.", e))?;
-    // Nur prüfen, nie neu koppeln: Eine neue Kopplung braucht den Code-Dialog.
     client
         .validate_pairing(&mut pairing)
         .await
@@ -102,27 +101,27 @@ async fn connect(target: &Target) -> CoreResult<Session> {
     let tunnel_port = client
         .create_tcp_listener()
         .await
-        .map_err(|e| CoreError::with("The connection to the iPhone could not be opened.", e))?;
+        .map_err(|e| failed(&e))?;
     let mut tunnel_address = target.address;
     tunnel_address.set_port(tunnel_port);
     let tunnel_stream = timeout(CONNECT_TIMEOUT, TcpStream::connect(tunnel_address))
         .await
-        .map_err(|_| CoreError::with("The connection to the iPhone could not be opened.", "timeout"))?
-        .map_err(|e| CoreError::with("The connection to the iPhone could not be opened.", e))?;
+        .map_err(|_| failed(&"timeout"))?
+        .map_err(|e| failed(&e))?;
     let tunnel = connect_tls_psk_tunnel_native(tunnel_stream, client.encryption_key())
         .await
-        .map_err(|e| CoreError::with("The connection to the iPhone could not be opened.", e))?;
+        .map_err(|e| failed(&e))?;
 
-    let client_ip = tunnel.info.client_address.parse().map_err(|e| CoreError::with("The connection to the iPhone could not be opened.", e))?;
-    let server_ip = tunnel.info.server_address.parse().map_err(|e| CoreError::with("The connection to the iPhone could not be opened.", e))?;
+    let client_ip = tunnel.info.client_address.parse().map_err(|e| failed(&e))?;
+    let server_ip = tunnel.info.server_address.parse().map_err(|e| failed(&e))?;
     let mtu = tunnel.info.mtu as usize;
     let rsd_port = tunnel.info.server_rsd_port;
 
     let mut adapter = idevice::tcp::adapter::Adapter::new(Box::new(tunnel.into_inner()), client_ip, server_ip);
     adapter.set_mss(mtu.clamp(1280, 8192) - 60);
     let mut adapter = adapter.to_async_handle();
-    let rsd = adapter.connect(rsd_port).await.map_err(|e| CoreError::with("The connection to the iPhone could not be opened.", e))?;
-    let handshake = RsdHandshake::new(rsd).await.map_err(|e| CoreError::with("The connection to the iPhone could not be opened.", e))?;
+    let rsd = adapter.connect(rsd_port).await.map_err(|e| failed(&e))?;
+    let handshake = RsdHandshake::new(rsd).await.map_err(|e| failed(&e))?;
     Ok(Session { adapter, handshake })
 }
 
@@ -131,46 +130,12 @@ fn unreachable_hint(detail: &str) -> CoreError {
 }
 
 pub async fn info(target: &Target) -> CoreResult<Value> {
+    let failed = |e| CoreError::with("The device information could not be read.", e);
     let mut session = connect(target).await?;
-    let mut lockdown = LockdownClient::connect_rsd(&mut session.adapter, &mut session.handshake)
-        .await
-        .map_err(|e| CoreError::with("The device information could not be read.", e))?;
-
-    async fn text(lockdown: &mut LockdownClient, key: &str) -> Option<String> {
-        lockdown
-            .get_value(Some(key), None)
-            .await
-            .ok()
-            .and_then(|v| v.as_string().map(str::to_owned))
-    }
-
-    let udid = text(&mut lockdown, "UniqueDeviceID").await;
-    let name = text(&mut lockdown, "DeviceName").await;
-    let model = text(&mut lockdown, "ProductType").await;
-    let version = text(&mut lockdown, "ProductVersion").await;
-    let developer_mode = lockdown
-        .get_value(Some("DeveloperModeStatus"), Some("com.apple.security.mac.amfi"))
-        .await
-        .ok()
-        .and_then(|v| v.as_boolean());
-
-    // Nach erfolgreicher Prüfung liefert auch der RSD-Handshake die UDID.
-    let udid = udid.or_else(|| {
-        session
-            .handshake
-            .properties
-            .get("UniqueDeviceID")
-            .and_then(|v| v.as_string())
-            .map(str::to_owned)
-    });
-
-    Ok(json!({
-        "udid": udid,
-        "name": name,
-        "model": model,
-        "product_version": version,
-        "developer_mode": developer_mode,
-    }))
+    let mut lockdown = LockdownClient::connect_rsd(&mut session.adapter, &mut session.handshake).await.map_err(failed)?;
+    let udid = lockdown.get_value(Some("UniqueDeviceID"), None).await.map_err(failed)?;
+    let name = lockdown.get_value(Some("DeviceName"), None).await.map_err(failed)?;
+    Ok(json!({ "udid": udid.as_string(), "name": name.as_string() }))
 }
 
 pub async fn install(target: &Target, package: &Path, progress: &Progress) -> CoreResult<Value> {
@@ -181,7 +146,6 @@ pub async fn install(target: &Target, package: &Path, progress: &Progress) -> Co
     let mut session = connect(target).await?;
     progress.report(0.05, "Transferring…");
 
-    // idevice meldet 0–100; der Upload-Anteil läuft vorher ohne eigene Meldung.
     let result = idevice::utils::installation::install_package_with_callback_rsd(
         &mut session.adapter,
         &mut session.handshake,
@@ -219,13 +183,9 @@ fn explain_install_error(raw: &str) -> CoreError {
     } else if lower.contains("signature") || lower.contains("codesign") {
         "The signature was rejected. Check the certificate and profile."
     } else {
-        ""
+        "Installation failed."
     };
-    if hint.is_empty() {
-        CoreError::with("Installation failed.", raw)
-    } else {
-        CoreError::with(hint, raw)
-    }
+    CoreError::with(hint, raw)
 }
 
 pub async fn uninstall(target: &Target, bundle_id: &str) -> CoreResult<Value> {
@@ -240,35 +200,24 @@ pub async fn uninstall(target: &Target, bundle_id: &str) -> CoreResult<Value> {
     Ok(json!({ "removed": true }))
 }
 
+/// Bundle-IDs der vom Nutzer installierten Apps. Fragt nur dieses eine Feld ab; die vollständige Liste ist mehrere MB groß.
 pub async fn user_apps(target: &Target) -> CoreResult<Value> {
     let mut session = connect(target).await?;
     let mut proxy = InstallationProxyClient::connect_rsd(&mut session.adapter, &mut session.handshake)
         .await
         .map_err(|e| CoreError::with("The installation service could not be reached.", e))?;
+    let options = plist::Dictionary::from_iter([
+        ("ApplicationType", plist::Value::from("User")),
+        ("ReturnAttributes", plist::Value::Array(vec!["CFBundleIdentifier".into()])),
+    ]);
     let apps = proxy
-        .get_apps(Some("User"), None)
+        .browse(Some(plist::Value::Dictionary(options)))
         .await
         .map_err(|e| CoreError::with("The list of apps could not be read.", e))?;
-
-    let mut list: Vec<Value> = apps
-        .into_iter()
-        .map(|(bundle_id, info)| {
-            let dict = info.as_dictionary();
-            let field = |key: &str| {
-                dict.and_then(|d| d.get(key))
-                    .and_then(|v| v.as_string())
-                    .map(str::to_owned)
-            };
-            json!({
-                "bundle_id": bundle_id,
-                "name": field("CFBundleDisplayName").or_else(|| field("CFBundleName")),
-                "version": field("CFBundleShortVersionString"),
-                "signer": field("SignerIdentity"),
-            })
-        })
-        .collect();
-    list.sort_by(|a, b| a["bundle_id"].as_str().cmp(&b["bundle_id"].as_str()));
-    Ok(Value::Array(list))
+    Ok(apps
+        .iter()
+        .filter_map(|app| app.as_dictionary()?.get("CFBundleIdentifier")?.as_string())
+        .collect())
 }
 
 #[cfg(test)]
@@ -279,7 +228,6 @@ mod tests {
     fn unreachable_device_explains_vpn() {
         let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
         let pairing = RpPairingFile::generate("test").to_bytes();
-        // Port 9 auf localhost ist geschlossen: schneller Verbindungsfehler.
         let target = Target::new(pairing, "127.0.0.1:9".parse().unwrap());
         let error = rt.block_on(info(&target)).unwrap_err();
         assert!(error.message.contains("Quill Tunnel"), "{error}");

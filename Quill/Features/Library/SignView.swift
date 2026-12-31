@@ -34,7 +34,7 @@ struct SignView: View {
 
     private var method: SigningMethod? {
         if useAccount && account.isReady { return .account }
-        return identity.map { .identity($0, profile: nil) }
+        return identity.map { .identity($0) }
     }
 
     private var isSigning: Bool { pipeline.isRunning }
@@ -71,8 +71,8 @@ struct SignView: View {
             .fileImporter(isPresented: $showPicker,
                           allowedContentTypes: [.item],
                           allowsMultipleSelection: picker == .libraries) { result in
-                guard case .success(let urls) = result else { return }
                 do {
+                    let urls = try result.get()
                     if picker == .entitlements {
                         if let url = urls.first { try app.add(.entitlements, from: url) }
                     } else {
@@ -86,8 +86,6 @@ struct SignView: View {
             }
         }
     }
-
-    // MARK: - Abschnitte
 
     private var progressSection: some View {
         Section {
@@ -203,8 +201,6 @@ struct SignView: View {
             Button("Anpassungen als Standard sichern") { app.options.saveAsDefaults() }
         }
     }
-
-    // MARK: - Ablauf
 
     private func startSigning() {
         guard let method else { return }

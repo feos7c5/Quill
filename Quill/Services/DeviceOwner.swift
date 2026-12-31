@@ -6,7 +6,6 @@ enum DeviceOwner {
         let context = LAContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            // Ohne Gerätecode gibt es nichts zu prüfen; iOS schützt dann ohnehin nichts.
             return true
         }
         do {

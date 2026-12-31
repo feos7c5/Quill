@@ -3,12 +3,13 @@ import SwiftUI
 /// Kopplung ohne Rechner (iOS 27): Quill erscheint in den Entwicklermodus-Einstellungen als Rechner.
 struct PairingView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @Environment(PairingService.self) private var pairing
     @Environment(DeviceLink.self) private var device
 
     @State private var confirmUnpair = false
 
+    /// Der Tunnel startet vor der Kopplung, und die Prüfung danach wartet sechs Sekunden: Ein VPN-Wechsel währenddessen
+    /// trennt die Verbindung, und iOS verwirft die Kopplung („Connection was invalidated“).
     var body: some View {
         NavigationStack {
             List {
@@ -22,7 +23,6 @@ struct PairingView: View {
 
                 Section {
                     phaseView
-
                 }
 
                 if pairing.isRunning && CodePictureInPicture.isSupported {
@@ -48,7 +48,6 @@ struct PairingView: View {
                         Button("Kopplung abbrechen", role: .destructive) { pairing.cancel() }
                     } else {
                         Button {
-                            // Tunnel vorher starten: ein VPN-Wechsel während der Kopplung bricht sie ab.
                             Task {
                                 _ = await TunnelController.ensureRunning()
                                 pairing.start()
@@ -78,8 +77,6 @@ struct PairingView: View {
             .onAppear {
                 pairing.onPaired = { peer in
                     device.didPair(udid: peer.udid, name: peer.name)
-                    // iOS schließt die Kopplung erst nach Quills „paired“ ab. Ein VPN-Wechsel in diesem
-                    // Moment trennt die Verbindung, und iOS verwirft die Kopplung („Connection was invalidated“).
                     Task {
                         try? await Task.sleep(for: .seconds(6))
                         await device.refresh()
@@ -113,7 +110,7 @@ struct PairingView: View {
         case .pin(let pin):
             VStack(spacing: 8) {
                 Text("Code in den Einstellungen eingeben").font(.footnote).foregroundStyle(.secondary)
-                Text(spaced(pin))
+                Text(pin.groupedCode)
                     .font(.system(size: 44, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .textSelection(.enabled)
@@ -139,16 +136,10 @@ struct PairingView: View {
         case .failed(let message):
             Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
             if pairing.needsLocalNetwork {
-                // Die eigene Einstellungsseite darf Quill direkt öffnen; dort liegt der Schalter.
                 Button("Lokales Netzwerk erlauben", systemImage: "network") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }
             }
         }
-    }
-
-    private func spaced(_ pin: String) -> String {
-        guard pin.count == 6 else { return pin }
-        return "\(pin.prefix(3)) \(pin.suffix(3))"
     }
 }

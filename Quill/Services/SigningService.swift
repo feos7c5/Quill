@@ -12,8 +12,6 @@ struct PreparedApp {
     let name: String
     let version: String
 
-    var payload: URL { workDirectory.appendingPathComponent("Payload", isDirectory: true) }
-
     func cleanup() {
         try? FileManager.default.removeItem(at: workDirectory)
     }
@@ -49,8 +47,7 @@ enum SigningService {
             log(String(localized: "Entpacke IPA …"))
             try fm.unzipItem(at: request.ipaURL, to: work)
 
-            let payload = work.appendingPathComponent("Payload", isDirectory: true)
-            let contents = (try? fm.contentsOfDirectory(at: payload, includingPropertiesForKeys: nil)) ?? []
+            let contents = try fm.contentsOfDirectory(at: work.appendingPathComponent("Payload"), includingPropertiesForKeys: nil)
             guard let appURL = contents.first(where: { $0.pathExtension == "app" }) else {
                 throw AppError("In der IPA wurde keine .app gefunden.")
             }
@@ -59,16 +56,16 @@ enum SigningService {
             guard let plist = NSMutableDictionary(contentsOf: plistURL) else {
                 throw AppError("Die Info.plist der App ist nicht lesbar.")
             }
-            guard let executableName = plist["CFBundleExecutable"] as? String else {
-                throw AppError("In der Info.plist fehlt CFBundleExecutable.")
+            guard let originalBundleID = plist["CFBundleIdentifier"] as? String else {
+                throw AppError("In der Info.plist fehlt der Bundle Identifier.")
             }
-            let executable = appURL.appendingPathComponent(executableName)
-            guard fm.fileExists(atPath: executable.path) else {
+            guard let executableName = plist["CFBundleExecutable"] as? String,
+                  case let executable = appURL.appendingPathComponent(executableName),
+                  fm.fileExists(atPath: executable.path) else {
                 throw AppError("Die ausführbare Datei der App fehlt.")
             }
 
             let options = request.options
-            let originalBundleID = plist["CFBundleIdentifier"] as? String ?? ""
             applyIdentityOptions(options, to: plist, log: log)
             applyPlistOptions(options, to: plist, log: log)
             removeComponents(options, in: appURL, log: log)
@@ -91,7 +88,7 @@ enum SigningService {
             return PreparedApp(
                 workDirectory: work,
                 appURL: appURL,
-                bundleID: plist["CFBundleIdentifier"] as? String ?? "",
+                bundleID: newBundleID,
                 name: plist["CFBundleDisplayName"] as? String ?? plist["CFBundleName"] as? String ?? appURL.deletingPathExtension().lastPathComponent,
                 version: plist["CFBundleShortVersionString"] as? String ?? plist["CFBundleVersion"] as? String ?? ""
             )
@@ -101,60 +98,37 @@ enum SigningService {
         }
     }
 
-    /// Signiert eine vorbereitete App mit eigener Identität und packt sie als IPA.
+    /// Signiert eine vorbereitete App mit eigener Identität, an Ort und Stelle.
     static func signWithIdentity(_ app: PreparedApp, p12URL: URL, password: String, profileURL: URL,
-                                 entitlementsURL: URL?, removeProvision: Bool, log: @escaping Log) async throws -> URL {
+                                 entitlementsURL: URL?, removeProvision: Bool, log: @escaping Log) async throws {
         try await Task.detached(priority: .userInitiated) {
             log(String(localized: "Signiere …"))
-            let outcome = SignOutcomeBox()
-            let result = Zsign.sign(
+            let signed = Zsign.sign(
                 appPath: app.appURL.path,
                 provisionPath: profileURL.path,
                 p12Path: p12URL.path,
                 p12Password: password,
                 entitlementsPath: entitlementsURL?.path ?? "",
-                customIdentifier: "",
-                customName: "",
-                customVersion: "",
-                adhoc: false,
                 removeProvision: removeProvision,
-                completion: { outcome.set($0) }
+                completion: { _ in }
             )
-            guard result, outcome.value else {
+            guard signed else {
                 throw AppError("Das Signieren ist fehlgeschlagen. Zertifikat, Passwort und Provisioning Profile prüfen.")
             }
-            return try pack(app.payload, log: log)
         }.value
     }
 
-    /// Packt im Hintergrund, damit große Apps die Oberfläche nicht blockieren.
-    static func packInBackground(_ folder: URL, log: @escaping Log) async throws -> URL {
-        try await Task.detached(priority: .userInitiated) { try pack(folder, log: log) }.value
+    /// Packt die signierte App als IPA in tmp, ohne Kompression: Das spart bei großen Apps den längsten Schritt.
+    static func pack(_ app: PreparedApp, log: @escaping Log) async throws -> URL {
+        try await Task.detached(priority: .userInitiated) {
+            log(String(localized: "Packe IPA …"))
+            let output = Paths.temporary.appendingPathComponent("signed-\(UUID().uuidString).ipa")
+            try FileManager.default.zipItem(at: app.workDirectory.appendingPathComponent("Payload"), to: output,
+                                            shouldKeepParent: true, compressionMethod: .none)
+            return output
+        }.value
     }
 
-    /// Packt einen Payload-Ordner (oder einen .app-Ordner) als IPA in tmp.
-    static func pack(_ folder: URL, log: Log) throws -> URL {
-        log(String(localized: "Packe IPA …"))
-        let fm = FileManager.default
-        var payload = folder
-        var temporaryPayload: URL?
-        if folder.pathExtension == "app" {
-            let wrapper = try Paths.workDirectory("pack").appendingPathComponent("Payload", isDirectory: true)
-            try fm.createDirectory(at: wrapper, withIntermediateDirectories: true)
-            try fm.copyItem(at: folder, to: wrapper.appendingPathComponent(folder.lastPathComponent))
-            payload = wrapper
-            temporaryPayload = wrapper.deletingLastPathComponent()
-        }
-        defer { if let temporaryPayload { try? fm.removeItem(at: temporaryPayload) } }
-        let output = Paths.temporary.appendingPathComponent("signed-\(UUID().uuidString).ipa")
-        try fm.zipItem(at: payload, to: output, shouldKeepParent: true, compressionMethod: .deflate)
-        log(String(localized: "Fertig."))
-        return output
-    }
-
-    // MARK: - Schritte
-
-    /// Name, Bundle-ID und Version. Früher erledigte das zsign; jetzt gilt es für beide Signierwege.
     private static func applyIdentityOptions(_ options: SignOptions, to plist: NSMutableDictionary, log: Log) {
         if !options.displayName.trimmed.isEmpty {
             plist["CFBundleDisplayName"] = options.displayName.trimmed
@@ -191,9 +165,9 @@ enum SigningService {
         }
     }
 
-    /// Erweiterungen und Watch-Apps tragen die Bundle-ID der Haupt-App als Präfix; sie ziehen mit.
+    /// Erweiterungen und Watch-Apps tragen die Bundle-ID der Haupt-App als Präfix; sie ziehen mit. Verschachtelte
+    /// Werte werden als Kopie geändert, weil eingelesene Unterwörterbücher nicht sicher veränderbar sind.
     private static func renameNestedBundles(in appURL: URL, from oldID: String, to newID: String, log: Log) {
-        guard !oldID.isEmpty else { return }
         let fm = FileManager.default
         guard let enumerator = fm.enumerator(at: appURL, includingPropertiesForKeys: nil) else { return }
         for case let url as URL in enumerator where url.lastPathComponent == "Info.plist" && url.deletingLastPathComponent() != appURL {
@@ -206,7 +180,6 @@ enum SigningService {
                     changed = true
                 }
             }
-            // Verschachtelte Werte als Kopie ändern; ob eingelesene Unterwörterbücher veränderbar sind, ist nicht garantiert.
             if var ext = plist["NSExtension"] as? [String: Any],
                var attributes = ext["NSExtensionAttributes"] as? [String: Any],
                let companion = attributes["WKAppBundleIdentifier"] as? String, companion.hasPrefix(oldID) {
@@ -221,6 +194,7 @@ enum SigningService {
         }
     }
 
+    /// Behält in Quill den eigenen Tunnel: Ohne ihn erreicht Quill das iPhone nicht.
     private static func removeComponents(_ options: SignOptions, in appURL: URL, log: Log) {
         let fm = FileManager.default
         var folders: [String] = []
@@ -228,7 +202,6 @@ enum SigningService {
         if options.removeWatchApp { folders += ["Watch", "com.apple.WatchPlaceholder"] }
         for folder in folders {
             let url = appURL.appendingPathComponent(folder)
-            // Quills eigenen Tunnel behalten: ohne ihn erreicht Quill das iPhone nicht.
             if folder == "PlugIns", keepQuillTunnel(in: appURL, plugIns: url, log: log) { continue }
             if fm.fileExists(atPath: url.path) {
                 try? fm.removeItem(at: url)
@@ -264,14 +237,7 @@ enum SigningService {
             ("QuillIcon83.5x83.5@2x~ipad.png", 167)
         ]
         for file in files {
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = 1
-            format.opaque = true
-            let size = CGSize(width: file.pixels, height: file.pixels)
-            let png = UIGraphicsImageRenderer(size: size, format: format).pngData { _ in
-                image.draw(in: CGRect(origin: .zero, size: size))
-            }
-            try png.write(to: appURL.appendingPathComponent(file.name))
+            try image.square(file.pixels, opaque: true).pngData()?.write(to: appURL.appendingPathComponent(file.name))
         }
         let phone: [String: Any] = [
             "CFBundlePrimaryIcon": ["CFBundleIconFiles": ["QuillIcon60x60"]]
@@ -291,9 +257,6 @@ enum SigningService {
         try fm.createDirectory(at: frameworks, withIntermediateDirectories: true)
 
         for library in libraries {
-            let scoped = library.startAccessingSecurityScopedResource()
-            defer { if scoped { library.stopAccessingSecurityScopedResource() } }
-
             let name = library.lastPathComponent
             let destination = frameworks.appendingPathComponent(name)
             try? fm.removeItem(at: destination)
@@ -311,42 +274,5 @@ enum SigningService {
             }
             log(String(localized: "Eingebunden: \(name)"))
         }
-    }
-
-    /// Listet die Ladebefehle (verknüpfte Bibliotheken) der App in einer IPA auf.
-    static func linkedLibraries(inIPA ipaURL: URL) async throws -> [String] {
-        try await Task.detached(priority: .userInitiated) {
-            let fm = FileManager.default
-            let work = Paths.temporary.appendingPathComponent("inspect-\(UUID().uuidString)", isDirectory: true)
-            try fm.createDirectory(at: work, withIntermediateDirectories: true)
-            defer { try? fm.removeItem(at: work) }
-            try fm.unzipItem(at: ipaURL, to: work)
-            let payload = work.appendingPathComponent("Payload")
-            let contents = (try? fm.contentsOfDirectory(at: payload, includingPropertiesForKeys: nil)) ?? []
-            guard let appURL = contents.first(where: { $0.pathExtension == "app" }),
-                  let plist = NSDictionary(contentsOf: appURL.appendingPathComponent("Info.plist")),
-                  let executable = plist["CFBundleExecutable"] as? String else {
-                throw AppError("In der IPA wurde keine App gefunden.")
-            }
-            return Zsign.listDylibs(appExecutable: appURL.appendingPathComponent(executable).path)
-        }.value
-    }
-}
-
-/// Ergebnis des zsign-Rückrufs; threadsicher, weil zsign ihn auf beliebigem Thread aufrufen kann.
-private final class SignOutcomeBox: @unchecked Sendable {
-    private let lock = NSLock()
-    private var stored = false
-
-    var value: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return stored
-    }
-
-    func set(_ value: Bool) {
-        lock.lock()
-        stored = value
-        lock.unlock()
     }
 }

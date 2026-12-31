@@ -444,43 +444,6 @@
         }
       }
     },
-    "00008130-001C…": {
-      "shouldTranslate": false
-    },
-    "1 Jahr": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 year"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 an"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 año"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 anno"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 yıl"
-          }
-        }
-      }
-    },
     "1. Einstellungen › Datenschutz & Sicherheit › Entwicklermodus": {
       "localizations": {
         "en": {
@@ -647,40 +610,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "3. Ardından 6 haneli Quill kodu burada görünür"
-          }
-        }
-      }
-    },
-    "7 Tage": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 days"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 jours"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 días"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 giorni"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 gün"
           }
         }
       }
@@ -1739,40 +1668,6 @@
         }
       }
     },
-    "Anmeldung läuft …": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Signing in…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connexion en cours…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iniciando sesión…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accesso in corso…"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oturum açılıyor…"
-          }
-        }
-      }
-    },
     "Anpassungen": {
       "localizations": {
         "en": {
@@ -2555,40 +2450,6 @@
         }
       }
     },
-    "Apple-Zertifikat wird vorbereitet …": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preparing your Apple certificate…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Préparation de votre certificat Apple…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preparando tu certificado de Apple…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preparazione del certificato Apple…"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple sertifikanız hazırlanıyor…"
-          }
-        }
-      }
-    },
     "Apps": {
       "localizations": {
         "en": {
@@ -2687,40 +2548,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "${days} gün içinde dolan uygulamaları yenile"
-          }
-        }
-      }
-    },
-    "Apps können signiert und installiert werden.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps can be signed and installed."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les apps peuvent être signées et installées."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se pueden firmar e instalar apps."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le app possono essere firmate e installate."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uygulamalar imzalanıp yüklenebilir."
           }
         }
       }
@@ -2827,40 +2654,6 @@
         }
       }
     },
-    "Aus": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Off"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désactivé"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desactivado"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disattivato"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapalı"
-          }
-        }
-      }
-    },
     "Aus Apps löschen": {
       "localizations": {
         "en": {
@@ -2925,40 +2718,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kes"
-          }
-        }
-      }
-    },
-    "Automatisch erkennen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detect Automatically"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Détecter automatiquement"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detectar automáticamente"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rileva automaticamente"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otomatik algıla"
           }
         }
       }
@@ -4051,36 +3810,36 @@
         }
       }
     },
-    "Das ist eine Lockdown-Pairing-Datei. Ab iOS 27 nutzt Quill nur Remote Pairing; bitte „Koppeln ohne Computer“ verwenden oder eine Remote-Pairing-Datei wählen.": {
+    "Das ist eine Lockdown-Pairing-Datei. Ab iOS 27 nutzt Quill nur Remote Pairing; bitte „Koppeln“ verwenden oder eine Remote-Pairing-Datei wählen.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is a lockdown pairing file. On iOS 27 Quill uses Remote Pairing only; use “Pair Without a Computer” or choose a Remote Pairing file."
+            "value": "This is a lockdown pairing file. On iOS 27 Quill uses Remote Pairing only; use “Pair” or choose a Remote Pairing file."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il s'agit d'un fichier de jumelage lockdown. Sous iOS 27, Quill utilise uniquement Remote Pairing ; utilisez « Jumeler sans ordinateur » ou choisissez un fichier Remote Pairing."
+            "value": "Il s'agit d'un fichier de jumelage lockdown. Sous iOS 27, Quill utilise uniquement Remote Pairing ; utilisez « Jumeler » ou choisissez un fichier Remote Pairing."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es un archivo de emparejamiento lockdown. En iOS 27, Quill solo usa Remote Pairing; usa «Emparejar sin ordenador» o elige un archivo de Remote Pairing."
+            "value": "Es un archivo de emparejamiento lockdown. En iOS 27, Quill solo usa Remote Pairing; usa «Emparejar» o elige un archivo de Remote Pairing."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "È un file di abbinamento lockdown. Su iOS 27 Quill usa solo Remote Pairing; usa «Abbina senza computer» o scegli un file Remote Pairing."
+            "value": "È un file di abbinamento lockdown. Su iOS 27 Quill usa solo Remote Pairing; usa «Abbina» o scegli un file Remote Pairing."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu bir lockdown eşleme dosyası. iOS 27'de Quill yalnızca Remote Pairing kullanır; “Bilgisayarsız Eşle”yi kullanın veya bir Remote Pairing dosyası seçin."
+            "value": "Bu bir lockdown eşleme dosyası. iOS 27'de Quill yalnızca Remote Pairing kullanır; “Eşle”yi kullanın veya bir Remote Pairing dosyası seçin."
           }
         }
       }
@@ -4455,40 +4214,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sunucu IPA'yı göndermedi."
-          }
-        }
-      }
-    },
-    "Der lokale Server ließ sich nicht starten.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The local server could not be started."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le serveur local n'a pas pu démarrer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se ha podido iniciar el servidor local."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile avviare il server locale."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yerel sunucu başlatılamadı."
           }
         }
       }
@@ -5173,40 +4898,6 @@
         }
       }
     },
-    "Die Verbindung wird gerade geprüft.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The connection is being checked."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La connexion est en cours de vérification."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se está comprobando la conexión."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La connessione è in fase di verifica."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bağlantı denetleniyor."
-          }
-        }
-      }
-    },
     "Die ausführbare Datei der App fehlt.": {
       "localizations": {
         "en": {
@@ -5271,40 +4962,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "İlk istenen iPhone kilit parolanızdır; Quill kodu ondan sonra gelir."
-          }
-        }
-      }
-    },
-    "Die geladene Datei ist nicht LiveContainer (Bundle-ID %@).": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The downloaded file is not LiveContainer (bundle ID %@)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le fichier téléchargé n'est pas LiveContainer (bundle ID %@)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El archivo descargado no es LiveContainer (ID de paquete %@)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il file scaricato non è LiveContainer (bundle ID %@)."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İndirilen dosya LiveContainer değil (paket kimliği %@)."
           }
         }
       }
@@ -5377,40 +5034,6 @@
         }
       }
     },
-    "Die Übergabe-Adresse für LiveContainer ließ sich nicht erzeugen.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The LiveContainer handover link couldn't be created."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de créer le lien de transfert pour LiveContainer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo crear el enlace de traspaso para LiveContainer."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile creare il link di passaggio per LiveContainer."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LiveContainer aktarım bağlantısı oluşturulamadı."
-          }
-        }
-      }
-    },
     "Diese App": {
       "localizations": {
         "en": {
@@ -5475,40 +5098,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu kaynak zaten var."
-          }
-        }
-      }
-    },
-    "Diese Schritte einmal erledigen:": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Complete these steps once:"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Effectuez ces étapes une seule fois :"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Completa estos pasos una vez:"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Completa questi passaggi una volta:"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu adımları bir kez tamamlayın:"
           }
         }
       }
@@ -6057,40 +5646,6 @@
         }
       }
     },
-    "Einstellungen › Datenschutz & Sicherheit › Entwicklermodus": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings › Privacy & Security › Developer Mode"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réglages › Confidentialité et sécurité › Mode développeur"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajustes › Privacidad y seguridad › Modo de desarrollador"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impostazioni › Privacy e sicurezza › Modalità sviluppatore"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu"
-          }
-        }
-      }
-    },
     "Einstellungen → Datenschutz & Sicherheit → Entwicklermodus → „Pair with Quill“": {
       "localizations": {
         "en": {
@@ -6261,40 +5816,6 @@
         }
       }
     },
-    "Entwicklermodus": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Developer Mode"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mode développeur"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modo de desarrollador"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modalità sviluppatore"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geliştirici Modu"
-          }
-        }
-      }
-    },
     "Entwicklungszertifikate bei Apple": {
       "localizations": {
         "en": {
@@ -6359,40 +5880,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sonuç"
-          }
-        }
-      }
-    },
-    "Erkannt: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detected: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Détecté : %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detectado: %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rilevato: %@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Algılandı: %@"
           }
         }
       }
@@ -6467,40 +5954,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erneuert: %1$lld von %2$lld"
-          }
-        }
-      }
-    },
-    "Erneut versuchen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try Again"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réessayer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reintentar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riprova"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeniden dene"
           }
         }
       }
@@ -6913,40 +6366,6 @@
         }
       }
     },
-    "Fertig.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terminé."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Listo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fatto."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bitti."
-          }
-        }
-      }
-    },
     "Freie App-IDs": {
       "localizations": {
         "en": {
@@ -7219,40 +6638,6 @@
         }
       }
     },
-    "Gerät koppeln": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pair Device"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jumeler l'appareil"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emparejar dispositivo"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbina dispositivo"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cihazı eşle"
-          }
-        }
-      }
-    },
     "Geräteadresse": {
       "localizations": {
         "en": {
@@ -7317,40 +6702,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cihaz kısıtlamasını kaldır"
-          }
-        }
-      }
-    },
-    "Gerätekanal": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Device channel"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canal de l'appareil"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canal del dispositivo"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canale del dispositivo"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cihaz kanalı"
           }
         }
       }
@@ -8001,40 +7352,6 @@
         }
       }
     },
-    "Import fehlgeschlagen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import Failed"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Échec de l'importation"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Error de importación"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importazione non riuscita"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İçe aktarma başarısız"
-          }
-        }
-      }
-    },
     "Importiere %@ …": {
       "localizations": {
         "en": {
@@ -8065,40 +7382,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ içe aktarılıyor…"
-          }
-        }
-      }
-    },
-    "Importiere …": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importing…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importation…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importando…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importazione…"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İçe aktarılıyor…"
           }
         }
       }
@@ -8409,74 +7692,6 @@
         }
       }
     },
-    "In der IPA wurde keine App gefunden.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No app was found in the IPA."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune app trouvée dans l'IPA."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se ha encontrado ninguna app en la IPA."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna app trovata nell'IPA."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IPA'da uygulama bulunamadı."
-          }
-        }
-      }
-    },
-    "In der Info.plist fehlt CFBundleExecutable.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CFBundleExecutable is missing from Info.plist."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CFBundleExecutable manque dans l'Info.plist."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falta CFBundleExecutable en el Info.plist."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nell'Info.plist manca CFBundleExecutable."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Info.plist'te CFBundleExecutable eksik."
-          }
-        }
-      }
-    },
     "In der Info.plist fehlt der Bundle Identifier.": {
       "localizations": {
         "en": {
@@ -8575,40 +7790,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eşlemesiz yükleme"
-          }
-        }
-      }
-    },
-    "Installiere …": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installing…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installation…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instalando…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installazione…"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yükleniyor…"
           }
         }
       }
@@ -9527,40 +8708,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eşle"
-          }
-        }
-      }
-    },
-    "Koppeln ohne Computer": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pair Without a Computer"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jumeler sans ordinateur"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emparejar sin ordenador"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbina senza computer"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayarsız Eşle"
           }
         }
       }
@@ -10690,40 +9837,6 @@
         }
       }
     },
-    "Mit Apple-ID anmelden": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign In with Apple ID"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter avec l'identifiant Apple"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iniciar sesión con Apple ID"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accedi con Apple ID"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Kimliğiyle oturum aç"
-          }
-        }
-      }
-    },
     "Nach dem Signieren installieren": {
       "localizations": {
         "en": {
@@ -11574,40 +10687,6 @@
         }
       }
     },
-    "Noch nicht gekoppelt.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not paired yet."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas encore jumelé."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no emparejado."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non ancora abbinato."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Henüz eşlenmedi."
-          }
-        }
-      }
-    },
     "Noch nicht geprüft.": {
       "localizations": {
         "en": {
@@ -11774,74 +10853,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yalnızca yakında dolanlar"
-          }
-        }
-      }
-    },
-    "Nur für fremde VPNs ändern.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only change this for other VPNs."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À modifier uniquement pour d'autres VPN."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cámbialo solo para otras VPN."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modificalo solo per altre VPN."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yalnızca başka VPN'ler için değiştirin."
-          }
-        }
-      }
-    },
-    "Nur im WLAN und solange Quill läuft.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only on Wi-Fi and while Quill is running."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uniquement en Wi-Fi et tant que Quill est ouvert."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo con wifi y mientras Quill esté abierto."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo in Wi-Fi e finché Quill è aperto."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yalnızca Wi-Fi'de ve Quill açıkken."
           }
         }
       }
@@ -12559,40 +11570,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profili WireGuard'da aç"
-          }
-        }
-      }
-    },
-    "Profil sichern oder öffnen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save or open profile"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrer ou ouvrir le profil"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardar o abrir el perfil"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salva o apri il profilo"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profili kaydet veya aç"
           }
         }
       }
@@ -14300,40 +13277,6 @@
         }
       }
     },
-    "Speicher": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Storage"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockage"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Almacenamiento"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spazio"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Depolama"
-          }
-        }
-      }
-    },
     "Sprache": {
       "localizations": {
         "en": {
@@ -14742,40 +13685,6 @@
         }
       }
     },
-    "Temporäre Dateien": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temporary Files"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fichiers temporaires"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Archivos temporales"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "File temporanei"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geçici dosyalar"
-          }
-        }
-      }
-    },
     "Temporäre Dateien löschen": {
       "localizations": {
         "en": {
@@ -14844,43 +13753,6 @@
         }
       }
     },
-    "UDID": {
-      "shouldTranslate": false
-    },
-    "UDID dieses iPhones": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This iPhone's UDID"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UDID de cet iPhone"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UDID de este iPhone"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UDID di questo iPhone"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu iPhone'un UDID'si"
-          }
-        }
-      }
-    },
     "UDID kopieren": {
       "localizations": {
         "en": {
@@ -14911,40 +13783,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "UDID'yi kopyala"
-          }
-        }
-      }
-    },
-    "UDID-Erkennung": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UDID Detection"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Détection de l'UDID"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detección del UDID"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rilevamento UDID"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "UDID algılama"
           }
         }
       }
@@ -15217,6 +14055,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çekirdekten beklenmeyen yanıt: %@"
+          }
+        }
+      }
+    },
+    "Unerwartete App in der IPA: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unexpected app in the IPA: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App inesperada en la IPA: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App inattendue dans l'IPA : %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App inattesa nell'IPA: %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPA içinde beklenmeyen uygulama: %@."
           }
         }
       }
@@ -15625,40 +14497,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlı"
-          }
-        }
-      }
-    },
-    "Verbunden.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connected."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connecté."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectado."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connesso."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bağlı."
           }
         }
       }
@@ -16179,40 +15017,6 @@
         }
       }
     },
-    "Wird zum Signieren gebraucht.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Needed for signing."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nécessaire pour signer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Necesario para firmar."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Necessario per firmare."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İmzalamak için gerekli."
-          }
-        }
-      }
-    },
     "WireGuard": {
       "localizations": {
         "en": {
@@ -16726,36 +15530,36 @@
         }
       }
     },
-    "Zum Installieren entweder über „Koppeln ohne Computer“ koppeln oder unter Einstellungen → „Installation ohne Kopplung“ einrichten. Die signierte IPA liegt in der Bibliothek.": {
+    "Zum Installieren entweder koppeln oder unter Einstellungen → „Installation ohne Kopplung“ einrichten. Die signierte IPA liegt in der Bibliothek.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To install, either pair via “Pair Without a Computer” or set up Settings → “Installation Without Pairing”. The signed IPA is in the library."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour installer, jumelez via « Jumeler sans ordinateur » ou configurez Réglages → « Installation sans jumelage ». L'IPA signée se trouve dans la bibliothèque."
+            "value": "To install, either pair or set up Settings → “Installation Without Pairing”. The signed IPA is in the library."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para instalar, empareja con «Emparejar sin ordenador» o configura Ajustes → «Instalación sin emparejamiento». La IPA firmada está en la biblioteca."
+            "value": "Para instalar, empareja o configura Ajustes → «Instalación sin emparejamiento». La IPA firmada está en la biblioteca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour installer, jumelez ou configurez Réglages → « Installation sans jumelage ». L'IPA signée se trouve dans la bibliothèque."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per installare, abbina tramite «Abbina senza computer» o configura Impostazioni → «Installazione senza abbinamento». L'IPA firmata è nella libreria."
+            "value": "Per installare, abbina o configura Impostazioni → «Installazione senza abbinamento». L'IPA firmata è nella libreria."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yüklemek için “Bilgisayarsız Eşle” ile eşleyin ya da Ayarlar → “Eşlemesiz yükleme”yi ayarlayın. İmzalı IPA kitaplıkta."
+            "value": "Yüklemek için eşleyin ya da Ayarlar → “Eşlemesiz yükleme”yi ayarlayın. İmzalı IPA kitaplıkta."
           }
         }
       }
@@ -17436,40 +16240,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quill'i açar ve yakında dolacak tüm uygulamaları yeniler. Gerekirse doğrulama kodu isteyebilir."
-          }
-        }
-      }
-    },
-    "Über": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À propos"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Información"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Info"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hakkında"
           }
         }
       }

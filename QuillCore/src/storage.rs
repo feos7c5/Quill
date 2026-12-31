@@ -94,7 +94,6 @@ impl SideloadingStorage for FileStorage {
 /// Passwörter und Codes werden nie protokolliert; isideload protokolliert keine Zugangsdaten.
 pub fn init_logging(dir: &Path) {
     let path = dir.join("core.log");
-    // Das Protokoll der vorigen Sitzung aufheben: Nach einem Absturz steht dort, was zuletzt geschah.
     let _ = std::fs::rename(&path, dir.join("core.previous.log"));
     install_panic_hook();
     let file = OpenOptions::new()

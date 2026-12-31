@@ -44,11 +44,12 @@ final class RefreshService {
             refreshing.insert(app.id)
             defer { refreshing.remove(app.id) }
             do {
+                try Task.checkCancellation()
                 try await pipeline.refresh(app, context: context, interactive: interactive)
                 refreshed += 1
             } catch {
                 failures.append("\(app.name): \(error.localizedDescription)")
-                if (error as? AppError)?.stopsBatch == true { break }
+                if error is CancellationError || (error as? AppError)?.stopsBatch == true { break }
             }
         }
         if !failures.isEmpty { lastError = failures.joined(separator: "\n") }
@@ -63,8 +64,6 @@ final class RefreshService {
         try? context.save()
         WidgetPublisher.publish()
     }
-
-    // MARK: - Erinnerung
 
     /// Mitteilung 24 Stunden vor Ablauf.
     static func scheduleReminder(for app: InstalledApp) {
@@ -82,22 +81,24 @@ final class RefreshService {
         center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
     }
 
-    // MARK: - Hintergrund
-
     /// Registriert die Hintergrundaufgabe. Muss vor dem Ende des App-Starts laufen.
     ///
     /// iOS entscheidet selbst, wann sie läuft. Erfolg ist nur möglich, wenn der
     /// Tunnel startet und (beim Apple-Account) ohne 2FA angemeldet werden kann. Verlässlicher
     /// ist eine tägliche Kurzbefehl-Automation mit „Apps erneuern“.
+    ///
+    /// Der nächste Lauf wird zuerst geplant: iOS kann diesen abbrechen, und Quill endet, wenn es sich selbst erneuert.
     static func registerBackgroundTask() {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: nil) { task in
             let work = Task { @MainActor in
-                // Zuerst den nächsten Lauf planen: iOS kann diesen abbrechen, und Quill beendet sich, wenn es sich selbst erneuert.
                 scheduleBackgroundRefresh()
                 let summary = await AppServices.shared.refreshApps(onlyDue: true, interactive: false)
-                task.setTaskCompleted(success: summary.failures.isEmpty)
+                if !Task.isCancelled { task.setTaskCompleted(success: summary.failures.isEmpty) }
             }
-            task.expirationHandler = { work.cancel() }
+            task.expirationHandler = {
+                work.cancel()
+                task.setTaskCompleted(success: false)
+            }
         }
     }
 

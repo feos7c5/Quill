@@ -12,20 +12,19 @@ final class BonjourAdvertiser {
 
     private var ref: DNSServiceRef?
 
+    /// Jeder TXT-Eintrag besteht aus einem Längenbyte und „key=value“.
     /// Gibt einen sofortigen Fehler zurück; das endgültige Ergebnis kommt über `onResult`.
-    func publish(name: String, type: String, port: UInt16, txt: [String: String], interfaceIndex: UInt32 = 0) -> DNSServiceErrorType {
+    func publish(name: String, type: String, port: UInt16, txt: [String: String]) -> DNSServiceErrorType {
         stop()
-        // TXT-Record: je Eintrag ein Längenbyte und „key=value“.
         var record = Data()
         for (key, value) in txt.sorted(by: { $0.key < $1.key }) {
             let entry = Data("\(key)=\(value)".utf8).prefix(255)
             record.append(UInt8(entry.count))
             record.append(entry)
         }
-        let serviceType = type.hasSuffix(".") ? String(type.dropLast()) : type
         var newRef: DNSServiceRef?
         let error = record.withUnsafeBytes { raw in
-            DNSServiceRegister(&newRef, 0, interfaceIndex, name, serviceType, nil, nil, port.bigEndian,
+            DNSServiceRegister(&newRef, 0, 0, name, type, nil, nil, port.bigEndian,
                                UInt16(raw.count), raw.baseAddress, { _, _, error, name, _, _, _ in
                 let registered = name.map { String(cString: $0) }
                 DispatchQueue.main.async {
@@ -44,7 +43,7 @@ final class BonjourAdvertiser {
         ref = nil
     }
 
-    static func isPolicyDenied(_ error: DNSServiceErrorType) -> Bool {
+    nonisolated static func isPolicyDenied(_ error: DNSServiceErrorType) -> Bool {
         error == DNSServiceErrorType(kDNSServiceErr_PolicyDenied)
     }
 }
@@ -59,9 +58,8 @@ enum LocalNetworkProbe {
     }
 
     static func check(type: String, name: String, seconds: Int) async -> Outcome {
-        let serviceType = type.hasSuffix(".") ? String(type.dropLast()) : type
         return await withCheckedContinuation { continuation in
-            let browser = NWBrowser(for: .bonjour(type: serviceType, domain: "local."), using: .tcp)
+            let browser = NWBrowser(for: .bonjour(type: type, domain: "local."), using: .tcp)
             let once = OnceFlag()
             let finish: @Sendable (Outcome) -> Void = { outcome in
                 guard once.set() else { return }
@@ -78,7 +76,7 @@ enum LocalNetworkProbe {
             browser.stateUpdateHandler = { state in
                 switch state {
                 case .waiting(let error), .failed(let error):
-                    if case .dns(let code) = error, BonjourAdvertiser.isPolicyDeniedCode(code) {
+                    if case .dns(let code) = error, BonjourAdvertiser.isPolicyDenied(code) {
                         finish(.denied)
                     } else if case .failed = state {
                         finish(.notFound("\(error)"))
@@ -113,12 +111,6 @@ final class NetworkState {
             Task { @MainActor in NetworkState.shared.wifi = wifi }
         }
         monitor.start(queue: .global(qos: .utility))
-    }
-}
-
-extension BonjourAdvertiser {
-    nonisolated static func isPolicyDeniedCode(_ code: DNSServiceErrorType) -> Bool {
-        code == DNSServiceErrorType(kDNSServiceErr_PolicyDenied)
     }
 }
 

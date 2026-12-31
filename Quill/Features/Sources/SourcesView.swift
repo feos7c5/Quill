@@ -88,11 +88,7 @@ struct SourcesView: View {
             }
             Button("Abbrechen", role: .cancel) {}
         }
-        .alert("Fehler", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorText ?? "")
-        }
+        .messageAlert(message: $errorText)
     }
 
     private var urlField: some View {

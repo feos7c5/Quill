@@ -1,7 +1,5 @@
 import SwiftUI
 
-// MARK: - Property List
-
 struct PlistNode: Identifiable {
     let id = UUID()
     let key: String
@@ -89,11 +87,7 @@ struct PlistDocumentView: View {
                 }
             }
         }
-        .alert("Sichern fehlgeschlagen", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(saveError ?? "")
-        }
+        .messageAlert("Sichern fehlgeschlagen", message: $saveError)
         .onAppear(perform: load)
     }
 
@@ -129,7 +123,6 @@ struct PlistDocumentView: View {
 
     private func save() {
         do {
-            // Erst prüfen, ob das XML eine gültige Property List ist, dann schreiben.
             let root = try PropertyListSerialization.propertyList(from: Data(xml.utf8), format: nil)
             let data = try PropertyListSerialization.data(fromPropertyList: root, format: .xml, options: 0)
             try data.write(to: url, options: .atomic)
@@ -140,8 +133,6 @@ struct PlistDocumentView: View {
         }
     }
 }
-
-// MARK: - Text
 
 struct TextFileEditorView: View {
     let url: URL
@@ -201,8 +192,6 @@ struct TextFileEditorView: View {
         }
     }
 }
-
-// MARK: - Hex
 
 struct HexView: View {
     let url: URL

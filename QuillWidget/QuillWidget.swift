@@ -11,8 +11,6 @@ struct QuillWidgetBundle: WidgetBundle {
     }
 }
 
-// MARK: - Daten
-
 struct StatusEntry: TimelineEntry {
     let date: Date
     /// nil: keine App Group, das Widget kann nichts lesen.
@@ -54,11 +52,9 @@ extension WidgetSnapshot {
             .init(name: "LiveContainer", bundleID: "com.kdt.livecontainer.ABCDE12345", expiration: .now.addingTimeInterval(6 * 86_400)),
             .init(name: "Working Copy", bundleID: "com.example.workingcopy", expiration: .now.addingTimeInterval(2 * 86_400)),
         ],
-        updatedAt: .now, deviceReady: true, signerReady: true
+        deviceReady: true
     )
 }
-
-// MARK: - Widget
 
 struct StatusWidget: Widget {
     var body: some WidgetConfiguration {
@@ -91,8 +87,6 @@ struct StatusWidgetView: View {
                 .foregroundStyle(.secondary)
         }
     }
-
-    // MARK: Home-Bildschirm
 
     private func small(_ snapshot: WidgetSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -160,8 +154,6 @@ struct StatusWidgetView: View {
         }
     }
 
-    // MARK: Sperrbildschirm
-
     private func circular(_ snapshot: WidgetSnapshot) -> some View {
         Gauge(value: Double(min(7, snapshot.nextApp?.daysLeft(at: entry.date) ?? 0)), in: 0...7) {
             Image(systemName: "signature")
@@ -197,8 +189,6 @@ struct StatusWidgetView: View {
         return app.expiration.timeIntervalSince(entry.date) > 2 * 86_400 ? .secondary : .orange
     }
 }
-
-// MARK: - Steuerzentrale
 
 /// Öffnet Quill und startet „Refresh All“. Aus dem Widget heraus öffnet es nur die App;
 /// die Arbeit läuft dort, weil nur die App Zugriff auf Zertifikate und Kopplung hat.

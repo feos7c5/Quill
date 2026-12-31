@@ -8,19 +8,16 @@ struct QuillApp: App {
 
     init() {
         RefreshService.registerBackgroundTask()
-        // Mitteilungen (z. B. der Kopplungscode) auch zeigen, während Quill offen ist.
         UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
     }
 
+    /// Knöpfe in Listen stehen in Textfarbe statt Blau, Schalter bleiben grün.
     var body: some Scene {
         WindowGroup {
             RootView()
-                // Schaltflächen in Listen in Textfarbe statt Blau, wie in Apples eigenen Apps
-                // mit dezentem Erscheinungsbild; Schalter bleiben grün.
                 .tint(.primary)
                 .toggleStyle(QuillSwitchStyle())
                 .environment(services.downloads)
-                .environment(services.installer)
                 .environment(services.transfer)
                 .environment(services.clipboard)
                 .environment(services.device)
@@ -83,7 +80,6 @@ struct RootView: View {
                 RefreshService.scheduleBackgroundRefresh()
                 WidgetPublisher.publish()
             case .active:
-                // Während der Kopplung nicht: Ein VPN-Wechsel würde sie abbrechen.
                 guard needsSync, !AppServices.shared.pairing.isRunning else { return }
                 needsSync = false
                 Task { await AppServices.shared.syncWithDevice() }
@@ -95,48 +91,40 @@ struct RootView: View {
             IdentityImportView(batch: batch)
         }
         .alert("Pairing-Datei übernehmen?", isPresented: $askPairing) {
-            Button("Übernehmen") {
-                if let data = pendingPairing { acceptPairing(data) }
-            }
+            Button("Übernehmen") { acceptPairing() }
             Button("Abbrechen", role: .cancel) {}
         } message: {
             Text("Sie gibt Quill Zugriff auf dieses iPhone. Nur annehmen, wenn du das selbst ausgelöst hast.")
         }
-        .alert("Fehler", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
+        .messageAlert(message: $errorMessage)
+    }
+
+    /// Dateien über „Öffnen mit“/AirDrop und Links wie `quill://refresh?bundle=…` oder `quill://pairing?data=<Base64>`.
+    private func handleIncoming(_ url: URL) {
+        if url.isFileURL { return open(url) }
+        let value = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value
+        selection = .apps
+        switch url.host {
+        case "refresh-all":
+            startRefresh(bundleID: nil)
+        case "refresh":
+            startRefresh(bundleID: value)
+        case "pairing":
+            pendingPairing = value.flatMap { Data(base64Encoded: $0.replacingOccurrences(of: " ", with: "+")) }
+            askPairing = pendingPairing != nil
+            if !askPairing { errorMessage = String(localized: "Unbekannter Link.") }
+        default:
+            errorMessage = String(localized: "Unbekannter Link.")
         }
     }
 
-    /// Dateien über „Öffnen mit“/AirDrop und `quill://pairing?data=<Base64>`.
-    private func handleIncoming(_ url: URL) {
-        if url.scheme == "quill", url.host == "refresh-all" || url.host == "refresh" {
-            selection = .apps
-            startRefresh(bundleID: URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                .queryItems?.first(where: { $0.name == "bundle" })?.value)
-            return
-        }
-        if url.scheme == "quill" {
-            guard url.host == "pairing",
-                  let value = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "data" })?.value,
-                  let data = Data(base64Encoded: value.replacingOccurrences(of: " ", with: "+")) else {
-                errorMessage = String(localized: "Unbekannter Link.")
-                return
-            }
-            selection = .apps
-            pendingPairing = data
-            askPairing = true
-            return
-        }
-        guard url.isFileURL else { return }
+    private func open(_ url: URL) {
         switch url.pathExtension.lowercased() {
         case "ipa":
             selection = .apps
             importIPA(url)
         case "p12", "pfx", "mobileprovision", "cer":
             do {
-                selection = .apps
                 identityImport = IdentifiedBatch(batch: try IdentityStore.collect([url]))
             } catch {
                 errorMessage = error.localizedDescription
@@ -147,13 +135,10 @@ struct RootView: View {
     }
 
     private func copyToDocuments(_ url: URL) {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
-            let destination = Paths.uniqueURL(for: Paths.documents.appendingPathComponent(url.lastPathComponent))
-            if url.standardizedFileURL.path != destination.standardizedFileURL.path,
-               !url.standardizedFileURL.path.hasPrefix(Paths.documents.standardizedFileURL.path) {
-                try FileManager.default.copyItem(at: url, to: destination)
+            if !url.standardizedFileURL.path.hasPrefix(Paths.documents.standardizedFileURL.path) {
+                let destination = Paths.uniqueURL(for: Paths.documents.appendingPathComponent(url.lastPathComponent))
+                try url.withAccess { try FileManager.default.copyItem(at: $0, to: destination) }
             }
             sourcesPath = [.files]
             selection = .sources
@@ -175,7 +160,8 @@ struct RootView: View {
         }
     }
 
-    private func acceptPairing(_ data: Data) {
+    private func acceptPairing() {
+        guard let data = pendingPairing else { return }
         do {
             try device.importPairingFile(data)
             Task { await device.refresh() }
@@ -187,7 +173,7 @@ struct RootView: View {
     private func importIPA(_ url: URL) {
         Task {
             do {
-                _ = try await AppLibrary.importIPA(from: url, context: context)
+                try await AppLibrary.importIPA(from: url, context: context)
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -195,7 +181,7 @@ struct RootView: View {
     }
 }
 
-
+/// Zeigt Mitteilungen auch, während Quill offen ist.
 final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationPresenter()
 
@@ -203,7 +189,6 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
         [.banner, .sound, .list]
     }
 }
-
 
 /// Systemschalter mit grüner Farbe, unabhängig vom App-weiten Farbton.
 struct QuillSwitchStyle: ToggleStyle {

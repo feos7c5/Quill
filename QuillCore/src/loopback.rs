@@ -4,9 +4,8 @@
 //! die Pakete, vertauscht Quelle und Ziel und schickt sie zurück. So erreicht Quill die Dienste dieses iPhones.
 
 use std::net::{SocketAddr, UdpSocket};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -65,7 +64,6 @@ fn spawn(socket: UdpSocket) -> CoreResult<Server> {
     let thread = std::thread::Builder::new()
         .name("quill-loopback".into())
         .spawn(move || {
-            // iOS macht Sockets beim Anhalten der App unbrauchbar; der nächste `start` öffnet dann einen neuen.
             if let Err(e) = serve(&socket, &flag) {
                 tracing::warn!("Loopback ended: {e}");
             }
@@ -74,6 +72,9 @@ fn spawn(socket: UdpSocket) -> CoreResult<Server> {
     Ok(Server { stop, thread })
 }
 
+/// Beantwortet WireGuard, bis `stop` gesetzt ist. iOS macht Sockets beim Anhalten der App unbrauchbar; dann endet die
+/// Schleife, und der nächste `start` öffnet einen neuen. Hält WireGuard noch die Sitzung eines früheren Starts, beginnt
+/// Quill den Handshake selbst, sonst dauerte es 15 Sekunden.
 fn serve(socket: &UdpSocket, stop: &AtomicBool) -> std::io::Result<()> {
     let mut tunnel = Tunn::new(StaticSecret::from(key(SERVER_PRIVATE)), PublicKey::from(key(CLIENT_PUBLIC)), None, None, 0, None);
     let mut input = vec![0; 65_536];
@@ -89,8 +90,6 @@ fn serve(socket: &UdpSocket, stop: &AtomicBool) -> std::io::Result<()> {
                 if !answer(&mut tunnel, socket, from, &input[..size], &mut output)
                     && last_handshake.is_none_or(|t| t.elapsed() > HANDSHAKE_INTERVAL)
                 {
-                    // WireGuard nutzt noch die Sitzung eines früheren Starts und würde erst nach 15 Sekunden neu
-                    // verhandeln. Quill beginnt deshalb selbst.
                     last_handshake = Some(Instant::now());
                     if let TunnResult::WriteToNetwork(packet) = tunnel.format_handshake_initiation(&mut output, true) {
                         let _ = socket.send_to(packet, from);
@@ -117,7 +116,6 @@ fn answer(tunnel: &mut Tunn, socket: &UdpSocket, from: SocketAddr, packet: &[u8]
     match tunnel.decapsulate(None, packet, output) {
         TunnResult::WriteToNetwork(out) => {
             let _ = socket.send_to(out, from);
-            // Weitere wartende Pakete abholen.
             while let TunnResult::WriteToNetwork(out) = tunnel.decapsulate(None, &[], output) {
                 let _ = socket.send_to(out, from);
             }
@@ -226,7 +224,6 @@ mod tests {
         assert_eq!(client.roundtrip(&packet, Duration::from_secs(3)), Some(mirrored.clone()));
         end(server);
 
-        // Quill startet neu, WireGuard hält noch die alte Sitzung.
         let server = spawn(UdpSocket::bind(address).unwrap()).unwrap();
         assert_eq!(client.roundtrip(&packet, Duration::from_secs(3)), Some(mirrored));
         end(server);

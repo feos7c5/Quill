@@ -2,16 +2,28 @@ import PhotosUI
 import SwiftData
 import SwiftUI
 
+/// App-Icon, einmal gelesen und verkleinert, danach aus dem Speicher.
 struct AppIconView: View {
-    let url: URL
+    let url: URL?
     var size: CGFloat = 52
-    /// Das Bild kann sich unter gleicher Adresse ändern; erst dieser Wert lässt SwiftUI es neu laden.
+    /// Das Bild kann sich unter gleicher Adresse ändern.
     var changedAt: Date?
+
+    private static let cache = NSCache<NSString, UIImage>()
+
+    private var image: UIImage? {
+        guard let url else { return nil }
+        let key = "\(url.path)|\(changedAt?.timeIntervalSinceReferenceDate ?? 0)" as NSString
+        if let cached = Self.cache.object(forKey: key) { return cached }
+        guard let image = UIImage(contentsOfFile: url.path)?.square(228) else { return nil }
+        Self.cache.setObject(image, forKey: key)
+        return image
+    }
 
     var body: some View {
         Group {
-            if let image = UIImage(contentsOfFile: url.path) {
-                Image(uiImage: image).resizable().scaledToFill()
+            if let image {
+                Image(uiImage: image).resizable()
             } else {
                 ZStack {
                     Rectangle().fill(.quaternary)
@@ -139,6 +151,7 @@ struct AppDetailView: View {
         return installed.isExpired ? .expired : .current
     }
 
+    /// Gelöscht wird erst nach dem Schließen: Die Ansicht darf kein gelöschtes Modell mehr lesen.
     var body: some View {
         List {
             Section {
@@ -230,9 +243,7 @@ struct AppDetailView: View {
         .alert("„\(app.name)“ löschen?", isPresented: $confirmDelete) {
             Button("Abbrechen", role: .cancel) {}
             Button("Löschen", role: .destructive) {
-                // Erst die Ansicht schließen, dann löschen: die Ansicht darf kein gelöschtes Modell mehr lesen.
-                let app = app
-                let context = context
+                let app = app, context = context
                 dismiss()
                 Task {
                     try? await Task.sleep(for: .milliseconds(500))
@@ -290,7 +301,7 @@ struct AppDetailView: View {
         let url = app.ipaURL
         Task {
             do {
-                libraries = try await SigningService.linkedLibraries(inIPA: url)
+                libraries = try await IPAInspector.linkedLibraries(url)
             } catch {
                 errorText = error.localizedDescription
             }

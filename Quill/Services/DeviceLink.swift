@@ -43,11 +43,9 @@ final class DeviceLink {
     }
 
     var deviceName: String { info?.name ?? UserDefaults.standard.string(forKey: Self.nameKey) ?? UIDevice.current.name }
-    var developerMode: Bool? { info?.developerMode }
-
-    // MARK: - Status
 
     /// Stellt die Verbindung her und prüft sie. Gleichzeitige Aufrufe teilen sich eine Prüfung.
+    /// Eine stehende Verbindung bleibt währenddessen „bereit“, damit die Ansicht nicht flackert.
     func refresh() async {
         if let running { return await running.value }
         let task = Task { await connect() }
@@ -56,13 +54,14 @@ final class DeviceLink {
         running = nil
     }
 
+    /// Beantwortet zuerst eine mögliche WireGuard-Verbindung und startet Quills Tunnel. Belegt eine andere App den
+    /// Loopback-Port, kann sie antworten; deshalb geht es trotzdem weiter. Die Bonjour-Suche dauert und kommt zuletzt.
     private func connect() async {
         guard isPaired else {
             state = .unpaired
             info = nil
             return
         }
-        // Eine stehende Verbindung bleibt während der Prüfung „bereit“, damit die Ansicht nicht flackert.
         if state != .ready { state = .checking }
 
         let custom = (UserDefaults.standard.string(forKey: Self.addressKey) ?? "").trimmed
@@ -85,8 +84,6 @@ final class DeviceLink {
         }
 
         if custom.isEmpty {
-            // Falls stattdessen WireGuard mit Quills Profil verbunden ist: seine Pakete beantworten.
-            // Belegt eine andere App den Port, kann sie antworten; deshalb trotzdem weiter probieren.
             await pausing?.value
             do {
                 try await Core.perform { sc_loopback_start() }
@@ -94,7 +91,6 @@ final class DeviceLink {
                 loopbackProblem = error.localizedDescription
             }
             tunnelProblem = await TunnelController.ensureRunning()
-            // Zuerst die bekannten Adressen, die Bonjour-Suche kostet Zeit.
             let known = [UserDefaults.standard.string(forKey: Self.lastAddressKey), "\(Self.defaultHost):\(Self.defaultPort)"]
             if await attempt(known.compactMap { $0 }) { return }
             if await attempt(DevicePort.discover().map { "\(Self.defaultHost):\($0)" }) { return }
@@ -135,8 +131,6 @@ final class DeviceLink {
         throw AppError("Quill ist noch nicht gekoppelt. Zuerst das Gerät koppeln.", stopsBatch: true)
     }
 
-    // MARK: - Dienste
-
     func install(_ package: URL, progress: @escaping @Sendable (Double, String) -> Void) async throws {
         let address = try await connectedAddress()
         let path = Paths.pairingFile.path
@@ -162,15 +156,14 @@ final class DeviceLink {
         }
     }
 
-    func installedApps() async throws -> [DeviceApp] {
+    /// Bundle-IDs der vom Nutzer installierten Apps.
+    func installedApps() async throws -> [String] {
         let address = try await connectedAddress()
         let path = Paths.pairingFile.path
-        return try await Core.run([DeviceApp].self) {
+        return try await Core.run([String].self) {
             path.withCString { p in address.withCString { a in sc_device_apps(p, a) } }
         }
     }
-
-    // MARK: - Pairing-Datei
 
     /// Übernimmt eine Remote-Pairing-Datei (z. B. aus StikDebug oder SideStore).
     func importPairingFile(_ data: Data) throws {
@@ -178,7 +171,7 @@ final class DeviceLink {
             throw AppError("Die Datei ist keine Pairing-Datei (.plist).")
         }
         if plist["HostCertificate"] != nil || plist["DeviceCertificate"] != nil {
-            throw AppError("Das ist eine Lockdown-Pairing-Datei. Ab iOS 27 nutzt Quill nur Remote Pairing; bitte „Koppeln ohne Computer“ verwenden oder eine Remote-Pairing-Datei wählen.")
+            throw AppError("Das ist eine Lockdown-Pairing-Datei. Ab iOS 27 nutzt Quill nur Remote Pairing; bitte „Koppeln“ verwenden oder eine Remote-Pairing-Datei wählen.")
         }
         guard plist["identifier"] is String else {
             throw AppError("Die Datei ist keine Remote-Pairing-Datei.")
@@ -218,14 +211,12 @@ enum PairingStore {
         Keychain.delete(key)
     }
 
-    /// Beim Start: fehlende Datei wiederherstellen oder eine noch nicht gesicherte sichern.
+    /// Beim Start: Nach einer Neuinstallation fehlt die Datei, die Sicherung nicht.
     static func restore() {
-        if let data = try? Data(contentsOf: Paths.pairingFile) {
-            if Keychain.get(key) == nil { Keychain.set(data.base64EncodedString(), for: key) }
-        } else if let text = Keychain.get(key), let data = Data(base64Encoded: text),
-                  (try? Paths.writeProtected(data, to: Paths.pairingFile)) != nil {
-            AppLog.write("Pairing restored from the keychain")
-        }
+        guard !FileManager.default.fileExists(atPath: Paths.pairingFile.path),
+              let text = Keychain.get(key), let data = Data(base64Encoded: text),
+              (try? Paths.writeProtected(data, to: Paths.pairingFile)) != nil else { return }
+        AppLog.write("Pairing restored from the keychain")
     }
 }
 
@@ -264,20 +255,15 @@ final class PairingService {
         }
     }
 
+    /// Schreibt in eine temporäre Datei; erst bei Erfolg ersetzt sie eine vorhandene Kopplung. Nebenbei prüft Quill,
+    /// ob es im Netz so sichtbar ist, wie die Einstellungen suchen; das erkennt auch eine fehlende Freigabe.
     func start() {
         guard !isRunning else { return }
-        // In eine temporäre Datei schreiben; erst bei Erfolg ersetzt sie eine vorhandene Kopplung.
         let pending = Paths.support.appendingPathComponent("pairing.pending.plist")
         try? FileManager.default.removeItem(at: pending)
-        // Erscheint in den Einstellungen als „Pair with Quill“.
-        let hostName = "Quill"
         let advert: PairAdvert
         do {
-            advert = try hostName.withCString { name in
-                try pending.path.withCString { path in
-                    try Core.now(PairAdvert.self, sc_pair_start(name, path))
-                }
-            }
+            advert = try Core.now(PairAdvert.self, pending.path.withCString { sc_pair_start("Quill", $0) })
         } catch {
             phase = .failed(error.localizedDescription)
             return
@@ -302,8 +288,6 @@ final class PairingService {
         let error = advertiser.publish(name: advert.name, type: advert.serviceType, port: advert.port, txt: advert.txt)
         if error != 0 { BonjourAdvertiser.onResult?(error, nil) }
 
-        // Prüfen, ob Quill so sichtbar ist, wie die Einstellungen suchen. Erkennt auch eine
-        // verweigerte Freigabe „Lokales Netzwerk“.
         check = Task { [weak self] in
             let outcome = await LocalNetworkProbe.check(type: advert.serviceType, name: advert.name, seconds: 10)
             guard let self, !Task.isCancelled, self.isRunning else { return }
@@ -318,7 +302,6 @@ final class PairingService {
         observeLifecycle()
         PairingActivityController.start()
         CodePictureInPicture.shared.prepare { [weak self] in
-            // Fenster geschlossen, bevor die Kopplung fertig war: abbrechen.
             guard let self, self.isRunning else { return }
             PairingLog.write("Floating window closed by the user")
             self.cancel()
@@ -391,7 +374,6 @@ final class PairingService {
             if isRunning { phase = .failed(Core.localized(snapshot.message, detail: snapshot.detail)) }
             finish()
         case "stopped":
-            // Eine bereits gemeldete Ursache (z. B. fehlendes „Lokales Netzwerk“) nicht überschreiben.
             if case .failed = phase {} else { phase = .stopped }
             finish()
         default:
@@ -405,10 +387,12 @@ final class PairingService {
         case .waiting: PairingActivityController.update(.waiting)
         case .connected: PairingActivityController.update(.connected)
         case .code(let pin): PairingActivityController.update(.code, code: pin)
-        case .paired, .failed: break
+        case .paired: break
         }
     }
 
+    /// Das Wachhalten endet erst, wenn das schwebende Fenster zu ist; sonst hält iOS Quill an, bevor es das
+    /// Fenster schließen kann.
     private func finish() {
         poller?.cancel()
         poller = nil
@@ -421,9 +405,7 @@ final class PairingService {
         lastLoggedPhase = nil
         let paired = phase == .paired
         PairingActivityController.end(paired ? .paired : .failed)
-        // Wachhalten erst beenden, wenn das schwebende Fenster zu ist; sonst hält iOS Quill an,
-        // bevor es das Fenster schließen kann.
-        CodePictureInPicture.shared.finish(paired ? .paired : .failed) {
+        CodePictureInPicture.shared.finish(paired: paired) {
             KeepAlive.shared.end()
         }
     }

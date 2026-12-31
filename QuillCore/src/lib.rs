@@ -29,8 +29,6 @@ mod storage;
 pub use account::TwoFactorCallback;
 pub use device::ProgressCallback;
 
-// MARK: - Laufzeit
-
 /// Führt eine Kernaufgabe aus. Ein interner Fehler (panic) beendet nicht mehr die ganze App,
 /// sondern kommt als Fehlermeldung zurück; die Einzelheiten stehen im Protokoll des Kerns.
 fn block<T>(future: impl std::future::Future<Output = CoreResult<T>>) -> CoreResult<T> {
@@ -169,8 +167,6 @@ impl Context {
     }
 }
 
-// MARK: - Allgemein
-
 /// Initialisiert den Kern. Einmal beim App-Start aufrufen.
 ///
 /// `data_dir` ist ein privates Verzeichnis (Application Support), in dem der Kern
@@ -206,8 +202,6 @@ pub unsafe extern "C" fn sc_string_free(ptr: *mut c_char) {
     }
 }
 
-// MARK: - Kopplung (iOS 27: das iPhone koppelt sich mit Quill als Host)
-
 /// Öffnet den Port für die Kopplung und liefert, was Swift per Bonjour veröffentlichen muss:
 /// `{"port", "service_type", "name", "txt": {...}}`.
 ///
@@ -238,10 +232,8 @@ pub extern "C" fn sc_pair_cancel() {
     pairing::cancel();
 }
 
-// MARK: - Gerätedienste über den Tunnel
-
 /// Prüft die Pairing-Datei gegen das Gerät und liest Geräteinformationen:
-/// `{"udid", "name", "model", "product_version", "developer_mode"}`.
+/// `{"udid", "name"}`.
 ///
 /// `address` ist `host:port` des Remote-Pairing-Dienstes, über Quill Tunnel z. B. `10.7.0.1:49152`.
 ///
@@ -296,7 +288,7 @@ pub unsafe extern "C" fn sc_device_uninstall(
     respond(result)
 }
 
-/// Listet die vom Nutzer installierten Apps: `[{"bundle_id", "name", "version", "signer"}]`.
+/// Bundle-IDs der vom Nutzer installierten Apps.
 ///
 /// # Safety
 /// Alle Zeiger müssen gültige, NUL-terminierte Zeichenketten sein.
@@ -324,15 +316,13 @@ pub extern "C" fn sc_loopback_stop() -> *mut c_char {
     }))
 }
 
-// MARK: - Apple-Account
-
 /// Meldet sich bei Apple an. Blockiert, bis die Anmeldung fertig ist oder scheitert.
 ///
 /// Verlangt Apple einen zweiten Faktor, ruft der Kern `two_factor` mit einer JSON-Beschreibung
 /// auf und wartet, bis Swift [`sc_account_two_factor_respond`] aufruft.
 ///
 /// # Safety
-/// `email` und `password` müssen gültige Zeichenketten sein, `anisette_url` darf NULL sein.
+/// Alle Zeichenketten-Zeiger müssen gültig sein.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn sc_account_login(
     email: *const c_char,
@@ -344,7 +334,7 @@ pub unsafe extern "C" fn sc_account_login(
     let result = guard(|| {
         let email = unsafe { read_str(email, "Apple ID") }?;
         let password = unsafe { read_str(password, "password") }?;
-        let anisette = unsafe { read_opt(anisette_url) };
+        let anisette = unsafe { read_str(anisette_url, "anisette server") }?;
         let dir = data_dir().ok_or(CoreError::new("The core is not initialized."))?;
         block(account::login(dir, email, password, anisette, two_factor, Context(context)))
     });
@@ -352,7 +342,8 @@ pub unsafe extern "C" fn sc_account_login(
 }
 
 /// Zugang mit App-Store-Connect-API-Schlüssel:
-/// `{"key_id", "issuer_id", "private_key", "account"}`. Antwortet wie [`sc_account_status`].
+/// `{"key_id", "issuer_id", "private_key", "account"}`. Liefert den Stand der Anmeldung:
+/// `{"logged_in", "email", "key_id", "name", "team", "teams"}`.
 ///
 /// # Safety
 /// `key_json` muss eine gültige Zeichenkette sein.
@@ -376,12 +367,6 @@ pub unsafe extern "C" fn sc_account_login_key(key_json: *const c_char) -> *mut c
 pub unsafe extern "C" fn sc_account_two_factor_respond(response: *const c_char) -> *mut c_char {
     let result = unsafe { read_str(response, "response") }.and_then(|r| account::two_factor_respond(&r));
     respond(result)
-}
-
-/// Stand der Anmeldung: `{"logged_in", "email", "key_id", "name", "team", "teams"}`.
-#[unsafe(no_mangle)]
-pub extern "C" fn sc_account_status() -> *mut c_char {
-    respond(block(account::status()))
 }
 
 /// Wählt das Team, mit dem signiert wird.
@@ -408,10 +393,10 @@ pub unsafe extern "C" fn sc_account_register_device(udid: *const c_char, name: *
     respond(result)
 }
 
-/// Signiert einen `.app`-Ordner oder eine `.ipa` mit dem Account-Zertifikat.
+/// Signiert einen `.app`-Ordner mit dem Account-Zertifikat.
 ///
 /// `options` ist JSON: `{"increased_memory_limit": bool, "register_extensions": bool}`.
-/// Ergebnis: `{"app_path", "bundle_id", "special"}`. `app_path` zeigt auf den signierten `.app`-Ordner.
+/// Signiert den Ordner an Ort und Stelle. Ergebnis: `{"bundle_id"}`.
 ///
 /// # Safety
 /// Zeichenketten-Zeiger müssen gültig sein. `context` geht unverändert an `progress`.
@@ -424,9 +409,8 @@ pub unsafe extern "C" fn sc_account_sign(
 ) -> *mut c_char {
     let result = guard(|| {
         let path = PathBuf::from(unsafe { read_str(app_path, "app path") }?);
-        let options = unsafe { read_opt(options) }.unwrap_or_else(|| "{}".into());
-        let options: account::SignOptions =
-            serde_json::from_str(&options).map_err(|e| CoreError::with("Invalid input from the app.", e))?;
+        let options = unsafe { read_str(options, "options") }?;
+        let options: account::SignOptions = serde_json::from_str(&options).map_err(|e| CoreError::with("Invalid input from the app.", e))?;
         let reporter = device::Progress::new(progress, Context(context));
         block(account::sign(path, options, &reporter))
     });
@@ -465,8 +449,8 @@ pub unsafe extern "C" fn sc_account_revoke_certificate(serial: *const c_char) ->
     respond(result)
 }
 
-/// Exportiert das Account-Zertifikat als .p12: `{"p12", "serial", "machine_id"}` (`p12` in Base64).
-/// Legt kein neues Zertifikat an; fehlt eines, kommt ein Fehler.
+/// Exportiert das Account-Zertifikat als .p12: `{"p12"}` (Base64).
+/// Fehlt eines, legt Apple es an.
 ///
 /// # Safety
 /// `password` muss eine gültige Zeichenkette sein (leer ist erlaubt).
@@ -488,8 +472,6 @@ pub extern "C" fn sc_account_logout() -> *mut c_char {
 pub extern "C" fn sc_account_forget() -> *mut c_char {
     respond(block(account::forget()))
 }
-
-// MARK: - Zertifikate ohne Account
 
 /// Erzeugt einen RSA-2048-Schlüssel und eine CSR: `{"csr_pem", "key_pkcs8"}` (`key_pkcs8` in Base64).
 ///
@@ -539,20 +521,6 @@ pub unsafe extern "C" fn sc_p12_rewrap(
         let old = unsafe { read_str(old_password, "old password") }?;
         let new = unsafe { read_str(new_password, "new password") }?;
         crypto::rewrap_p12(&p12, &old, &new)
-    });
-    respond(result)
-}
-
-/// Prüft eine .p12 und liest das Zertifikat: `{"subject", "common_name", "team_id", "serial", "not_after", "certificate_der"}`.
-///
-/// # Safety
-/// Beide Zeiger müssen gültige Zeichenketten sein.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sc_p12_inspect(p12: *const c_char, password: *const c_char) -> *mut c_char {
-    let result = guard(|| {
-        let p12 = unsafe { read_str(p12, ".p12") }?;
-        let password = unsafe { read_str(password, "password") }?;
-        crypto::inspect_p12(&p12, &password)
     });
     respond(result)
 }

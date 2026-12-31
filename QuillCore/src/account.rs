@@ -9,7 +9,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 use isideload::anisette::AnisetteClientInfo;
-use isideload::anisette::remote_v3::{DEFAULT_ANISETTE_V3_URL, RemoteV3AnisetteProvider};
+use isideload::anisette::remote_v3::RemoteV3AnisetteProvider;
 use isideload::auth::apple_account::{AppleAccount, TwoFactorCallbackParams, TwoFactorCallbackResponse};
 use isideload::dev::app_ids::AppIdsApi;
 use isideload::dev::certificates::CertificatesApi;
@@ -121,20 +121,17 @@ fn message(report: impl std::fmt::Display) -> CoreError {
     CoreError::with("Apple reported an error.", text)
 }
 
-// MARK: - Anmeldung
-
 pub async fn login(
     data_dir: PathBuf,
     email: String,
     password: String,
-    anisette_url: Option<String>,
+    anisette_url: String,
     callback: Option<TwoFactorCallback>,
     context: Context,
 ) -> CoreResult<Value> {
-    let url = anisette_url.unwrap_or_else(|| DEFAULT_ANISETTE_V3_URL.to_string());
     let mut attempt = 1;
     let mut apple = loop {
-        match sign_in(&data_dir, &email, &password, &url, callback, context).await {
+        match sign_in(&data_dir, &email, &password, &anisette_url, callback, context).await {
             Err(error) if attempt < SIGN_IN_ATTEMPTS && rejects_identity(&error) => {
                 tracing::warn!("Apple rejected the anisette identity, trying a new one ({attempt}/{SIGN_IN_ATTEMPTS})");
                 attempt += 1;
@@ -174,11 +171,7 @@ pub struct ApiKey {
 }
 
 pub async fn login_with_key(data_dir: PathBuf, key: ApiKey) -> CoreResult<Value> {
-    open_with_key(data_dir, key, CONNECT_URL).await
-}
-
-async fn open_with_key(data_dir: PathBuf, key: ApiKey, url: &str) -> CoreResult<Value> {
-    let api = ConnectApi::new(url, &key.key_id, &key.issuer_id, &key.private_key)
+    let api = ConnectApi::new(CONNECT_URL, &key.key_id, &key.issuer_id, &key.private_key)
         .map_err(|e| CoreError::with("This file is not a valid API key.", e))?;
     let session = DeveloperSession::from_api_key(api);
     open(Account { email: key.account, key_id: Some(key.key_id), name: None, session, teams: Vec::new(), team: None, data_dir }).await
@@ -279,7 +272,6 @@ fn team_json(team: &DeveloperTeam) -> Value {
         "id": team.team_id,
         "name": team.name,
         "type": team.r#type,
-        "status": team.status,
     })
 }
 
@@ -295,10 +287,6 @@ fn status_of(account: Option<&Account>) -> Value {
             "teams": a.teams.iter().map(team_json).collect::<Vec<_>>(),
         }),
     }
-}
-
-pub async fn status() -> CoreResult<Value> {
-    Ok(status_of(account().lock().await.as_ref()))
 }
 
 pub async fn select_team(team_id: String) -> CoreResult<Value> {
@@ -335,20 +323,12 @@ pub async fn register_device(udid: String, name: String) -> CoreResult<Value> {
     .await
 }
 
-// MARK: - Signieren
-
-#[derive(Deserialize, Default)]
+#[derive(Deserialize)]
 pub struct SignOptions {
-    #[serde(default)]
     pub increased_memory_limit: bool,
     /// true: jede Erweiterung bekommt eine eigene App-ID (wie Xcode).
     /// false: Erweiterungen nutzen das Profil der Haupt-App und sparen App-IDs.
-    #[serde(default = "default_true")]
     pub register_extensions: bool,
-}
-
-fn default_true() -> bool {
-    true
 }
 
 /// true, wenn eine Erweiterung der App ein Packet Tunnel ist (z. B. Quills eigener Tunnel).
@@ -368,7 +348,6 @@ fn has_packet_tunnel(app_path: &std::path::Path) -> bool {
 pub async fn sign(app_path: PathBuf, options: SignOptions, progress: &Progress) -> CoreResult<Value> {
     with_team(async |a, team| {
         progress.report(0.02, "Preparing certificate and app IDs…");
-        // Ein Packet Tunnel braucht eine eigene App-ID mit Network Extensions.
         let behavior = if options.register_extensions || has_packet_tunnel(&app_path) {
             ExtensionsBehavior::RegisterAll
         } else {
@@ -386,7 +365,7 @@ pub async fn sign(app_path: PathBuf, options: SignOptions, progress: &Progress) 
         .delete_app_after_install(false)
         .build();
 
-        let (signed, special) = sideloader
+        let (signed, _) = sideloader
             .sign_app(
                 app_path,
                 Some(team),
@@ -400,15 +379,10 @@ pub async fn sign(app_path: PathBuf, options: SignOptions, progress: &Progress) 
             .await
             .map_err(|e| explain_sign_error(message(e)))?;
 
-        let bundle_id = plist::Value::from_file(signed.join("Info.plist"))
-            .ok()
-            .and_then(|v| v.as_dictionary().and_then(|d| d.get("CFBundleIdentifier")).and_then(|v| v.as_string()).map(str::to_owned));
+        let info: plist::Dictionary =
+            plist::from_file(signed.join("Info.plist")).map_err(|e| CoreError::with("The signed app is missing.", e))?;
         progress.report(1.0, "Signed.");
-        Ok(json!({
-            "app_path": signed.to_string_lossy(),
-            "bundle_id": bundle_id,
-            "special": special.map(|s| s.to_string()),
-        }))
+        Ok(json!({ "bundle_id": info.get("CFBundleIdentifier").and_then(|v| v.as_string()) }))
     })
     .await
 }
@@ -451,7 +425,9 @@ fn explain_sign_error(error: CoreError) -> CoreError {
     error
 }
 
-// MARK: - Übersicht und Verwaltung
+fn unix_seconds(date: plist::Date) -> u64 {
+    std::time::SystemTime::from(date).duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
+}
 
 pub async fn app_ids() -> CoreResult<Value> {
     with_team(async |a, team| {
@@ -463,7 +439,7 @@ pub async fn app_ids() -> CoreResult<Value> {
                 "app_id_id": id.app_id_id,
                 "identifier": id.identifier,
                 "name": id.name,
-                "expires": id.expiration_date.map(|d| std::time::SystemTime::from(d).duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)),
+                "expires": id.expiration_date.map(unix_seconds),
             })).collect::<Vec<_>>(),
         }))
     })
@@ -491,9 +467,8 @@ pub async fn certificates() -> CoreResult<Value> {
                         "serial": c.serial_number,
                         "name": c.name,
                         "machine_name": c.machine_name,
-                        "status": c.status,
                         "is_quill": c.machine_name.as_deref() == Some(MACHINE_NAME),
-                        "expires": c.expiration_date.map(|d| std::time::SystemTime::from(d).duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)),
+                        "expires": c.expiration_date.map(unix_seconds),
                     })
                 })
                 .collect(),
@@ -532,8 +507,6 @@ pub async fn export_p12(password: String) -> CoreResult<Value> {
         use base64::Engine as _;
         Ok(json!({
             "p12": base64::engine::general_purpose::STANDARD.encode(p12),
-            "serial": identity.get_serial_number(),
-            "machine_id": identity.machine_id,
         }))
     })
     .await
@@ -589,6 +562,6 @@ mod tests {
         let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
         let error = rt.block_on(app_ids()).unwrap_err();
         assert!(error.message.contains("Not signed in"), "{error}");
-        assert_eq!(rt.block_on(status()).unwrap()["logged_in"], false);
+        assert_eq!(status_of(None)["logged_in"], false);
     }
 }

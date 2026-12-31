@@ -5,7 +5,7 @@ struct LoginView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppleAccountService.self) private var account
 
-    @State private var email = UserDefaults.standard.string(forKey: AppleAccountService.emailKey) ?? ""
+    @State private var email = ""
     @State private var password = ""
     @State private var remember = true
     @State private var code = ""
@@ -33,6 +33,7 @@ struct LoginView: View {
                 }
             }
             .interactiveDismissDisabled(account.state == .signingIn)
+            .onAppear { if email.isEmpty { email = account.email ?? "" } }
         }
     }
 
@@ -96,7 +97,7 @@ struct LoginView: View {
             } footer: {
                 if let error = request.lastError {
                     Text(error).foregroundStyle(.red)
-                } else if request.sms, let number = request.numbers.first(where: { $0.id == request.selectedNumberID }) {
+                } else if request.sms, let number = request.numbers.first(where: { $0.id == request.selectedNumberId }) {
                     Text("Code wurde per SMS an \(number.number) gesendet.")
                 } else {
                     Text("Code wurde an deine Apple-Geräte gesendet.")
@@ -107,7 +108,7 @@ struct LoginView: View {
                 if request.sms || request.unknown {
                     Button("An meine Geräte senden") { account.sendToDevices() }
                 }
-                ForEach(request.numbers.filter { $0.id != request.selectedNumberID }) { number in
+                ForEach(request.numbers.filter { $0.id != request.selectedNumberId }) { number in
                     Button("SMS an \(number.number)") { account.sendSMS(to: number.id) }
                 }
                 if !request.unknown {
@@ -195,9 +196,7 @@ private struct APIKeyView: View {
     }
 
     private func load(_ url: URL) throws {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let text = try? String(contentsOf: url, encoding: .utf8), text.contains("PRIVATE KEY") else {
+        guard let text = try? url.withAccess({ try String(contentsOf: $0, encoding: .utf8) }), text.contains("PRIVATE KEY") else {
             throw AppError("Das ist keine Schlüsseldatei von Apple (AuthKey_….p8).")
         }
         privateKey = text
@@ -261,7 +260,6 @@ struct AccountDetailView: View {
     @State private var certificates: [AppleCertificate] = []
     @State private var isLoading = false
     @State private var revoking: AppleCertificate?
-    @State private var confirmRevoke = false
     @State private var confirmSignOut = false
     @State private var confirmSwitch = false
     @State private var deleting: AppIDQuota.Entry?
@@ -306,7 +304,6 @@ struct AccountDetailView: View {
                             }
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            // Die App-ID, unter der Quill selbst läuft, nicht anbieten.
                             if !isThisApp && entry.appIdId != nil {
                                 Button("Löschen", systemImage: "trash") { deleting = entry }
                                     .tint(.red)
@@ -340,7 +337,7 @@ struct AccountDetailView: View {
                         }
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("Widerrufen", systemImage: "xmark.seal") { revoking = certificate; confirmRevoke = true }
+                        Button("Widerrufen", systemImage: "xmark.seal") { revoking = certificate }
                             .tint(.red)
                     }
                 }
@@ -360,19 +357,19 @@ struct AccountDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: account.team?.id) { await load() }
         .refreshable { await load() }
-        .alert("Zertifikat widerrufen?", isPresented: $confirmRevoke) {
+        .alert("Zertifikat widerrufen?", isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), presenting: revoking) { certificate in
             Button("Abbrechen", role: .cancel) {}
             Button("Widerrufen", role: .destructive) {
-                if let serial = revoking?.serial { revoke(serial) }
+                if let serial = certificate.serial { revoke(serial) }
             }
-        } message: {
+        } message: { _ in
             Text("Alle mit diesem Zertifikat signierten Apps starten danach nicht mehr.")
         }
         .alert("App-ID löschen?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { entry in
             Button("Abbrechen", role: .cancel) {}
             Button("Löschen", role: .destructive) { delete(entry) }
                 .tint(.red)
-        } message: { entry in
+        } message: { _ in
             Text("Damit signierte Apps lassen sich nicht mehr erneuern.")
         }
         .alert("Apple-Account wechseln?", isPresented: $confirmSwitch) {
@@ -393,11 +390,7 @@ struct AccountDetailView: View {
         } message: {
             Text("Passwort und Zertifikat werden gelöscht. Bisherige Apps lassen sich nicht mehr erneuern.")
         }
-        .alert("Fehler", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorText ?? "")
-        }
+        .messageAlert(message: $errorText)
     }
 
     private func delete(_ entry: AppIDQuota.Entry) {

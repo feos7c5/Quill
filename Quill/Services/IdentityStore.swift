@@ -12,13 +12,11 @@ struct ProvisioningProfile {
     let teamName: String
     let teamID: String
     let applicationIdentifier: String
-    let creationDate: Date
     let expirationDate: Date
     let devices: [String]
     let provisionsAllDevices: Bool
     let entitlements: [String: Any]
     let developerCertificates: [Data]
-    let plist: [String: Any]
 
     init(url: URL) throws {
         try self.init(data: Data(contentsOf: url))
@@ -26,12 +24,10 @@ struct ProvisioningProfile {
 
     init(data: Data) throws {
         let plist = try Self.embeddedPlist(in: data)
-        self.plist = plist
         name = plist["Name"] as? String ?? "Unbenannt"
         uuid = plist["UUID"] as? String ?? ""
         teamName = plist["TeamName"] as? String ?? ""
         teamID = (plist["TeamIdentifier"] as? [String])?.first ?? ""
-        creationDate = plist["CreationDate"] as? Date ?? .distantPast
         expirationDate = plist["ExpirationDate"] as? Date ?? .distantPast
         devices = plist["ProvisionedDevices"] as? [String] ?? []
         provisionsAllDevices = plist["ProvisionsAllDevices"] as? Bool ?? false
@@ -75,7 +71,6 @@ enum PKCS12 {
               let value = array.first?[kSecImportItemIdentity as String] else {
             throw AppError("Die .p12-Datei konnte nicht gelesen werden (Status \(status)).")
         }
-        // swiftlint:disable:next force_cast
         return value as! SecIdentity
     }
 
@@ -110,15 +105,11 @@ enum IdentityStore {
     private static let pendingKeyKey = "csr-pending-key"
     private static let pendingDateKey = "csr.pendingSince"
 
-    // MARK: - Dateien einsammeln
-
     /// Liest die gewählten Dateien und packt .zip-Archive aus. Unbekanntes wird übersprungen.
     static func collect(_ urls: [URL]) throws -> ImportBatch {
         var batch = ImportBatch()
         for url in urls {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            let data = try Data(contentsOf: url)
+            let data = try url.withAccess { try Data(contentsOf: $0) }
             try add(name: url.lastPathComponent, data: data, to: &batch, depth: 0)
         }
         return batch
@@ -145,8 +136,6 @@ enum IdentityStore {
             batch.skipped.append(name)
         }
     }
-
-    // MARK: - Import
 
     @MainActor
     @discardableResult
@@ -204,8 +193,6 @@ enum IdentityStore {
         (try? PKCS12.identity(p12: data, password: "")) == nil
     }
 
-    // MARK: - CSR
-
     /// Erzeugt Schlüssel und CSR. Der Schlüssel bleibt im Schlüsselbund, bis die .cer importiert ist.
     /// Liefert eine CSR-Datei zum Hochladen auf developer.apple.com.
     static func createCSR(commonName: String, email: String?) throws -> URL {
@@ -225,14 +212,13 @@ enum IdentityStore {
         Keychain.get(pendingKeyKey) == nil ? nil : UserDefaults.standard.object(forKey: pendingDateKey) as? Date
     }
 
-    /// Verbindet die von Apple geladene .cer mit dem wartenden Schlüssel.
+    /// Verbindet die von Apple geladene .cer (DER, von manchen Werkzeugen PEM) mit dem wartenden Schlüssel.
     @MainActor
     @discardableResult
     static func importCertificate(_ data: Data, context: ModelContext) throws -> SigningIdentity {
         guard let key = Keychain.get(pendingKeyKey) else {
             throw AppError("Zu dieser .cer gibt es keinen Schlüssel. Zuerst unter „Zertifikatsanfrage (CSR) erzeugen“ eine CSR erzeugen und bei Apple hochladen.")
         }
-        // Apple liefert DER; manche Werkzeuge PEM.
         let der = pemToDER(data) ?? data
         let password = randomPassword()
         let p12 = try der.base64EncodedString().withCString { cert in
@@ -254,8 +240,6 @@ enum IdentityStore {
         let body = text.components(separatedBy: .newlines).filter { !$0.hasPrefix("-----") }.joined()
         return Data(base64Encoded: body)
     }
-
-    // MARK: - Export
 
     enum ExportPassword {
         case original
@@ -299,8 +283,6 @@ enum IdentityStore {
         return zipURL
     }
 
-    // MARK: - Zuordnung
-
     static func profiles(for identity: SigningIdentity, in all: [ProfileRecord]) -> [ProfileRecord] {
         all.filter { $0.certificateHashes.contains(identity.certificateHash) }
             .sorted { $0.expirationDate > $1.expirationDate }
@@ -314,8 +296,6 @@ enum IdentityStore {
         }
         return candidates.first { !$0.bundlePattern.contains("*") } ?? candidates.first
     }
-
-    // MARK: - Löschen
 
     @MainActor
     static func delete(_ identity: SigningIdentity, context: ModelContext) {
@@ -351,8 +331,6 @@ enum IdentityStore {
         UserDefaults.standard.removeObject(forKey: pendingDateKey)
     }
 
-    // MARK: - Widerruf
-
     /// Fragt per OCSP bei Apple, ob das Zertifikat widerrufen wurde. Braucht ein passendes Profil.
     @MainActor
     static func checkRevocation(_ identity: SigningIdentity, profile: ProfileRecord) async -> (status: Int, message: String?) {
@@ -360,27 +338,13 @@ enum IdentityStore {
         let p12Path = identity.p12URL.path
         let password = identity.password
         let result: (Int, String?) = await withCheckedContinuation { continuation in
-            let once = ResumeOnce()
+            let once = OnceFlag()
             Zsign.checkRevokage(provisionPath: provisionPath, p12Path: p12Path, p12Password: password) { status, _, error in
-                guard once.claim() else { return }
+                guard once.set() else { return }
                 continuation.resume(returning: (Int(status), error))
             }
         }
         identity.revocationStatus = result.0
         return result
-    }
-}
-
-/// Stellt sicher, dass eine Continuation nur einmal fortgesetzt wird.
-final class ResumeOnce: @unchecked Sendable {
-    private let lock = NSLock()
-    private var claimed = false
-
-    func claim() -> Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        if claimed { return false }
-        claimed = true
-        return true
     }
 }

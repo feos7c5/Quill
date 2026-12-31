@@ -10,8 +10,8 @@ import QuillCore
 @MainActor
 @Observable
 final class AppleAccountService {
-    struct TwoFactorRequest: Equatable {
-        struct Number: Equatable, Identifiable {
+    struct TwoFactorRequest: Decodable, Equatable, Sendable {
+        struct Number: Decodable, Equatable, Identifiable {
             let id: UInt32
             let number: String
         }
@@ -19,7 +19,7 @@ final class AppleAccountService {
         let unknown: Bool
         let lastError: String?
         let numbers: [Number]
-        let selectedNumberID: UInt32?
+        let selectedNumberId: UInt32?
     }
 
     enum State: Equatable {
@@ -29,11 +29,11 @@ final class AppleAccountService {
         case signedIn
     }
 
-    static let emailKey = "account.email"
-    static let rememberKey = "account.remember"
-    static let teamKey = "account.team"
     static let anisetteKey = "account.anisetteURL"
     static let defaultAnisette = "https://ani.iloader.app"
+    private static let teamKey = "account.team"
+    /// Apple-ID und Passwort liegen nur im Schlüsselbund; er übersteht eine Neuinstallation. Ohne „merken“ fehlt das Passwort.
+    private static let emailKey = "account.email"
     private static let passwordKey = "account-password"
     private static let apiKeyKey = "account.apiKey"
     /// "1": Quill meldet sich mit dem API-Schlüssel an, nicht mit der Apple-ID. Die letzte Anmeldung entscheidet.
@@ -45,18 +45,12 @@ final class AppleAccountService {
     private(set) var status: AccountStatus?
     private(set) var lastError: String?
 
-    var email: String? { status?.email ?? Self.savedEmail }
+    @ObservationIgnored private var restoring: Task<Void, Never>?
+
+    var email: String? { status?.email ?? Keychain.get(Self.emailKey) }
     /// Wer angemeldet ist, für die Anzeige: Name, Team beim API-Schlüssel oder Apple-ID.
     var displayName: String? { status?.name ?? (status?.keyId != nil ? team?.displayName : email) }
 
-    /// E-Mail und „merken“ liegen auch im Schlüsselbund: Der übersteht eine Neuinstallation der IPA,
-    /// UserDefaults nicht. Sonst müsste man sich nach jedem Update neu anmelden.
-    private static var savedEmail: String? {
-        UserDefaults.standard.string(forKey: emailKey) ?? Keychain.get(emailKey)
-    }
-    private static var savedRemember: Bool {
-        UserDefaults.standard.bool(forKey: rememberKey) || Keychain.get(rememberKey) == "1"
-    }
     var team: AccountTeam? { status?.team }
     var teams: [AccountTeam] { status?.teams ?? [] }
     var isSignedIn: Bool { state == .signedIn && status?.loggedIn == true }
@@ -68,10 +62,10 @@ final class AppleAccountService {
         return value.isEmpty ? Self.defaultAnisette : value
     }
 
-    // MARK: - Anmeldung
-
     /// `interactive == false` (Kurzbefehl, Hintergrund): Verlangt Apple einen Code, bricht Quill sofort ab,
-    /// statt zehn Minuten auf eine Eingabe zu warten, die niemand machen kann.
+    /// statt zehn Minuten auf eine Eingabe zu warten, die niemand machen kann. Diese Meldung hat Vorrang vor der
+    /// allgemeinen. Nach der Anmeldung sichert Quill die Kerndateien: So erkennt Apple dasselbe „Gerät“ nach einer
+    /// Neuinstallation wieder und verlangt keinen neuen Code.
     func signIn(email: String, password: String, remember: Bool, interactive: Bool = true) async {
         lastError = nil
         state = .signingIn
@@ -99,25 +93,18 @@ final class AppleAccountService {
                     }
                 }
             }
-            UserDefaults.standard.set(email, forKey: Self.emailKey)
-            UserDefaults.standard.set(remember, forKey: Self.rememberKey)
             Keychain.set(email, for: Self.emailKey)
             if remember {
                 Keychain.set(password, for: Self.passwordKey)
-                Keychain.set("1", for: Self.rememberKey)
             } else {
                 Keychain.delete(Self.passwordKey)
-                Keychain.delete(Self.rememberKey)
             }
             Keychain.delete(Self.usesAPIKeyKey)
-            // Anisette-Zustand und Account-Schlüssel sichern: Nach einer Neuinstallation erkennt
-            // Apple dasselbe „Gerät“ wieder und verlangt keinen neuen Bestätigungscode.
             CoreVault.backup()
             self.status = status
             state = .signedIn
             await restoreTeamChoice()
         } catch {
-            // Eine Meldung aus dem Abbruch ohne Eingabe hat Vorrang vor der allgemeinen Fehlermeldung.
             if interactive || lastError == nil { lastError = error.localizedDescription }
             state = .signedOut
         }
@@ -144,17 +131,22 @@ final class AppleAccountService {
         }
     }
 
-    /// Meldet mit gespeichertem Zugang an, z. B. beim App-Start oder vor einem Refresh.
+    /// Meldet mit gespeichertem Zugang an, z. B. beim App-Start oder vor einem Refresh. Läuft das schon,
+    /// warten weitere Aufrufe auf dasselbe Ergebnis.
     func restoreIfPossible(interactive: Bool = true) async {
-        guard !isSignedIn, state != .signingIn else { return }
+        if restoring == nil, state == .signedOut {
+            restoring = Task { await restore(interactive: interactive) }
+        }
+        await restoring?.value
+        restoring = nil
+    }
+
+    private func restore(interactive: Bool) async {
         if Keychain.get(Self.usesAPIKeyKey) != nil, let key = savedAPIKey {
             await signIn(with: key)
-            return
+        } else if let email = Keychain.get(Self.emailKey), let password = Keychain.get(Self.passwordKey) {
+            await signIn(email: email, password: password, remember: true, interactive: interactive)
         }
-        guard Self.savedRemember,
-              let email = Self.savedEmail,
-              let password = Keychain.get(Self.passwordKey) else { return }
-        await signIn(email: email, password: password, remember: true, interactive: interactive)
     }
 
     func submitCode(_ code: String) { respond(["code": code]) }
@@ -167,13 +159,11 @@ final class AppleAccountService {
     }
 
     private func respond(_ answer: [String: Any]) {
-        guard let data = try? JSONSerialization.data(withJSONObject: answer),
-              let text = String(data: data, encoding: .utf8) else { return }
-        _ = try? Core.now(Core.Ignored.self, text.withCString { sc_account_two_factor_respond($0) })
+        guard let data = try? JSONSerialization.data(withJSONObject: answer) else { return }
+        let text = String(decoding: data, as: UTF8.self)
+        try? Core.check(text.withCString { sc_account_two_factor_respond($0) })
         state = .signingIn
     }
-
-    // MARK: - Team
 
     func select(team: AccountTeam) async {
         do {
@@ -190,32 +180,22 @@ final class AppleAccountService {
         await select(team: match)
     }
 
-    // MARK: - Abmelden
-
     /// `forget`: auch Passwort, Account-Schlüssel und Anisette-Zustand löschen.
     func signOut(forget: Bool) async {
         if forget {
-            _ = try? await Core.run(Core.Ignored.self) { sc_account_forget() }
+            try? await Core.perform { sc_account_forget() }
             Keychain.delete(Self.passwordKey)
             Keychain.delete(Self.emailKey)
-            Keychain.delete(Self.rememberKey)
             Keychain.delete(Self.apiKeyKey)
             Keychain.delete(Self.usesAPIKeyKey)
             CoreVault.clear()
-            // Das gemerkte Zertifikat für das UDID-Profil gehört zum Account.
-            Keychain.delete("udid.signer.p12")
-            Keychain.delete("udid.signer.password")
-            UserDefaults.standard.removeObject(forKey: Self.emailKey)
             UserDefaults.standard.removeObject(forKey: Self.teamKey)
-            UserDefaults.standard.set(false, forKey: Self.rememberKey)
         } else {
-            _ = try? await Core.run(Core.Ignored.self) { sc_account_logout() }
+            try? await Core.perform { sc_account_logout() }
         }
         status = nil
         state = .signedOut
     }
-
-    // MARK: - Entwicklerdienste
 
     func registerDevice(udid: String, name: String) async throws {
         try await Core.perform { udid.withCString { u in name.withCString { n in sc_account_register_device(u, n) } } }
@@ -237,14 +217,13 @@ final class AppleAccountService {
         try await Core.perform { serial.withCString { sc_account_revoke_certificate($0) } }
     }
 
-    /// Signiert einen vorbereiteten `.app`-Ordner. Liefert den signierten Ordner.
+    /// Signiert einen vorbereiteten `.app`-Ordner an Ort und Stelle. Dabei kann der Kern den Account-Schlüssel anlegen;
+    /// er wird sofort gesichert, sonst müsste Apple nach einer Neuinstallation ein weiteres Zertifikat ausstellen.
     func sign(appURL: URL, options: SignOptions, progress: @escaping @Sendable (Double, String) -> Void) async throws -> AccountSignResult {
         let optionsJSON = """
         {"increased_memory_limit":\(options.increasedMemoryLimit),"register_extensions":\(options.registerExtensions)}
         """
         let reporter = CoreProgress(progress)
-        // Beim ersten Signieren legt der Kern den Account-Schlüssel an: sofort sichern, sonst wäre er
-        // nach einer Neuinstallation weg und Apple müsste ein weiteres Zertifikat ausstellen.
         defer { CoreVault.backup() }
         return try await Core.run(AccountSignResult.self) {
             withExtendedLifetime(reporter) {
@@ -258,11 +237,11 @@ final class AppleAccountService {
     }
 
     /// Exportiert das Account-Zertifikat als .p12 mit dem angegebenen Passwort.
-    func exportP12(password: String) async throws -> (data: Data, serial: String) {
+    func exportP12(password: String) async throws -> Data {
         defer { CoreVault.backup() }
-        let result = try await Core.run(ExportedP12.self) { password.withCString { sc_account_export_p12($0) } }
+        let result = try await Core.run(P12Data.self) { password.withCString { sc_account_export_p12($0) } }
         guard let data = Data(base64Encoded: result.p12) else { throw AppError("Ungültige .p12 vom Kern.") }
-        return (data, result.serial)
+        return data
     }
 }
 
@@ -290,33 +269,14 @@ final class TwoFactorBridge: @unchecked Sendable {
 
     var context: UnsafeMutableRawPointer { Unmanaged.passUnretained(self).toOpaque() }
 
-    private struct Payload: Decodable {
-        struct Number: Decodable {
-            let id: UInt32
-            let number: String
-        }
-        let sms: Bool
-        let unknown: Bool
-        let lastError: String?
-        let selectedNumberId: UInt32?
-        let numbers: [Number]
-    }
-
     static let callback: sc_two_factor_cb = { context, json in
         guard let context, let json else { return }
         let bridge = Unmanaged<TwoFactorBridge>.fromOpaque(context).takeUnretainedValue()
         let data = Data(String(cString: json).utf8)
-        guard let payload = try? JSONDecoder.core.decode(Payload.self, from: data) else { return }
-        bridge.handler(.init(
-            sms: payload.sms,
-            unknown: payload.unknown,
-            lastError: payload.lastError,
-            numbers: payload.numbers.map { .init(id: $0.id, number: $0.number) },
-            selectedNumberID: payload.selectedNumberId
-        ))
+        guard let request = try? JSONDecoder.core.decode(AppleAccountService.TwoFactorRequest.self, from: data) else { return }
+        bridge.handler(request)
     }
 }
-
 
 /// Sichert die kleinen Anmeldedateien des Kerns (Anisette-Zustand, Account-Schlüssel) im Schlüsselbund
 /// und stellt sie nach einer Neuinstallation wieder her. Der Schlüsselbund bleibt bei Neuinstallation

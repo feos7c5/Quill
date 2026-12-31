@@ -1,20 +1,17 @@
 import AVFoundation
 
-/// Hält Quill im Hintergrund wach, solange der Nutzer in Safari oder den Einstellungen etwas
-/// bestätigen muss (Kopplungscode, UDID-Profil). iOS friert Apps sonst nach rund 30 Sekunden ein,
-/// und der lokale Server könnte nicht mehr antworten. Technisch: stumme Audiowiedergabe, die
-/// andere Wiedergabe nicht unterbricht. Läuft nur während dieser kurzen Abläufe.
+/// Hält Quill während der Kopplung im Hintergrund wach, solange der Nutzer in den Einstellungen den Code
+/// eingibt. iOS friert Apps sonst nach rund 30 Sekunden ein. Technisch: stumme Audiowiedergabe,
+/// die andere Wiedergabe nicht unterbricht.
 @MainActor
 final class KeepAlive {
     static let shared = KeepAlive()
 
     private var player: AVAudioPlayer?
-    private var users = 0
 
     var isPlaying: Bool { player?.isPlaying ?? false }
 
     func begin() {
-        users += 1
         guard player == nil else { return }
         let session = AVAudioSession.sharedInstance()
         do {
@@ -31,8 +28,7 @@ final class KeepAlive {
     }
 
     func end() {
-        users = max(0, users - 1)
-        guard users == 0, let player else { return }
+        guard let player else { return }
         player.stop()
         self.player = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])

@@ -14,7 +14,6 @@ final class DownloadManager: NSObject, URLSessionDownloadDelegate {
         var name: String
         var progress: Double = 0
         var state: State = .running
-        var fileURL: URL?
     }
 
     private(set) var items: [Item] = []
@@ -34,14 +33,8 @@ final class DownloadManager: NSObject, URLSessionDownloadDelegate {
         task.resume()
     }
 
-    func cancel(_ id: UUID) {
-        if let entry = tasks.first(where: { $0.value.id == id }) {
-            entry.value.task.cancel()
-        }
-    }
-
     func remove(_ id: UUID) {
-        cancel(id)
+        tasks.values.first { $0.id == id }?.task.cancel()
         items.removeAll { $0.id == id }
     }
 
@@ -54,8 +47,6 @@ final class DownloadManager: NSObject, URLSessionDownloadDelegate {
               let index = items.firstIndex(where: { $0.id == id }) else { return }
         change(&items[index])
     }
-
-    // MARK: - URLSessionDownloadDelegate (läuft auf der Main-Queue)
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
                     totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
@@ -73,12 +64,10 @@ final class DownloadManager: NSObject, URLSessionDownloadDelegate {
         name = name.replacingOccurrences(of: "/", with: "-")
         let destination = Paths.uniqueURL(for: Paths.downloads.appendingPathComponent(name))
         do {
-            // Die temporäre Datei existiert nur bis zum Ende dieser Methode.
             try FileManager.default.moveItem(at: location, to: destination)
             update(downloadTask.taskIdentifier) {
                 $0.progress = 1
                 $0.state = .finished
-                $0.fileURL = destination
                 $0.name = destination.lastPathComponent
             }
             onFinished?(destination)
@@ -96,8 +85,6 @@ final class DownloadManager: NSObject, URLSessionDownloadDelegate {
         tasks[task.taskIdentifier] = nil
     }
 }
-
-// MARK: - Quellen (AltStore-Quellenformat)
 
 struct SourceFeed: Decodable {
     var name: String?

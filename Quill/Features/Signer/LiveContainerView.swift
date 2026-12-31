@@ -103,16 +103,10 @@ struct LiveContainerView: View {
         defer { working = false }
         errorText = nil
         do {
-            let release: LiveContainerService.Release
-            if let latest = service.latest {
-                release = latest
-            } else {
-                release = try await service.fetchLatest()
-            }
             guard let method = pipeline.defaultMethod(context: context) else {
                 throw AppError("Kein Zertifikat vorhanden. Mit der Apple-ID anmelden oder ein .p12 mit Profil importieren.")
             }
-            let source = try await service.download(release, context: context)
+            let source = try await service.download(service.fetchLatest(), context: context)
             var options = source.options
             options.removePlugIns = false
             options.registerExtensions = true
@@ -137,10 +131,7 @@ struct LiveContainerView: View {
             let url = try await service.certificateForLiveContainer(installed: current, password: password,
                                                                     account: account, context: context)
             certificateURL = url
-            guard let link = LiveContainerService.importURL(certificate: try Data(contentsOf: url), password: password) else {
-                throw AppError("Die Übergabe-Adresse für LiveContainer ließ sich nicht erzeugen.")
-            }
-            openURL(link) { accepted in
+            openURL(LiveContainerService.importURL(certificate: try Data(contentsOf: url), password: password)) { accepted in
                 if !accepted { errorText = String(localized: "LiveContainer ließ sich nicht öffnen. Ist es installiert?") }
             }
         } catch {

@@ -225,8 +225,6 @@ struct ProfileDetailView: View {
     }
 }
 
-// MARK: - Import
-
 /// Importiert eine Auswahl: Profile und .cer sofort, .p12 mit Passwortabfrage, wenn nötig.
 struct IdentityImportView: View {
     let batch: IdentifiedBatch
@@ -326,8 +324,6 @@ struct IdentityImportView: View {
     }
 }
 
-// MARK: - Export
-
 struct ExportIdentityView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \SigningIdentity.addedAt, order: .reverse) private var identities: [SigningIdentity]
@@ -386,6 +382,7 @@ struct ExportIdentityView: View {
             .onChange(of: selection) { exported = nil }
             .onChange(of: includeProfiles) { exported = nil }
             .onChange(of: useNewPassword) { exported = nil }
+            .onChange(of: newPassword) { exported = nil }
         }
     }
 
@@ -410,12 +407,8 @@ struct ExportIdentityView: View {
     }
 }
 
-// MARK: - CSR
-
 struct CSRView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
-    @Environment(DeviceLink.self) private var device
 
     @State private var name = ""
     @State private var email = ""
@@ -440,10 +433,7 @@ struct CSRView: View {
                         ShareLink(item: csrURL) {
                             Label("CSR sichern (in Dateien)", systemImage: "square.and.arrow.up")
                         }
-                        Button("Apple Developer öffnen", systemImage: "safari") {
-                            if let udid = device.udid { UIPasteboard.general.string = udid }
-                            openURL(URL(string: "https://developer.apple.com/account/resources/certificates/add")!)
-                        }
+                        AppleDeveloperButton()
                         Text("„Apple Development“ wählen, CSR hochladen, .cer hier importieren.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)

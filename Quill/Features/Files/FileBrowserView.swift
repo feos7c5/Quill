@@ -103,11 +103,13 @@ struct FileBrowserView: View {
             }
         }
         .overlay {
-            if items.isEmpty {
+            if isBusy {
+                ProgressView().controlSize(.large)
+            } else if items.isEmpty {
                 ContentUnavailableView("Keine Dateien", systemImage: "folder",
                                        description: Text("Dateien über + importieren oder per WLAN-Übertragung hochladen."))
-            } else if isBusy {
-                ProgressView().controlSize(.large)
+            } else if filtered.isEmpty {
+                ContentUnavailableView.search(text: searchText)
             }
         }
         .navigationTitle(title)
@@ -127,7 +129,10 @@ struct FileBrowserView: View {
             }
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
-            if case .success(let urls) = result { importFiles(urls) }
+            switch result {
+            case .success(let urls): importFiles(urls)
+            case .failure(let error): message = error.localizedDescription
+            }
         }
         .alert(nameDialog?.title ?? "", isPresented: nameDialogBinding, presenting: nameDialog) { dialog in
             TextField("Name", text: $nameInput)
@@ -136,11 +141,7 @@ struct FileBrowserView: View {
             Button("OK") { confirm(dialog) }
             Button("Abbrechen", role: .cancel) {}
         }
-        .alert("Hinweis", isPresented: messageBinding) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(message ?? "")
-        }
+        .messageAlert("Hinweis", message: $message)
         .sheet(item: $route) { route in
             NavigationStack {
                 switch route {
@@ -154,8 +155,6 @@ struct FileBrowserView: View {
         .refreshable { reload() }
         .onAppear { reload() }
     }
-
-    // MARK: - Zeilen
 
     @ViewBuilder
     private func row(for item: FileItem) -> some View {
@@ -208,8 +207,6 @@ struct FileBrowserView: View {
         Divider()
         Button("Löschen", systemImage: "trash", role: .destructive) { delete(item) }
     }
-
-    // MARK: - Aktionen
 
     private func reload() {
         let keys: [URLResourceKey] = [.isDirectoryKey, .fileSizeKey, .contentModificationDateKey]
@@ -270,9 +267,10 @@ struct FileBrowserView: View {
     }
 
     private func paste() {
-        let urls = clipboard.urls
-        let isCut = clipboard.isCut
-        attempt {
+        let urls = clipboard.urls, isCut = clipboard.isCut
+        if isCut { clipboard.urls = [] }
+        let directory = directory
+        background {
             for url in urls {
                 let destination = Paths.uniqueURL(for: directory.appendingPathComponent(url.lastPathComponent))
                 if isCut {
@@ -282,16 +280,14 @@ struct FileBrowserView: View {
                 }
             }
         }
-        if isCut { clipboard.urls = [] }
     }
 
     private func importFiles(_ urls: [URL]) {
-        attempt {
+        let directory = directory
+        background {
             for url in urls {
-                let scoped = url.startAccessingSecurityScopedResource()
-                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                 let destination = Paths.uniqueURL(for: directory.appendingPathComponent(url.lastPathComponent))
-                try FileManager.default.copyItem(at: url, to: destination)
+                try url.withAccess { try FileManager.default.copyItem(at: $0, to: destination) }
             }
         }
     }
@@ -352,9 +348,5 @@ struct FileBrowserView: View {
 
     private var nameDialogBinding: Binding<Bool> {
         Binding(get: { nameDialog != nil }, set: { if !$0 { nameDialog = nil } })
-    }
-
-    private var messageBinding: Binding<Bool> {
-        Binding(get: { message != nil }, set: { if !$0 { message = nil } })
     }
 }

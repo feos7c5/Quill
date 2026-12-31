@@ -25,9 +25,7 @@ final class LiveContainerService {
 
     private static let port: UInt16 = 8444
     @ObservationIgnored private var server: HTTPServer?
-    @ObservationIgnored private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
-
-    // MARK: - Apps in LiveContainer
+    @ObservationIgnored private var background: BackgroundTime?
 
     var isInstalled: Bool { UIApplication.shared.canOpenURL(LiveContainerLink.app) }
 
@@ -41,10 +39,9 @@ final class LiveContainerService {
     }
 
     /// LiveContainer lädt die IPA von einem kleinen Server in Quill, erreichbar nur auf diesem iPhone.
-    /// Dafür läuft Quill im Hintergrund kurz weiter.
+    /// Dafür läuft Quill im Hintergrund kurz weiter. Der Pfad ist zufällig, damit andere Apps die IPA nicht erraten.
     func handOver(_ app: LibraryApp) async throws {
         stopServer()
-        // Zufälliger Pfad: Andere Apps auf dem iPhone sollen die IPA nicht erraten können.
         let path = "/\(UUID().uuidString)/App.ipa"
         let server = HTTPServer(port: Self.port, loopbackOnly: true, handler: Self.handler(path: path, ipa: app.ipaURL) {
             Task { @MainActor in
@@ -54,9 +51,7 @@ final class LiveContainerService {
         })
         try server.start()
         self.server = server
-        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "quill.livecontainer") { [weak self] in
-            self?.stopServer()
-        }
+        background = BackgroundTime(name: "quill.livecontainer") { [weak self] in self?.stopServer() }
         do {
             try await open(LiveContainerLink.install(from: URL(string: "http://127.0.0.1:\(Self.port)\(path)")!))
         } catch {
@@ -83,13 +78,11 @@ final class LiveContainerService {
     private func stopServer() {
         server?.stop()
         server = nil
-        guard backgroundTask != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(backgroundTask)
-        backgroundTask = .invalid
+        background?.end()
+        background = nil
     }
 
-    // MARK: - Release
-
+    /// Nimmt nur Downloads aus dem offiziellen Repository an.
     func fetchLatest() async throws -> Release {
         isLoading = true
         defer { isLoading = false }
@@ -111,7 +104,6 @@ final class LiveContainerService {
         guard let asset = payload.assets.first(where: { $0.name == Self.assetName }) else {
             throw AppError("Im aktuellen Release fehlt \(Self.assetName).")
         }
-        // Nur Downloads vom offiziellen Repository annehmen.
         guard asset.browserDownloadUrl.host == "github.com",
               asset.browserDownloadUrl.path.hasPrefix("/LiveContainer/LiveContainer/") else {
             throw AppError("Unerwartete Download-Adresse für LiveContainer.")
@@ -132,27 +124,15 @@ final class LiveContainerService {
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
             throw AppError("Der Download von LiveContainer ist fehlgeschlagen.")
         }
-        let ipa = Paths.temporary.appendingPathComponent("LiveContainer-\(release.version).ipa")
-        try? FileManager.default.removeItem(at: ipa)
-        try FileManager.default.moveItem(at: temporary, to: ipa)
-        let info = try IPAInspector.inspect(ipa)
-        guard info.bundleID == SigningPipeline.liveContainerBundleID else {
-            try? FileManager.default.removeItem(at: ipa)
-            throw AppError("Die geladene Datei ist nicht LiveContainer (Bundle-ID \(info.bundleID)).")
-        }
+        return try await AppLibrary.importIPA(from: temporary, move: true, expecting: SigningPipeline.liveContainerBundleID, context: context)
+    }
         return try await AppLibrary.importIPA(from: ipa, move: true, context: context)
     }
 
-    // MARK: - Zertifikat übergeben
-
     /// Übergabe-Adresse von LiveContainer (wie bei SideStore): `livecontainer://certificate?cert=<Base64>&password=<Passwort>`.
     /// LiveContainer speichert Zertifikat und Passwort dann selbst, ohne Dateiauswahl.
-    static func importURL(certificate: Data, password: String) -> URL? {
-        // Nur Buchstaben und Ziffern unkodiert lassen: `+`, `/` und `=` aus Base64 müssen kodiert sein.
-        let allowed = CharacterSet.alphanumerics
-        guard let cert = certificate.base64EncodedString().addingPercentEncoding(withAllowedCharacters: allowed),
-              let pass = password.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
-        return URL(string: "livecontainer://certificate?cert=\(cert)&password=\(pass)")
+    static func importURL(certificate: Data, password: String) -> URL {
+        URL(string: "livecontainer://certificate?cert=\(certificate.base64EncodedString().urlEncoded)&password=\(password.urlEncoded)")!
     }
 
     /// Erzeugt die .p12 für LiveContainer. Beim Apple-Account wird das Zertifikat zusätzlich
@@ -162,8 +142,7 @@ final class LiveContainerService {
         let data: Data
         switch installed.method {
         case .account:
-            let exported = try await account.exportP12(password: password)
-            data = exported.data
+            data = try await account.exportP12(password: password)
             _ = try? IdentityStore.importP12(data, password: password, origin: .appleAccount, context: context)
         case .identity:
             guard let identityID = installed.identityID,

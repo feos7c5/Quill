@@ -41,7 +41,7 @@ enum InstallSettings {
 @Observable
 final class InstallService {
     @ObservationIgnored private var server: HTTPServer?
-    @ObservationIgnored private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    @ObservationIgnored private var background: BackgroundTime?
 
     private let port: UInt16 = 8443
 
@@ -52,12 +52,12 @@ final class InstallService {
         }
     }
 
+    /// Der Server läuft weiter, während iOS im Hintergrund lädt.
     func install(ipaURL: URL, bundleID: String, version: String, title: String) throws {
         guard isConfigured else {
             throw AppError("Die Installation ist noch nicht eingerichtet (Einstellungen → Installation). Bis dahin lässt sich die IPA über „Teilen“ exportieren.")
         }
         server?.stop()
-        server = nil
 
         let manifestURL: String
         switch InstallSettings.mode {
@@ -80,27 +80,18 @@ final class InstallService {
             ]
             var url = InstallSettings.template
             for (placeholder, value) in values {
-                url = url.replacingOccurrences(of: placeholder, with: Self.encode(value))
+                url = url.replacingOccurrences(of: placeholder, with: value.urlEncoded)
             }
             manifestURL = url
         }
 
-        guard let itms = URL(string: "itms-services://?action=download-manifest&url=\(Self.encode(manifestURL))") else {
+        guard let itms = URL(string: "itms-services://?action=download-manifest&url=\(manifestURL.urlEncoded)") else {
             throw AppError("Die Manifest-Adresse ist ungültig.")
         }
 
-        // Der Server muss weiterlaufen, während iOS im Hintergrund lädt.
-        endBackgroundTask()
-        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "quill.install") { [weak self] in
-            self?.endBackgroundTask()
-        }
+        background?.end()
+        background = BackgroundTime(name: "quill.install")
         UIApplication.shared.open(itms)
-    }
-
-    func stop() {
-        server?.stop()
-        server = nil
-        endBackgroundTask()
     }
 
     private func startServer(ipaURL: URL, manifest: Data?, identity: SecIdentity?) throws {
@@ -125,12 +116,6 @@ final class InstallService {
         }
     }
 
-    private func endBackgroundTask() {
-        guard backgroundTask != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(backgroundTask)
-        backgroundTask = .invalid
-    }
-
     private nonisolated static func manifest(ipaURL: String, bundleID: String, version: String, title: String) throws -> Data {
         let plist: [String: Any] = [
             "items": [[
@@ -147,11 +132,5 @@ final class InstallService {
             ]]
         ]
         return try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
-    }
-
-    private nonisolated static func encode(_ value: String) -> String {
-        var allowed = CharacterSet.alphanumerics
-        allowed.insert(charactersIn: "-._~")
-        return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
     }
 }

@@ -33,7 +33,6 @@ final class FileLog: @unchecked Sendable {
             let size = handle.seekToEndOfFile()
             handle.write(data)
             try? handle.close()
-            // Nicht endlos wachsen lassen: ab 512 KB nur die zweite Hälfte behalten.
             if size > 512 * 1024, let all = try? Data(contentsOf: url) {
                 try? all.suffix(256 * 1024).write(to: url)
             }

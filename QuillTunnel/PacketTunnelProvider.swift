@@ -28,7 +28,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             var reflected = packets
             for index in reflected.indices where protocols[index].int32Value == AF_INET && reflected[index].count >= 20 {
                 reflected[index].withUnsafeMutableBytes { bytes in
-                    // IPv4-Kopf: Quelle ab Byte 12, Ziel ab Byte 16.
                     for offset in 12..<16 { bytes.swapAt(offset, offset + 4) }
                 }
             }

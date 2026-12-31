@@ -18,13 +18,16 @@ final class CodePictureInPicture: NSObject {
         case connected
         case code(String)
         case paired
-        case failed
     }
 
     let displayLayer = AVSampleBufferDisplayLayer()
     private var controller: AVPictureInPictureController?
     private var timer: Timer?
     private var content: Content = .waiting
+    /// Das gezeichnete Bild zu `content`.
+    private var image: CVPixelBuffer?
+    /// Verzögertes Schließen nach „Gekoppelt“.
+    private var closing: Task<Void, Never>?
     /// Quill selbst beendet das Fenster (Kopplung fertig), nicht der Nutzer.
     private var stoppingByQuill = false
     /// Der Nutzer ist über das Fenster zu Quill zurückgekehrt (kein Abbruch).
@@ -36,14 +39,17 @@ final class CodePictureInPicture: NSObject {
 
     private static let pixelSize = CGSize(width: 720, height: 400)
 
-    /// Vorbereiten, solange Quill im Vordergrund ist.
+    /// Vorbereiten, solange Quill im Vordergrund ist. Jede Sekunde kommt das Bild erneut, damit das Fenster nicht als
+    /// „angehalten“ gilt.
     func prepare(onClosedByUser: @escaping () -> Void) {
         self.onClosedByUser = onClosedByUser
         guard Self.isSupported else {
             PairingLog.write("Picture in Picture: not supported on this device")
             return
         }
+        closing?.cancel()
         content = .waiting
+        image = Self.pixelBuffer(for: content)
         stoppingByQuill = false
         restoring = false
         displayLayer.videoGravity = .resizeAspect
@@ -54,7 +60,6 @@ final class CodePictureInPicture: NSObject {
         controller.delegate = self
         self.controller = controller
         render()
-        // Regelmäßig ein frisches Bild liefern, damit das Fenster nicht als „angehalten“ gilt.
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             MainActor.assumeIsolated { CodePictureInPicture.shared.render() }
@@ -64,6 +69,7 @@ final class CodePictureInPicture: NSObject {
     func show(_ content: Content) {
         guard self.content != content else { return }
         self.content = content
+        image = Self.pixelBuffer(for: content)
         render()
     }
 
@@ -74,16 +80,17 @@ final class CodePictureInPicture: NSObject {
 
     /// Beenden. Bei Erfolg kurz „Gekoppelt“ zeigen, bei Fehlern sofort schließen (die Meldung steht
     /// in Quill). `completion` läuft, wenn das Fenster zu ist.
-    func finish(_ content: Content, completion: @escaping @MainActor () -> Void) {
-        guard content == .paired else {
+    func finish(paired: Bool, completion: @escaping @MainActor () -> Void) {
+        guard paired else {
             stop()
             completion()
             return
         }
-        show(content)
-        Task {
+        show(.paired)
+        closing = Task {
             try? await Task.sleep(for: .seconds(3))
-            self.stop()
+            guard !Task.isCancelled else { return }
+            stop()
             completion()
         }
     }
@@ -101,11 +108,8 @@ final class CodePictureInPicture: NSObject {
         displayLayer.sampleBufferRenderer.flush(removingDisplayedImage: true, completionHandler: nil)
     }
 
-    // MARK: - Zeichnen
-
     private func render() {
-        guard let buffer = Self.pixelBuffer(for: content),
-              let sample = Self.sampleBuffer(from: buffer) else { return }
+        guard let image, let sample = Self.sampleBuffer(from: image) else { return }
         let renderer = displayLayer.sampleBufferRenderer
         if renderer.status == .failed { renderer.flush() }
         renderer.enqueue(sample)
@@ -146,7 +150,7 @@ final class CodePictureInPicture: NSObject {
         case .code(let pin):
             return [
                 Block(text: String(localized: "Quill-Code"), font: title, color: .white, spacingAfter: 4),
-                Block(text: pin.count == 6 ? "\(pin.prefix(3)) \(pin.suffix(3))" : pin, font: code, color: accent, spacingAfter: 4),
+                Block(text: pin.groupedCode, font: code, color: accent, spacingAfter: 4),
                 Block(text: String(localized: "In den Einstellungen eingeben"), font: body, color: secondary, spacingAfter: 0),
             ]
         case .paired:
@@ -155,14 +159,10 @@ final class CodePictureInPicture: NSObject {
                 Block(text: String(localized: "Gekoppelt."), font: title, color: .white, spacingAfter: 8),
                 Block(text: String(localized: "Zurück zu Quill"), font: body, color: secondary, spacingAfter: 0),
             ]
-        case .failed:
-            return [
-                Block(text: String(localized: "Kopplung fehlgeschlagen."), font: title, color: .white, spacingAfter: 8),
-                Block(text: String(localized: "In Quill erneut starten."), font: body, color: secondary, spacingAfter: 0),
-            ]
         }
     }
 
+    /// Zeichnet die Blöcke als Ganzes senkrecht mittig; lange Zeilen brechen um.
     private static func pixelBuffer(for content: Content) -> CVPixelBuffer? {
         let width = Int(pixelSize.width), height = Int(pixelSize.height)
         let attributes: [CFString: Any] = [
@@ -181,7 +181,6 @@ final class CodePictureInPicture: NSObject {
             bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
         ) else { return nil }
 
-        // UIKit-Koordinaten (Ursprung oben links).
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: 1, y: -1)
         UIGraphicsPushContext(context)
@@ -190,7 +189,6 @@ final class CodePictureInPicture: NSObject {
         UIColor(red: 0.07, green: 0.08, blue: 0.11, alpha: 1).setFill()
         context.fill(CGRect(origin: .zero, size: pixelSize))
 
-        // Blöcke messen, dann als Ganzes senkrecht mittig setzen. Lange Zeilen brechen um.
         let centered = NSMutableParagraphStyle()
         centered.alignment = .center
         let textWidth = pixelSize.width - 56
@@ -236,7 +234,6 @@ extension CodePictureInPicture: AVPictureInPictureSampleBufferPlaybackDelegate {
     nonisolated func pictureInPictureController(_ controller: AVPictureInPictureController, setPlaying playing: Bool) {}
 
     nonisolated func pictureInPictureControllerTimeRangeForPlayback(_ controller: AVPictureInPictureController) -> CMTimeRange {
-        // Live-Inhalt ohne Ende: keine Zeitleiste, kein Vor- und Zurückspulen.
         CMTimeRange(start: .negativeInfinity, duration: .positiveInfinity)
     }
 

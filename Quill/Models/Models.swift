@@ -62,12 +62,10 @@ final class ProfileRecord {
     var teamName: String
     var applicationIdentifier: String
     var expirationDate: Date
-    var deviceCount: Int
     var devices: [String]
     var kindRaw: String
     /// SHA-256 aller enthaltenen Entwicklerzertifikate.
     var certificateHashes: [String]
-    var addedAt: Date
 
     init(id: UUID = UUID(), profile: ProvisioningProfile) {
         self.id = id
@@ -77,11 +75,9 @@ final class ProfileRecord {
         self.teamName = profile.teamName
         self.applicationIdentifier = profile.applicationIdentifier
         self.expirationDate = profile.expirationDate
-        self.deviceCount = profile.devices.count
         self.devices = profile.devices
         self.kindRaw = profile.kind.rawValue
         self.certificateHashes = profile.developerCertificates.map(\.sha256)
-        self.addedAt = .now
     }
 
     var kind: ProfileKind { ProfileKind(rawValue: kindRaw) ?? .development }
@@ -116,8 +112,6 @@ final class LibraryApp {
     var version: String
     var minimumOS: String
     var size: Int64
-    /// Nur noch für `AppLibrary.mergeSignedCopies`: Früher war die signierte Fassung ein eigener Eintrag.
-    var isSigned: Bool = false
     var certificateName: String?
     var addedAt: Date
     var optionsData: Data?
@@ -162,13 +156,12 @@ final class LibraryApp {
         bundleID != SigningPipeline.liveContainerBundleID && Bundle.main.bundleIdentifier?.hasPrefix(bundleID) != true
     }
 
+    /// LiveContainer bekommt die unveränderte IPA, also auch den ursprünglichen Namen.
     var displayName: String {
-        if usesLiveContainer { return self.name } // LiveContainer bekommt die unveränderte IPA.
+        if usesLiveContainer { return self.name }
         let name = options.displayName.trimmed
         return name.isEmpty ? self.name : name
     }
-
-    // MARK: Dateien
 
     enum Extra: String {
         case icon = "Icon", libraries = "Libraries", entitlements = "Entitlements"
@@ -190,8 +183,9 @@ final class LibraryApp {
     var directory: URL { Self.directory(id) }
     var ipaURL: URL { directory.appendingPathComponent("app.ipa") }
     var signedURL: URL { directory.appendingPathComponent("signed.ipa") }
+    /// Liest `filesChangedAt` mit, damit Ansichten neu laden, sobald sich eine Datei ändert.
     var iconURL: URL {
-        _ = filesChangedAt // Ansichten laden neu, sobald sich eine Datei ändert.
+        _ = filesChangedAt
         return Self.iconURL(id)
     }
 
@@ -201,13 +195,11 @@ final class LibraryApp {
         return Self.extras(kind, of: id)
     }
 
-    /// Legt einen Zusatz ab; Icon und Entitlements gibt es nur einmal.
+    /// Legt einen Zusatz ab; Icon und Entitlements gibt es nur einmal. Erst kopieren, dann ersetzen: Bei einem
+    /// Fehler bleibt der bisherige erhalten.
     func add(_ kind: Extra, from url: URL) throws {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        // Erst lesen, dann ersetzen: Bei einem Fehler bleibt der bisherige Zusatz erhalten.
         let copy = try Paths.workDirectory("extra").appendingPathComponent(url.lastPathComponent)
-        try FileManager.default.copyItem(at: url, to: copy)
+        try url.withAccess { try FileManager.default.copyItem(at: $0, to: copy) }
         let folder = directory.appendingPathComponent(kind.rawValue, isDirectory: true)
         let target = folder.appendingPathComponent(url.lastPathComponent)
         try? FileManager.default.removeItem(at: kind == .libraries ? target : folder)
@@ -234,9 +226,7 @@ final class InstalledApp {
     var name: String
     /// Bundle-ID der installierten App (beim Apple-Account mit Team-ID-Suffix).
     var bundleID: String
-    var originalBundleID: String
     var version: String
-    var teamID: String
     var methodRaw: String
     var identityID: UUID?
     /// Unsignierte Quelle in der Bibliothek; ohne sie ist kein Refresh möglich.
@@ -244,33 +234,25 @@ final class InstalledApp {
     /// Signieroptionen als JSON, damit der Refresh dieselbe App erzeugt.
     var optionsData: Data?
     var isLiveContainer: Bool
-    var installedAt: Date
     /// Beginn des Signierens der installierten Fassung.
     var refreshedAt: Date
     var expirationDate: Date
 
-    init(name: String, bundleID: String, originalBundleID: String, version: String, teamID: String,
-         method: SigningMethodKind, identityID: UUID?, sourceAppID: UUID?, options: SignOptions,
-         isLiveContainer: Bool, expirationDate: Date) {
+    init(bundleID: String, isLiveContainer: Bool) {
         self.id = UUID()
-        self.name = name
+        self.name = bundleID
         self.bundleID = bundleID
-        self.originalBundleID = originalBundleID
-        self.version = version
-        self.teamID = teamID
-        self.methodRaw = method.rawValue
-        self.identityID = identityID
-        self.sourceAppID = sourceAppID
-        self.optionsData = try? JSONEncoder().encode(options)
+        self.version = ""
+        self.methodRaw = SigningMethodKind.account.rawValue
         self.isLiveContainer = isLiveContainer
-        self.installedAt = .now
         self.refreshedAt = .now
-        self.expirationDate = expirationDate
+        self.expirationDate = .now
     }
 
     var method: SigningMethodKind { SigningMethodKind(rawValue: methodRaw) ?? .identity }
     var options: SignOptions {
-        optionsData.flatMap { try? JSONDecoder().decode(SignOptions.self, from: $0) } ?? SignOptions()
+        get { optionsData.flatMap { try? JSONDecoder().decode(SignOptions.self, from: $0) } ?? SignOptions() }
+        set { optionsData = try? JSONEncoder().encode(newValue) }
     }
     var daysLeft: Int {
         max(0, Calendar.current.dateComponents([.day], from: .now, to: expirationDate).day ?? 0)
@@ -351,27 +333,6 @@ struct SignOptions: Codable, Equatable {
     var registerExtensions = true
 
     private static let defaultsKey = "sign.defaultOptions"
-
-    init() {}
-
-    // Eigene Dekodierung, damit ältere gespeicherte Voreinstellungen ohne neue Felder lesbar bleiben.
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        let fallback = SignOptions()
-        displayName = try c.decodeIfPresent(String.self, forKey: .displayName) ?? fallback.displayName
-        bundleID = try c.decodeIfPresent(String.self, forKey: .bundleID) ?? fallback.bundleID
-        version = try c.decodeIfPresent(String.self, forKey: .version) ?? fallback.version
-        minimumOSVersion = try c.decodeIfPresent(String.self, forKey: .minimumOSVersion) ?? fallback.minimumOSVersion
-        removePlugIns = try c.decodeIfPresent(Bool.self, forKey: .removePlugIns) ?? fallback.removePlugIns
-        removeWatchApp = try c.decodeIfPresent(Bool.self, forKey: .removeWatchApp) ?? fallback.removeWatchApp
-        removeSupportedDevices = try c.decodeIfPresent(Bool.self, forKey: .removeSupportedDevices) ?? fallback.removeSupportedDevices
-        removeURLSchemes = try c.decodeIfPresent(Bool.self, forKey: .removeURLSchemes) ?? fallback.removeURLSchemes
-        enableFileSharing = try c.decodeIfPresent(Bool.self, forKey: .enableFileSharing) ?? fallback.enableFileSharing
-        excludeProvisioningProfile = try c.decodeIfPresent(Bool.self, forKey: .excludeProvisioningProfile) ?? fallback.excludeProvisioningProfile
-        installAfterSigning = try c.decodeIfPresent(Bool.self, forKey: .installAfterSigning) ?? fallback.installAfterSigning
-        increasedMemoryLimit = try c.decodeIfPresent(Bool.self, forKey: .increasedMemoryLimit) ?? fallback.increasedMemoryLimit
-        registerExtensions = try c.decodeIfPresent(Bool.self, forKey: .registerExtensions) ?? fallback.registerExtensions
-    }
 
     /// Gespeicherte Voreinstellungen; Name, Bundle-ID und Version sind nie Teil davon.
     static func loadDefaults() -> SignOptions {

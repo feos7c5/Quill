@@ -40,9 +40,17 @@ struct AppsView: View {
             } else if pipeline.failed {
                 Section { PipelineProgressView() }
             }
-            if !visibleInstalled.isEmpty { installedSection }
-            if !visibleGuests.isEmpty { librarySection("In LiveContainer", visibleGuests) }
-            if !visibleNew.isEmpty { librarySection("Noch nicht installiert", visibleNew) }
+            cards(visibleInstalled, row: installedRow) {
+                Text("Auf dem iPhone")
+                Spacer()
+                Button("Alle erneuern") {
+                    Task { await AppServices.shared.refreshApps(onlyDue: false, interactive: true) }
+                }
+                .font(.subheadline)
+                .disabled(refresher.isRefreshingAll || pipeline.isRunning)
+            }
+            cards(visibleGuests, row: libraryRow) { Text("In LiveContainer") }
+            cards(visibleNew, row: libraryRow) { Text("Noch nicht installiert") }
         }
         .overlay {
             if library.isEmpty && installed.isEmpty && busyText == nil {
@@ -70,7 +78,6 @@ struct AppsView: View {
             sheet = .login
         }
         .onChange(of: account.state) { _, state in
-            // Eine automatische Anmeldung (App-Start, Refresh) kann nach einem Code fragen.
             if case .needsCode = state, sheet == nil || sheet == .account { sheet = .login }
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
@@ -118,8 +125,6 @@ struct AppsView: View {
             .accessibilityValue(step == nil ? Text("Bereit") : Text("Nicht verbunden"))
         }
     }
-
-    // MARK: - Nächster Schritt
 
     private var step: SetupStep? {
         SetupStep.next(canSign: account.isReady || identities.contains { !$0.isExpired },
@@ -171,8 +176,6 @@ struct AppsView: View {
         return nil
     }
 
-    // MARK: - Listen
-
     private var visibleInstalled: [InstalledApp] { installed.filter { matches($0.name, $0.bundleID) } }
 
     /// Apps aus der Bibliothek, die nicht als eigene App installiert sind.
@@ -191,48 +194,46 @@ struct AppsView: View {
             || bundleID.localizedCaseInsensitiveContains(searchText)
     }
 
-    private var installedSection: some View {
-        Section {
-            ForEach(visibleInstalled) { app in
-                let source = library.first { $0.id == app.sourceAppID }
-                AppRow(name: app.name, iconURL: source?.iconURL, source: source,
-                       detail: installedDetail(app, source), warns: isOutdated(app, source) || isDue(app),
-                       isBusy: refresher.refreshing.contains(app.id) || isRunning(source),
-                       action: installedAction(app, source))
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        // Ohne `role: .destructive`: Damit blendet iOS die Zeile schon vor der Rückfrage aus.
-                        Button("Entfernen", systemImage: "trash") { removing = app }
-                            .tint(.red)
-                    }
-                    .swipeActions(edge: .leading) {
-                        Button("Erneuern", systemImage: "arrow.clockwise") { refresh(app) }
-                            .tint(.blue)
-                    }
-            }
-        } header: {
-            HStack {
-                Text("Auf dem iPhone")
-                Spacer()
-                Button("Alle erneuern") {
-                    Task { await AppServices.shared.refreshApps(onlyDue: false, interactive: true) }
-                }
-                .font(.subheadline)
-                .disabled(refresher.isRefreshingAll || pipeline.isRunning)
+    /// Jede App ist eine eigene Karte. In einem gemeinsamen Abschnitt hätte die Zeile eckige Kanten, die iOS erst
+    /// beim Wischen abrundet.
+    @ViewBuilder
+    private func cards<Item: Identifiable>(_ apps: [Item], row: @escaping (Item) -> some View,
+                                          @ViewBuilder header: () -> some View) -> some View {
+        if let first = apps.first {
+            Section { row(first) } header: { HStack { header() }.padding(.top, 12) }
+                .listSectionSpacing(8)
+            ForEach(apps.dropFirst()) { app in
+                Section { row(app) }
+                    .listSectionSpacing(8)
             }
         }
     }
 
-    private func librarySection(_ title: LocalizedStringKey, _ apps: [LibraryApp]) -> some View {
-        Section(title) {
-            ForEach(apps) { app in
-                AppRow(name: app.displayName, iconURL: app.iconURL, source: app, detail: String(localized: "Version \(app.version)"),
-                       warns: false, isBusy: isRunning(app), action: AppRow.Action(title: app.usesLiveContainer ? app.liveContainerStep.title : "Installieren") { install(app) })
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("Löschen", systemImage: "trash", role: .destructive) { AppLibrary.delete(app, context: context) }
-                            .tint(.red)
-                    }
+    /// „Entfernen“ hat keine Rolle `.destructive`: Damit blendet iOS die Zeile schon vor der Rückfrage aus.
+    private func installedRow(_ app: InstalledApp) -> some View {
+        let source = library.first { $0.id == app.sourceAppID }
+        return AppRow(name: app.name, source: source,
+                      detail: installedDetail(app, source), warns: isOutdated(app, source) || isDue(app),
+                      isBusy: refresher.refreshing.contains(app.id) || isRunning(source),
+                      action: installedAction(app, source))
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button("Entfernen", systemImage: "trash") { removing = app }
+                    .tint(.red)
             }
-        }
+            .swipeActions(edge: .leading) {
+                Button("Erneuern", systemImage: "arrow.clockwise") { refresh(app) }
+                    .tint(.blue)
+            }
+    }
+
+    private func libraryRow(_ app: LibraryApp) -> some View {
+        AppRow(name: app.displayName, source: app, detail: String(localized: "Version \(app.version)"),
+               warns: false, isBusy: isRunning(app),
+               action: AppRow.Action(title: app.usesLiveContainer ? app.liveContainerStep.title : "Installieren") { install(app) })
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button("Löschen", systemImage: "trash", role: .destructive) { AppLibrary.delete(app, context: context) }
+                    .tint(.red)
+            }
     }
 
     private func isRunning(_ source: LibraryApp?) -> Bool {
@@ -263,8 +264,6 @@ struct AppsView: View {
         return isDue(app) ? AppRow.Action(title: "Erneuern") { refresh(app) } : nil
     }
 
-    // MARK: - Aktionen
-
     private func refresh(_ app: InstalledApp) {
         Task { await refresher.refresh(app, pipeline: pipeline, context: context) }
     }
@@ -288,12 +287,12 @@ struct AppsView: View {
         }
     }
 
-    private func add(_ urls: [URL], move: Bool = false) async {
+    private func add(_ urls: [URL]) async {
         defer { busyText = nil }
         for url in urls {
             busyText = String(localized: "Importiere \(url.lastPathComponent) …")
             do {
-                try await AppLibrary.importIPA(from: url, move: move, context: context)
+                try await AppLibrary.importIPA(from: url, context: context)
             } catch {
                 errorText = "\(url.lastPathComponent): \(error.localizedDescription)"
             }
@@ -313,10 +312,7 @@ struct AppsView: View {
                 guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                     throw AppError("Der Server hat die IPA nicht geliefert.")
                 }
-                let name = url.pathExtension.lowercased() == "ipa" ? url.lastPathComponent : "Download.ipa"
-                let ipa = try Paths.workDirectory("download").appendingPathComponent(name)
-                try FileManager.default.moveItem(at: file, to: ipa)
-                await add([ipa], move: true)
+                try await AppLibrary.importIPA(from: file, move: true, context: context)
             } catch {
                 errorText = error.localizedDescription
             }
@@ -337,7 +333,6 @@ private struct AppRow: View {
     }
 
     let name: String
-    let iconURL: URL?
     let source: LibraryApp?
     let detail: String
     let warns: Bool
@@ -357,7 +352,7 @@ private struct AppRow: View {
 
     private var content: some View {
         HStack(spacing: 12) {
-            AppIconView(url: iconURL ?? URL(fileURLWithPath: "/"), size: 46, changedAt: source?.filesChangedAt)
+            AppIconView(url: source?.iconURL, size: 46, changedAt: source?.filesChangedAt)
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).lineLimit(1)
                 Text(isBusy ? pipeline.status : detail)

@@ -2,9 +2,6 @@ import AppIntents
 import SwiftData
 import Foundation
 
-// Aktionen für die Kurzbefehle-App. Für automatisches Erneuern eine persönliche
-// Automation anlegen (täglich, „Sofort ausführen“) mit der Aktion „Apps erneuern“.
-
 /// Erneuert Apps im Hintergrund, ohne Quill zu öffnen.
 struct RefreshAppsIntent: AppIntent {
     static let title: LocalizedStringResource = "Apps erneuern"

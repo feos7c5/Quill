@@ -34,8 +34,6 @@ final class WiFiTransferService {
         address = nil
     }
 
-    // MARK: - Routen
-
     private static func handle(_ request: HTTPRequest, root: URL) -> HTTPResponse {
         switch (request.method, request.path) {
         case ("GET", "/"), ("HEAD", "/"):
@@ -88,16 +86,16 @@ final class WiFiTransferService {
         var rows = ""
         if !relative.isEmpty {
             let parent = (relative as NSString).deletingLastPathComponent
-            rows += "<li><a href=\"/?dir=\(encode(parent))\">⬆︎ ..</a></li>"
+            rows += "<li><a href=\"/?dir=\(parent.urlEncoded)\">⬆︎ ..</a></li>"
         }
         for url in urls {
             let path = relative.isEmpty ? url.lastPathComponent : relative + "/" + url.lastPathComponent
             let name = escape(url.lastPathComponent)
             let isDirectory = (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
             if isDirectory {
-                rows += "<li>📁 <a href=\"/?dir=\(encode(path))\">\(name)</a></li>"
+                rows += "<li>📁 <a href=\"/?dir=\(path.urlEncoded)\">\(name)</a></li>"
             } else {
-                rows += "<li>📄 <a href=\"/file?path=\(encode(path))\">\(name)</a> <small>\(Paths.size(of: url).fileSizeText)</small></li>"
+                rows += "<li>📄 <a href=\"/file?path=\(path.urlEncoded)\">\(name)</a> <small>\(Paths.size(of: url).fileSizeText)</small></li>"
             }
         }
 
@@ -136,12 +134,6 @@ final class WiFiTransferService {
           </script>
         </body></html>
         """
-    }
-
-    private static func encode(_ value: String) -> String {
-        var allowed = CharacterSet.alphanumerics
-        allowed.insert(charactersIn: "-._~")
-        return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
     }
 
     private static func escape(_ value: String) -> String {

@@ -21,7 +21,7 @@ struct PairingLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     if let code = context.state.code {
-                        Text(spaced(code))
+                        Text(code.groupedCode)
                             .font(.system(size: 40, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                             .accessibilityLabel(Text("Kopplungscode \(code)"))
@@ -61,7 +61,7 @@ private struct LockScreenPairingView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title(state)).font(.headline)
                 if let code = state.code {
-                    Text(spaced(code))
+                    Text(code.groupedCode)
                         .font(.system(size: 34, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                 } else {
@@ -90,9 +90,4 @@ private func detail(_ state: PairingActivityAttributes.ContentState) -> Localize
     case .paired: "Zurück zu Quill"
     case .failed: "In Quill erneut starten."
     }
-}
-
-private func spaced(_ code: String) -> String {
-    guard code.count == 6 else { return code }
-    return "\(code.prefix(3)) \(code.suffix(3))"
 }

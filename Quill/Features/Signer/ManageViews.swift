@@ -101,10 +101,7 @@ struct DeviceView: View {
         .sheet(isPresented: $showPairing) { PairingView() }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.propertyList, .xml, .data]) { result in
             do {
-                let url = try result.get()
-                let scoped = url.startAccessingSecurityScopedResource()
-                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                try device.importPairingFile(Data(contentsOf: url))
+                try device.importPairingFile(result.get().withAccess { try Data(contentsOf: $0) })
                 Task { await device.refresh() }
             } catch {
                 errorText = error.localizedDescription
@@ -117,8 +114,6 @@ struct DeviceView: View {
 /// Eigene Zertifikate und Profile, unabhängig vom Apple-Account.
 struct CertificatesView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.openURL) private var openURL
-    @Environment(DeviceLink.self) private var device
     @Query private var identities: [SigningIdentity]
     @Query private var profiles: [ProfileRecord]
 
@@ -145,10 +140,7 @@ struct CertificatesView: View {
             }
             Section("Neu erstellen") {
                 Button("Zertifikatsanfrage (CSR) erzeugen", systemImage: "doc.badge.plus") { showCSR = true }
-                Button("Apple Developer öffnen", systemImage: "safari") {
-                    if let udid = device.udid { UIPasteboard.general.string = udid }
-                    openURL(URL(string: "https://developer.apple.com/account/resources/certificates/add")!)
-                }
+                AppleDeveloperButton()
             }
             Section {
                 Button("Alles löschen", systemImage: "trash", role: .destructive) { confirmReset = true }
@@ -178,6 +170,19 @@ struct CertificatesView: View {
             Text("Damit signierte Apps lassen sich nicht mehr erneuern.")
         }
         .messageAlert(message: $errorText)
+    }
+}
+
+/// Öffnet die Zertifikatsseite bei Apple; die UDID liegt dann zum Einfügen bereit.
+struct AppleDeveloperButton: View {
+    @Environment(\.openURL) private var openURL
+    @Environment(DeviceLink.self) private var device
+
+    var body: some View {
+        Button("Apple Developer öffnen", systemImage: "safari") {
+            if let udid = device.udid { UIPasteboard.general.string = udid }
+            openURL(URL(string: "https://developer.apple.com/account/resources/certificates/add")!)
+        }
     }
 }
 

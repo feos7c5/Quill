@@ -162,7 +162,6 @@ private final class HTTPConnection {
         }
         parsed = (String(requestLine[0]).uppercased(), components?.path ?? "/", query, headers)
 
-        // Vor dem Body prüfen, damit Fremde nichts auf dem iPhone ablegen können.
         guard isAuthorized(headers) else {
             return send(HTTPResponse(status: 401, headers: ["WWW-Authenticate": "Basic realm=\"Quill\""]))
         }

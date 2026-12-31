@@ -30,7 +30,6 @@ pub fn create_csr(common_name: &str, email: Option<&str>) -> CoreResult<Value> {
     let mut dn = rcgen::DistinguishedName::new();
     dn.push(rcgen::DnType::CommonName, common_name);
     if let Some(email) = email {
-        // OID 1.2.840.113549.1.9.1 (emailAddress), wie der Zertifikatsassistent von macOS.
         dn.push(rcgen::DnType::CustomDnType(vec![1, 2, 840, 113549, 1, 9, 1]), email);
     }
     params.distinguished_name = dn;
@@ -51,7 +50,6 @@ pub fn build_p12(certificate_der_b64: &str, key_pkcs8_b64: &str, password: &str)
     let cert_der = decode(certificate_der_b64, "certificate")?;
     let key_der = decode(key_pkcs8_b64, "key")?;
 
-    // Passen Zertifikat und Schlüssel zusammen?
     let certificate = Certificate::from_der(&cert_der).map_err(|_| CoreError::new("The file is not a valid certificate."))?;
     let key = RsaPrivateKey::from_pkcs8_der(&key_der).map_err(|_| CoreError::new("The saved key is damaged."))?;
     let public = rsa::pkcs8::EncodePublicKey::to_public_key_der(&key.to_public_key()).map_err(|e| e.to_string())?;
@@ -78,7 +76,7 @@ fn write_p12(cert_der: &[u8], key_der: &[u8], password: &str) -> CoreResult<Vec<
     store.writer(password).write().map_err(|e| CoreError::with("The .p12 file could not be created.", format!("{e:?}")))
 }
 
-pub(crate) fn open(p12_b64: &str, password: &str) -> CoreResult<(Vec<u8>, Vec<u8>)> {
+fn open(p12_b64: &str, password: &str) -> CoreResult<(Vec<u8>, Vec<u8>)> {
     let data = decode(p12_b64, ".p12")?;
     let store = KeyStore::from_pkcs12(&data, password, Pkcs12ImportPolicy::Relaxed)
         .map_err(|_| CoreError::new("The password is wrong or the .p12 file is damaged."))?;
@@ -95,18 +93,9 @@ pub fn rewrap_p12(p12_b64: &str, old_password: &str, new_password: &str) -> Core
     Ok(json!({ "p12": B64.encode(p12) }))
 }
 
-pub fn inspect_p12(p12_b64: &str, password: &str) -> CoreResult<Value> {
-    let (cert_der, _) = open(p12_b64, password)?;
-    describe_certificate(&cert_der)
-}
-
 /// Liest ein einzelnes Zertifikat (DER, Base64).
 pub fn inspect_certificate(der_b64: &str) -> CoreResult<Value> {
-    describe_certificate(&decode(der_b64, "certificate")?)
-}
-
-fn describe_certificate(cert_der: &[u8]) -> CoreResult<Value> {
-    let certificate = Certificate::from_der(cert_der).map_err(|_| CoreError::new("The file is not a valid certificate."))?;
+    let certificate = Certificate::from_der(&decode(der_b64, "certificate")?).map_err(|_| CoreError::new("The file is not a valid certificate."))?;
     let tbs = &certificate.tbs_certificate;
 
     let mut common_name = None;
@@ -127,19 +116,21 @@ fn describe_certificate(cert_der: &[u8]) -> CoreResult<Value> {
     let serial = hex::encode_upper(tbs.serial_number.as_bytes()).trim_start_matches('0').to_string();
 
     Ok(json!({
-        "subject": tbs.subject.to_string(),
         "common_name": common_name,
         "team_id": team_id,
         "organization": organization,
         "serial": serial,
         "not_after": not_after,
-        "certificate_der": B64.encode(cert_der),
     }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn inspect_p12(p12: &str, password: &str) -> CoreResult<Value> {
+        inspect_certificate(&B64.encode(open(p12, password)?.0))
+    }
 
     /// Selbstsigniertes Zertifikat zum Schlüssel einer CSR, als Ersatz für Apples Antwort.
     fn self_signed(key_b64: &str) -> String {

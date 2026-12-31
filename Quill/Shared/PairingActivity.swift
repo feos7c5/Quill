@@ -12,3 +12,8 @@ struct PairingActivityAttributes: ActivityAttributes {
         var code: String?
     }
 }
+
+extension String {
+    /// Kopplungscode in zwei Dreiergruppen.
+    var groupedCode: String { "\(prefix(3)) \(dropFirst(3))" }
+}

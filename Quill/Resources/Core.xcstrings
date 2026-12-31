@@ -2321,46 +2321,6 @@
         }
       }
     },
-    "The profile could not be signed.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The profile could not be signed."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Profil konnte nicht signiert werden."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le profil n'a pas pu être signé."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se ha podido firmar el perfil."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile firmare il profilo."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profil imzalanamadı."
-          }
-        }
-      }
-    },
     "The provisioning profile has expired or does not include this device.": {
       "localizations": {
         "de": {

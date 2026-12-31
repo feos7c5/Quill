@@ -144,7 +144,35 @@ extension Data {
     var sha256: String { SHA256.hash(data: self).map { String(format: "%02x", $0) }.joined() }
 }
 
+extension URL {
+    /// Führt `body` mit Zugriff auf eine vom Nutzer gewählte Datei außerhalb des App-Ordners aus.
+    func withAccess<T>(_ body: (URL) throws -> T) rethrows -> T {
+        let scoped = startAccessingSecurityScopedResource()
+        defer { if scoped { stopAccessingSecurityScopedResource() } }
+        return try body(self)
+    }
+}
+
+extension UIImage {
+    /// Quadratische Fassung für App-Icons.
+    func square(_ pixels: CGFloat, opaque: Bool = false) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = opaque
+        let size = CGSize(width: pixels, height: pixels)
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+}
+
 extension String {
+    /// Kodiert alles außer den in URLs unverfänglichen Zeichen, für Werte in Abfragen.
+    var urlEncoded: String {
+        let allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+        return addingPercentEncoding(withAllowedCharacters: allowed)!
+    }
+
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// UDID für die Anzeige: Anfang und Ende sichtbar, Mitte maskiert.

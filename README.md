@@ -30,26 +30,26 @@ After changing the Rust core run `REBUILD_CORE=1 ./setup.sh`. In Xcode, pick you
 ## Setup on the iPhone
 
 1. Turn on **Developer Mode** (Settings → Privacy & Security).
-2. In Quill choose **Koppeln ohne Computer**, then pick Quill in Settings → Privacy & Security → Developer Mode and enter the code Quill shows.
+2. In Quill tap **Koppeln**, then pick Quill in Settings → Privacy & Security → Developer Mode and enter the code Quill shows.
 3. Allow the VPN configuration. **Quill Tunnel** connects Quill to the device services at `10.7.0.1`.
-4. Sign in with your Apple ID, or import a `.p12` with a matching profile.
+4. Sign in with your Apple ID or an App Store Connect API key, or import a `.p12` with a matching profile.
 
-The built-in tunnel needs a paid Apple developer account and has to survive re-signing. Otherwise use *Mit WireGuard verbinden* in Quill: the WireGuard app with the included `Quill-Loopback.conf` sends `10.7.0.1` to Quill, which returns the packets to the iPhone.
+The built-in tunnel needs a paid Apple developer account and has to survive re-signing. Otherwise use *Konto → Gerät → WireGuard* in Quill: the WireGuard app with the included `Quill-Loopback.conf` sends `10.7.0.1` to Quill, which returns the packets to the iPhone.
 
 ## Features
 
 | Area | What it does |
 | --- | --- |
-| Sign & install | Pick an IPA or load one from a URL; signs and installs in one step with progress and log |
+| Sign & install | Pick an IPA or load one from a URL; signs and installs in one step with progress and log; a new IPA or changed details are offered for re-signing |
 | Installed apps | Remaining days, refresh (keeps data), refresh all, remove, reminder one day before expiry; apps deleted from the iPhone disappear on the next start |
 | Apple account | Sign-in with 2FA, team selection, device registration, app IDs, automatic certificate and profiles |
 | Pairing | On-device pairing (iOS 27), import of a remote pairing file, `quill://pairing?data=…` |
 | UDID | Read through pairing |
 | Certificates | Import `.p12` / `.mobileprovision` / `.cer` / `.zip`, export `.p12` behind Face ID, CSR, revocation check |
-| LiveContainer | Downloads the official release, signs it and exports the certificate for JIT-less mode |
+| LiveContainer | Downloads the official release, signs it and hands over the certificate; each app can be installed on its own or in LiveContainer |
 | Automation | App Intents for Shortcuts: refresh apps, status, days until expiry, start tunnel |
 | Widget | Home Screen, Lock Screen and a Control Center button |
-| Other | File browser, app library, AltStore-format sources, password-protected Wi-Fi transfer, `itms-services` fallback |
+| Other | File browser, app library, AltStore-format sources, password-protected Wi-Fi transfer, installation via `itms-services` without pairing |
 
 ## Automatic refresh
 

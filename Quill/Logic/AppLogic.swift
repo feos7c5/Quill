@@ -1,7 +1,5 @@
 import Foundation
 
-// Reine Logik ohne iOS-Abhängigkeiten. `swift test` prüft sie bei jedem Build (siehe Package.swift).
-
 enum RefreshOrder {
     /// Zuerst die am frühesten ablaufende App, Quill selbst zuletzt: iOS beendet Quill, sobald es ersetzt wird.
     static func sorted<App>(_ apps: [App], own: String?, bundleID: KeyPath<App, String>, expiration: KeyPath<App, Date>) -> [App] {
@@ -101,12 +99,10 @@ enum APIKeyFile {
 /// Zugangsschutz der WLAN-Übertragung (HTTP Basic: Benutzername beliebig, Passwort = Code).
 enum TransferAccess {
     static func newCode() -> String {
-        // Ohne verwechselbare Zeichen (0/o, 1/l/i).
         String((0..<8).map { _ in "abcdefghjkmnpqrstuvwxyz23456789".randomElement()! })
     }
 
     static func isAllowed(headers: [String: String], code: String) -> Bool {
-        // Andere Webseiten dürfen die gemerkte Anmeldung des Browsers nicht mitbenutzen.
         if let origin = headers["origin"], origin != "http://\(headers["host"] ?? "")" { return false }
         guard let value = headers["authorization"], value.lowercased().hasPrefix("basic "),
               let data = Data(base64Encoded: String(value.dropFirst(6))),

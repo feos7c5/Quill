@@ -201,7 +201,6 @@ async fn identity(session: &mut DeveloperSession, storage: &InMemoryStorage) -> 
 async fn covers_everything_signing_needs() {
     let (apple, mut session, _) = session();
 
-    // Without a certificate the team comes from a temporary app ID, afterwards from the certificate.
     let team = session.list_teams().await.unwrap().remove(0);
     assert_eq!(team.team_id, TEAM);
     assert!(apple.all("bundleIds").is_empty());

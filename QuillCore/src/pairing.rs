@@ -28,7 +28,6 @@ struct State {
     snapshot: Value,
     cancel: Option<Arc<AtomicBool>>,
     running: bool,
-    port: Option<u16>,
 }
 
 fn state() -> &'static Mutex<State> {
@@ -38,7 +37,6 @@ fn state() -> &'static Mutex<State> {
             snapshot: json!({ "phase": "idle", "message": "Ready.", "detail": null, "pin": null, "peer": null }),
             cancel: None,
             running: false,
-            port: None,
         })
     })
 }
@@ -82,6 +80,7 @@ pub fn cancel() {
     }
 }
 
+/// Jede Kopplung bekommt eine neue Host-Identität; eine alte Pairing-Datei bleibt bis zum Erfolg unangetastet.
 pub fn start(host_name: String, output: PathBuf) -> CoreResult<Value> {
     let mut s = lock();
     if s.running {
@@ -91,8 +90,6 @@ pub fn start(host_name: String, output: PathBuf) -> CoreResult<Value> {
     let listener = bind_listener()?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
 
-    // Jede Kopplung bekommt eine neue Host-Identität. Eine alte Pairing-Datei
-    // bleibt bis zum Erfolg unangetastet.
     let file = RpPairingFile::generate(&format!("Quill-{}", uuid::Uuid::new_v4()));
     let info = PairableHostInfo::generate(host_name.clone(), HOST_MODEL);
     let txt: serde_json::Map<String, Value> = info
@@ -100,7 +97,7 @@ pub fn start(host_name: String, output: PathBuf) -> CoreResult<Value> {
         .into_iter()
         .map(|(k, v)| (k, Value::String(v)))
         .collect();
-    let service_type = PAIRABLE_HOST_SERVICE_TYPE.trim_end_matches("local.").to_string();
+    let service_type = PAIRABLE_HOST_SERVICE_TYPE.trim_end_matches(".local.").to_string();
     let advert = json!({
         "port": port,
         "name": file.identifier,
@@ -117,7 +114,6 @@ pub fn start(host_name: String, output: PathBuf) -> CoreResult<Value> {
         "peer": null,
     });
     s.running = true;
-    s.port = Some(port);
     s.cancel = Some(cancel.clone());
     drop(s);
 
@@ -144,29 +140,19 @@ pub fn start(host_name: String, output: PathBuf) -> CoreResult<Value> {
     Ok(advert)
 }
 
-/// IPv6-Socket, der auch IPv4 annimmt: iOS verbindet sich über die Adresse, die
-/// Bonjour für dieses Gerät meldet, und das kann beides sein. Ohne IPv6 nur IPv4.
+/// IPv6-Socket, der auch IPv4 annimmt: iOS verbindet sich über die Adresse, die Bonjour für dieses Gerät meldet,
+/// und das kann beides sein.
 fn bind_listener() -> CoreResult<std::net::TcpListener> {
     use socket2::{Domain, Protocol, Socket, Type};
-    let dual = || -> std::io::Result<Socket> {
+    let open = || -> std::io::Result<Socket> {
         let socket = Socket::new(Domain::IPV6, Type::STREAM, Some(Protocol::TCP))?;
         socket.set_only_v6(false)?;
         socket.bind(&SocketAddrV6::new(Ipv6Addr::UNSPECIFIED, 0, 0, 0).into())?;
+        socket.set_nonblocking(true)?;
+        socket.listen(4)?;
         Ok(socket)
     };
-    let socket = match dual() {
-        Ok(socket) => socket,
-        Err(_) => {
-            let socket = Socket::new(Domain::IPV4, Type::STREAM, Some(Protocol::TCP)).map_err(port_error)?;
-            socket
-                .bind(&std::net::SocketAddr::from(([0, 0, 0, 0], 0)).into())
-                .map_err(port_error)?;
-            socket
-        }
-    };
-    socket.set_nonblocking(true).map_err(port_error)?;
-    socket.listen(4).map_err(port_error)?;
-    Ok(socket.into())
+    Ok(open().map_err(port_error)?.into())
 }
 
 fn port_error(e: std::io::Error) -> CoreError {
@@ -179,6 +165,8 @@ async fn cancelled(flag: Arc<AtomicBool>) {
     }
 }
 
+/// Bedient jede Verbindung sofort. iOS öffnet beim Auswählen in den Einstellungen mitunter Verbindungen, die nie etwas
+/// senden; nähme Quill nur die erste an, erschiene kein Code. Scheitert ein Versuch vor dem Code, wartet Quill weiter.
 async fn accept(
     listener: std::net::TcpListener,
     file: RpPairingFile,
@@ -187,9 +175,6 @@ async fn accept(
 ) -> CoreResult<Value> {
     let listener = TcpListener::from_std(listener).map_err(port_error)?;
 
-    // Wie Husk: Jede Verbindung sofort bedienen. iOS öffnet beim Auswählen in den Einstellungen
-    // mitunter Verbindungen, die nie etwas senden; würde Quill nur die erste annehmen, käme der
-    // eigentliche Kopplungsversuch nie an und kein Code erschiene.
     let pin_shown = Arc::new(AtomicBool::new(false));
     let mut attempts = tokio::task::JoinSet::new();
     let (file, peer) = loop {
@@ -217,7 +202,6 @@ async fn accept(
             }
             Some(done) = attempts.join_next() => match done {
                 Ok(Ok(paired)) => break paired,
-                // Scheitert ein Versuch vor dem Code, war es nicht der Kopplungsversuch: weiter warten.
                 Ok(Err(e)) if !pin_shown.load(Ordering::SeqCst) => {
                     tracing::info!("pairing: connection ended before the code step: {e}");
                     update("listening", "Waiting for the iPhone to select Quill in Settings.", None);
@@ -243,6 +227,9 @@ mod tests {
     use super::*;
     use std::time::Instant;
 
+    /// Die Kopplung hat nur einen Zustand; die Tests laufen deshalb nacheinander.
+    static SERIAL: Mutex<()> = Mutex::new(());
+
     fn wait_finished() {
         let deadline = Instant::now() + Duration::from_secs(5);
         while lock().running {
@@ -253,16 +240,15 @@ mod tests {
 
     #[test]
     fn advertises_and_cancels_without_writing() {
+        let _serial = SERIAL.lock().unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let output = dir.path().join("pairing.plist");
         let advert = start("Quill Test".into(), output.clone()).unwrap();
         assert!(advert["port"].as_u64().unwrap() > 0);
-        assert_eq!(advert["service_type"], "_remotepairing-pairable-host._tcp.");
+        assert_eq!(advert["service_type"], "_remotepairing-pairable-host._tcp");
         assert!(advert["txt"].as_object().unwrap().len() > 2);
         assert!(start("noch einmal".into(), output.clone()).is_err());
 
-        // Ein Gegenüber, das kein Remote Pairing spricht, beendet die Sitzung nicht:
-        // Quill wartet weiter auf den echten Kopplungsversuch (wie Husk).
         let port = advert["port"].as_u64().unwrap();
         let silent = std::net::TcpStream::connect(format!("127.0.0.1:{port}")).unwrap();
         let mut stream = std::net::TcpStream::connect(format!("127.0.0.1:{port}")).unwrap();
@@ -287,9 +273,9 @@ mod tests {
     #[test]
     fn pairs_with_simulated_iphone() {
         use idevice::remote_pairing::{RemotePairingClient, RpPairingSocketProvider};
+        let _serial = SERIAL.lock().unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let output = dir.path().join("pairing.plist");
-        wait_finished();
         let advert = start("Quill Test".into(), output.clone()).unwrap();
         let port = advert["port"].as_u64().unwrap();
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
@@ -312,7 +298,6 @@ mod tests {
                 let mut file = RpPairingFile::generate("Simuliertes iPhone");
                 client
                     .pair(&mut file, || async {
-                        // Wie ein Mensch: den Code ablesen, den Quill gerade anzeigt.
                         assert_eq!(snapshot()["phase"], "pin");
                         snapshot()["pin"].as_str().unwrap().to_owned()
                     })
@@ -323,8 +308,6 @@ mod tests {
             .expect("Kopplung hängt")
         });
         wait_finished();
-        // Der nachgespielte Client ist kein iPhone und schickt keine UDID mit. Kommt Quill bis zu
-        // dieser Stelle, waren Code-Anzeige und Code-Prüfung (SRP) erfolgreich.
         assert!(result.is_err());
         let detail = snapshot()["detail"].as_str().unwrap_or_default().to_owned();
         assert!(detail.contains("remotepairing_udid"), "{}", snapshot());

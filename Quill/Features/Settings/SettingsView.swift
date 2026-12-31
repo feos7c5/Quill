@@ -54,11 +54,7 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Einstellungen")
-        .alert("Fehler", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorText ?? "")
-        }
+        .messageAlert(message: $errorText)
     }
 
     private func setTransfer(_ enabled: Bool) {
@@ -192,23 +188,20 @@ struct InstallSettingsView: View {
         .navigationTitle("Installation")
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item]) { result in
-            guard case .success(let url) = result else { return }
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            pendingP12 = try? Data(contentsOf: url)
-            password = ""
-            askPassword = pendingP12 != nil
+            do {
+                pendingP12 = try result.get().withAccess { try Data(contentsOf: $0) }
+                password = ""
+                askPassword = true
+            } catch {
+                errorText = error.localizedDescription
+            }
         }
         .alert("Passwort der .p12-Datei", isPresented: $askPassword) {
             SecureField("Passwort", text: $password)
             Button("OK") { storeIdentity() }
             Button("Abbrechen", role: .cancel) { pendingP12 = nil }
         }
-        .alert("Fehler", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorText ?? "")
-        }
+        .messageAlert(message: $errorText)
     }
 
     private func storeIdentity() {

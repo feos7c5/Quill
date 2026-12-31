@@ -28,7 +28,8 @@ enum TunnelController {
         return data.range(of: Data("packet-tunnel-provider".utf8)) != nil
     }
 
-    /// Stellt sicher, dass ein Tunnel läuft. Liefert eine verständliche Meldung, wenn das nicht geht.
+    /// Stellt sicher, dass ein Tunnel läuft. „Bei Bedarf verbinden“ hält ihn am Laufen und startet ihn nach einem
+    /// Abbruch (Netzwechsel, Neustart, Speicherdruck) wieder. Liefert eine verständliche Meldung, wenn das nicht geht.
     static func ensureRunning() async -> String? {
         guard let providerID = providerBundleID else {
             AppLog.write("Tunnel: extension missing in this installation")
@@ -40,13 +41,11 @@ enum TunnelController {
                 ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == providerID
             } ?? NETunnelProviderManager()
             AppLog.write("Tunnel: \(providerID) status \(manager.connection.status.rawValue)")
-            // „Bei Bedarf verbinden“: iOS hält den Tunnel selbst am Laufen und startet ihn nach
-            // einem Abbruch (Netzwechsel, Neustart, Speicherdruck) wieder.
             let needsSetup = manager.protocolConfiguration == nil || !manager.isEnabled || !manager.isOnDemandEnabled
             if needsSetup {
                 let proto = NETunnelProviderProtocol()
                 proto.providerBundleIdentifier = providerID
-                proto.serverAddress = "10.7.0.1"
+                proto.serverAddress = DeviceLink.defaultHost
                 manager.protocolConfiguration = proto
                 manager.localizedDescription = name
                 manager.isEnabled = true
